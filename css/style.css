@@ -1,0 +1,244 @@
+/* Shared styles for the portfolio. Linked from every page. */
+
+:root {
+  --paper: #f3efe6;
+  --card: #fffdf8;
+  --ink: #1b1916;
+  --muted: #5e584e;
+  --line: #d9d1c3;
+  --accent: #1f4d3a;
+  --max: 68rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+h1,
+h2,
+.site-name {
+  font-family: Georgia, "Palatino Linotype", Palatino, serif;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.35rem;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Hides text that should stay available to screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+main {
+  flex: 1;
+}
+
+.page {
+  width: min(100% - 2.5rem, var(--max));
+  margin: 2.5rem auto 4rem;
+}
+
+/* Header and navigation */
+
+.site-header {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-header-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(100% - 2.5rem, var(--max));
+  margin: 0 auto;
+  min-height: 4.25rem;
+}
+
+.site-name {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 1.25rem;
+}
+
+.nav-toggle {
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  cursor: pointer;
+}
+
+.site-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem 0 1rem;
+}
+
+.site-nav a {
+  display: block;
+  padding: 0.55rem 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Collapsed by default; main.js adds .is-open on small screens. */
+.site-nav {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  padding: 0 0.25rem;
+}
+
+.site-nav.is-open {
+  display: block;
+}
+
+@media (min-width: 720px) {
+  .nav-toggle {
+    display: none;
+  }
+
+  .site-nav,
+  .site-nav.is-open {
+    display: block;
+    position: static;
+    border: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  .site-nav ul {
+    display: flex;
+    gap: 1.5rem;
+    padding: 0;
+  }
+
+  .site-nav a {
+    padding: 0.25rem 0;
+  }
+
+  .site-nav a[aria-current="page"] {
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+}
+
+/* Project cards */
+
+.project-list {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.project-card {
+  margin: 0;
+  padding: 1.25rem 1.35rem 0.4rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+@media (min-width: 720px) {
+  .project-list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Footer */
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+
+.site-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(100% - 2.5rem, var(--max));
+  margin: 0 auto;
+  min-height: 4.25rem;
+}
+
+.site-footer p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.github-link {
+  display: inline-flex;
+  color: var(--ink);
+}
+
+.github-link:hover {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .github-link,
+  .site-nav a,
+  .site-name {
+    transition: color 0.15s ease;
+  }
+}
