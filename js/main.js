@@ -31,6 +31,13 @@
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
       setOpen(false);
+      toggle.focus();
+    }
+  });
+
+  window.addEventListener("resize", function () {
+    if (window.innerWidth >= 720) {
+      setOpen(false);
     }
   });
 })();
