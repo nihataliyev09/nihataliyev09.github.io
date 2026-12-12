@@ -9,3 +9,7 @@ Desktop.ini
 *.swp
 *~
 *.tmp
+
+# AI chat exports
+*chat*.md
+*Chat*.md
