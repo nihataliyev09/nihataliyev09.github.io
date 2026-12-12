@@ -435,11 +435,57 @@ main {
 }
 
 .project-card {
-  min-height: 15rem;
-  padding: 2rem;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 1.25rem;
   background: var(--surface);
+}
+
+.project-shot {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--lime);
+  border-bottom: 1px solid var(--line);
+}
+
+.project-shot-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(135deg, transparent 48%, rgba(49, 92, 70, 0.1) 48%),
+    var(--lime);
+}
+
+.project-shot-placeholder span {
+  display: grid;
+  width: 4.75rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgba(49, 92, 70, 0.25);
+  border-radius: 50%;
+  color: var(--green);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25rem;
+}
+
+.project-shot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.project-shot img.is-loaded {
+  opacity: 1;
+}
+
+.project-content {
+  padding: 1.5rem 1.75rem 1.75rem;
 }
 
 .project-card h2 {
