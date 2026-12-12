@@ -11,7 +11,7 @@ Source: https://github.com/nihataliyev09/nihataliyev09.github.io
 | --- | --- | --- |
 | Home | `index.html` | Photo, short intro, highlights, links to the other pages, how the game works |
 | About | `about.html` | Eight chapters: university, work, wins and leadership, Model UN, volunteering, music, sport, languages. Two mini-games |
-| Projects | `projects.html` | Project 1, Project 2 (Hour of Code), Project 3 (Robotics), Project 4 (this site) |
+| Projects | `projects.html` | The four SITE 1101 projects: transistor logic gates, an Hour of Code lesson, a line-following LEGO robot, and this site |
 
 Every page shares the same navigation bar (the current page is highlighted) and footer (GitHub link).
 
@@ -53,18 +53,16 @@ The site works on phones, with a keyboard, and with "reduce motion" turned on in
 │   ├── favicon.svg
 │   ├── profile.jpg     My photo
 │   ├── about/          Photos on the About page
-│   └── projects/       Project pictures
+│   └── projects/       Project pictures and the robotics video clip
 └── README.md
 ```
 
-## Adding pictures
+## Pictures and video
 
-The About page photos live in `images/about/` (volunteering, school and sport chapters). For pictures that are still missing, the site shows styled placeholders. Add files with these exact names and they appear automatically (`.jpg` or `.png`):
-
-- `images/profile.jpg`: my photo (portrait, roughly 4:5; already added)
-- `images/projects/project1-1.jpg`: main picture for Project 1 (landscape, roughly 16:10)
-- `images/projects/project1-2.jpg` and `project1-3.jpg`: optional extra pictures, shown as thumbnails
-- The same pattern for `project2-…`, `project3-…` and `project4-…`
+- `images/profile.jpg`: my photo on the Home page
+- `images/about/`: photos on the About page (volunteering, school, sport, study notes)
+- `images/projects/`: `projectN-1.jpg` is each project's main picture, and `projectN-2.jpg` / `projectN-3.jpg` are optional thumbnails. A missing picture shows a styled placeholder, and new files with these names appear automatically (`.jpg` or `.png`).
+- `images/projects/project3-robotics.mp4`: the short robotics clip, which plays muted on a loop with a sound button
 
 Click any picture on the site to open it full size.
 

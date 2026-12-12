@@ -280,6 +280,30 @@
     document.body.appendChild(box);
   });
 
+  /* ---------- Project videos: sound toggle, pause when off screen ---------- */
+  document.querySelectorAll('.video-slot').forEach((box) => {
+    const video = box.querySelector('video');
+    const btn = box.querySelector('.video-sound');
+    if (!video) return;
+    if (reduceMotion) { video.removeAttribute('autoplay'); video.pause(); video.controls = true; }
+    if (btn) {
+      btn.addEventListener('click', () => {
+        video.muted = !video.muted;
+        if (!video.muted) { video.currentTime = 0; video.play().catch(() => {}); }
+        btn.setAttribute('aria-pressed', String(!video.muted));
+        btn.setAttribute('aria-label', video.muted ? 'Turn sound on' : 'Turn sound off');
+      });
+    }
+    if ('IntersectionObserver' in window && !reduceMotion) {
+      new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) video.play().catch(() => {});
+          else video.pause();
+        });
+      }, { threshold: 0.25 }).observe(box);
+    }
+  });
+
   /* ---------- Footer year ---------- */
   document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 })();

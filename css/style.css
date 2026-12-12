@@ -1858,6 +1858,87 @@ html.js .project-body > .shard {
   margin-top: 0.3rem;
 }
 
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: -0.4rem 0 1.4rem;
+}
+
+.video-slot {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #0d0d10;
+}
+
+.video-slot video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video-sound {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: rgba(10, 10, 12, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.25s, transform 0.4s var(--spring);
+}
+
+.video-sound:hover {
+  background: var(--accent);
+  color: var(--ink);
+  transform: scale(1.08);
+}
+
+.video-sound svg {
+  width: 18px;
+  height: 18px;
+}
+
+.video-sound .i-on,
+.video-sound[aria-pressed="true"] .i-off {
+  display: none;
+}
+
+.video-sound[aria-pressed="true"] .i-on {
+  display: block;
+}
+
+.code {
+  margin: 0.2rem 0 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #0b0b0e;
+  color: var(--text);
+  font: 500 0.76rem/1.65 var(--mono);
+  tab-size: 4;
+}
+
+.code .k {
+  color: var(--accent);
+}
+
+.code .c {
+  color: var(--dim);
+}
+
 /* ---------- 8. Footer ---------- */
 .site-footer {
   margin-top: clamp(60px, 9vw, 120px);
