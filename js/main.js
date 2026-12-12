@@ -41,3 +41,51 @@
     }
   });
 })();
+
+/* About-page milestone interactions. */
+(function () {
+  var nodes = Array.from(document.querySelectorAll(".level-node"));
+  var xpValue = document.querySelector("#xp-value");
+  var levelValue = document.querySelector("#level-value");
+  var xpFill = document.querySelector("#xp-fill");
+  var xpTrack = document.querySelector(".xp-track");
+  var finalBadge = document.querySelector("#final-badge");
+
+  if (!nodes.length || !xpValue || !xpFill) {
+    return;
+  }
+
+  function updateProgress() {
+    var unlocked = nodes.filter(function (node) {
+      return node.classList.contains("is-unlocked");
+    });
+    var xp = unlocked.reduce(function (total, node) {
+      return total + Number(node.dataset.xp || 0);
+    }, 0);
+
+    xpValue.textContent = xp + " XP";
+    levelValue.textContent = "Level " + (1 + Math.floor(xp / 200));
+    xpFill.style.width = (xp / 500 * 100) + "%";
+    xpTrack.setAttribute("aria-valuenow", String(xp));
+
+    if (unlocked.length === nodes.length) {
+      finalBadge.classList.add("is-earned");
+    } else {
+      finalBadge.classList.remove("is-earned");
+    }
+  }
+
+  nodes.forEach(function (node) {
+    node.addEventListener("click", function () {
+      var isUnlocked = node.classList.toggle("is-unlocked");
+      node.setAttribute("aria-pressed", isUnlocked ? "true" : "false");
+
+      var state = node.querySelector(".node-state");
+      if (state) {
+        state.textContent = isUnlocked ? "Unlocked · +100 XP" : "Unlock +100 XP";
+      }
+
+      updateProgress();
+    });
+  });
+})();

@@ -25,11 +25,123 @@
     </div>
   </header>
 
-  <main class="page">
-    <p class="eyebrow">A little context</p>
-    <h1>About</h1>
-    <p>I'm Nihat Aliyev, a first-year Computer Science student at ADA University.</p>
-    <p>I'm interested in computer science, sports, psychology, and business. I enjoy leadership, teamwork, and learning how people turn ideas into meaningful projects.</p>
+  <main class="about-main">
+    <section class="about-intro" aria-labelledby="about-title">
+      <div>
+        <p class="eyebrow">About Nihat</p>
+        <h1 id="about-title">My path, one level at a time.</h1>
+      </div>
+      <p class="about-summary">
+        I'm a first-year Computer Science student at ADA University. In 2021, I built my first website:
+        a dropshipping store idea.
+      </p>
+    </section>
+
+    <section class="level-panel" aria-labelledby="level-title">
+      <div class="level-heading">
+        <div>
+          <p class="eyebrow">Progress map</p>
+          <h2 id="level-title">Milestone trail</h2>
+        </div>
+        <div class="level-score" aria-live="polite">
+          <strong id="xp-value">0 XP</strong>
+          <span id="level-value">Level 1</span>
+        </div>
+      </div>
+
+      <div class="xp-track" role="progressbar" aria-label="Achievement progress" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0">
+        <span id="xp-fill"></span>
+      </div>
+
+      <div class="level-map">
+        <button class="level-node" type="button" data-xp="100" aria-pressed="false">
+          <span class="node-year">2021</span>
+          <span class="node-icon" aria-hidden="true">01</span>
+          <span class="node-copy">
+            <strong>First website</strong>
+            <span>Built a dropshipping store idea.</span>
+          </span>
+          <span class="node-state">Unlock +100 XP</span>
+        </button>
+
+        <button class="level-node" type="button" data-xp="100" aria-pressed="false">
+          <span class="node-year">2021</span>
+          <span class="node-icon" aria-hidden="true">02</span>
+          <span class="node-copy">
+            <strong>Informatics Olympiad</strong>
+            <span>Won the 1st round in Baku and qualified for nationals.</span>
+          </span>
+          <span class="node-state">Unlock +100 XP</span>
+        </button>
+
+        <button class="level-node" type="button" data-xp="100" aria-pressed="false">
+          <span class="node-year">2024</span>
+          <span class="node-icon" aria-hidden="true">03</span>
+          <span class="node-copy">
+            <strong>Baku Business Club</strong>
+            <span>Team leader; 2nd place.</span>
+          </span>
+          <span class="node-state">Unlock +100 XP</span>
+        </button>
+
+        <button class="level-node" type="button" data-xp="100" aria-pressed="false">
+          <span class="node-year">2025</span>
+          <span class="node-icon" aria-hidden="true">04</span>
+          <span class="node-copy">
+            <strong>Future of Aviation with AI</strong>
+            <span>Team leader; 2nd place at Heydar Aliyev International Airport.</span>
+          </span>
+          <span class="node-state">Unlock +100 XP</span>
+        </button>
+
+        <button class="level-node" type="button" data-xp="100" aria-pressed="false">
+          <span class="node-year">Nov 2025</span>
+          <span class="node-icon" aria-hidden="true">05</span>
+          <span class="node-copy">
+            <strong>Student of the Month</strong>
+            <span>Recognized at ADA School.</span>
+          </span>
+          <span class="node-state">Unlock +100 XP</span>
+        </button>
+      </div>
+
+      <div class="final-badge" id="final-badge" aria-live="polite">
+        <span aria-hidden="true">✦</span>
+        <div>
+          <strong>Path complete</strong>
+          <p>Milestone badge earned</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-grid" aria-label="More about Nihat">
+      <article class="about-card">
+        <p class="eyebrow">Beyond milestones</p>
+        <h2>Volunteering &amp; community</h2>
+        <p>I wrote exam notes that were used by 70+ students.</p>
+        <p>I volunteered at the F1 Azerbaijan Grand Prix 2025, the Azerbaijan vs France World Cup qualifier, and the Victory Day Marathon.</p>
+      </article>
+
+      <article class="about-card">
+        <p class="eyebrow">Languages</p>
+        <h2>Ways I communicate</h2>
+        <ul class="skill-list">
+          <li><span>Azerbaijani</span><span>Native</span></li>
+          <li><span>English</span><span>Fluent</span></li>
+          <li><span>Russian</span><span>Working knowledge</span></li>
+        </ul>
+      </article>
+
+      <article class="about-card">
+        <p class="eyebrow">Interests</p>
+        <h2>What keeps me curious</h2>
+        <div class="interest-tags" aria-label="Interests">
+          <span>Sports</span>
+          <span>Psychology</span>
+          <span>Business</span>
+        </div>
+      </article>
+    </section>
   </main>
 
   <footer class="site-footer">
