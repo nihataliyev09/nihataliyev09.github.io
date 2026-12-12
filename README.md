@@ -1,20 +1,57 @@
-# [PLACEHOLDER]
+# Nihat Aliyev — Personal Portfolio
 
-A static personal portfolio for a university course. The site is plain HTML, CSS, and JavaScript, with no frameworks and no build step. It is set up for GitHub Pages from the repository root, so `index.html` stays in this folder.
+This is my personal portfolio website for Principles of Information Systems (Project 4) at ADA University. It introduces me, shows my course projects, and presents my background, achievements, volunteering, languages, and interests.
 
-The header, navigation, and footer are repeated on each page because there is no template step. The current page is marked with `aria-current="page"`.
+The site is hosted with GitHub Pages at https://nihataliyev09.github.io.
 
-## Structure
+## Pages
 
-- `index.html` — Home page
-- `about.html` — About page
-- `projects.html` — Projects page
-- `css/style.css` — Shared styles for every page
-- `js/main.js` — Shared JavaScript (mobile menu toggle)
-- `images/` — Folder for photos and screenshots (empty for now; `.gitkeep` keeps it in git)
+- **Home (`index.html`)** — My introduction, interests, and profile image.
+- **About (`about.html`)** — My background, achievements, volunteering, languages, and interests. The milestone trail is interactive: click a milestone to unlock it, earn XP, level up, and reveal the final badge.
+- **Projects (`projects.html`)** — My course projects: Project 1, Project 2 Hour of Code, Project 3 Robotics, and Project 4 this website.
 
-Replace every `[PLACEHOLDER]` with your own information. The footer GitHub link is `https://github.com/YOUR_USERNAME/YOUR_REPO` until you point it at the real repository.
+## Technologies
 
-## Preview
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- No frameworks or build tools
 
-Open `index.html` in a browser. No install or build is required.
+## Folder Structure
+
+```text
+.
+├── index.html
+├── about.html
+├── projects.html
+├── css/
+│   └── style.css
+├── js/
+│   └── main.js
+├── images/
+└── README.md
+```
+
+The optional profile and project screenshots belong in `images/`:
+
+- `images/profile.jpg`
+- `images/project1.png`
+- `images/project2.png`
+- `images/project3.png`
+- `images/project4.png`
+
+The site includes placeholders for missing images, so it still works before each screenshot is added.
+
+## Running Locally
+
+Open `index.html` directly in a browser, or start a local server from the project folder:
+
+```powershell
+python -m http.server 8000
+```
+
+Then visit `http://localhost:8000`.
+
+## Repository
+
+Source repository: https://github.com/nihataliyev09/nihataliyev09.github.io
