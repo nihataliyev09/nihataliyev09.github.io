@@ -51,16 +51,17 @@ The site works on phones, with a keyboard, and with "reduce motion" turned on in
 │   └── minigames.js    Lights out and the piano (About page)
 ├── images/
 │   ├── favicon.svg
-│   ├── profile.jpg     My photo (add it)
-│   └── projects/       Project pictures (add them)
+│   ├── profile.jpg     My photo
+│   ├── about/          Photos on the About page
+│   └── projects/       Project pictures
 └── README.md
 ```
 
 ## Adding pictures
 
-The site shows styled placeholders until the real pictures exist. Add files with these exact names and they appear automatically (`.jpg` or `.png`):
+The About page photos live in `images/about/` (volunteering, school and sport chapters). For pictures that are still missing, the site shows styled placeholders. Add files with these exact names and they appear automatically (`.jpg` or `.png`):
 
-- `images/profile.jpg`: my photo (portrait, roughly 4:5)
+- `images/profile.jpg`: my photo (portrait, roughly 4:5; already added)
 - `images/projects/project1-1.jpg`: main picture for Project 1 (landscape, roughly 16:10)
 - `images/projects/project1-2.jpg` and `project1-3.jpg`: optional extra pictures, shown as thumbnails
 - The same pattern for `project2-…`, `project3-…` and `project4-…`

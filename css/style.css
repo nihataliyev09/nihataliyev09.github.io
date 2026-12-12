@@ -456,6 +456,10 @@ main,
   background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.09), transparent 42%);
 }
 
+.slot-portrait {
+  --pos: 70% 30%;
+}
+
 html.js .player-card > .shard {
   top: 60px;
   right: 24px;
@@ -578,6 +582,7 @@ html.js .player-card > .shard {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: var(--pos, 50% 50%);
   animation: imgIn 0.9s var(--ease) both;
 }
 
@@ -1155,6 +1160,52 @@ html.js .player-card > .shard {
   border-radius: 999px;
   color: var(--text);
   font: 700 0.82rem var(--body);
+}
+
+/* Photos inside the chapters */
+.photo {
+  margin: 0;
+  aspect-ratio: 3 / 4;
+  border-radius: 22px;
+}
+
+.photo.tall {
+  grid-row: span 2;
+  aspect-ratio: auto;
+  min-height: 340px;
+}
+
+.photo img {
+  transition: scale 0.9s var(--ease);
+}
+
+.photo:hover img {
+  scale: 1.05;
+}
+
+.photo figcaption {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 2;
+  max-width: calc(100% - 24px);
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: rgba(10, 10, 12, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--text);
+  font: 600 0.66rem/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+
+.photo-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  grid-column: 1 / -1;
 }
 
 /* Work feature */
@@ -3189,6 +3240,16 @@ html.js [data-reveal].in-view {
 
   .intro {
     padding: 16px 18px;
+  }
+
+  .photo.tall {
+    grid-row: auto;
+    aspect-ratio: 4 / 5;
+    min-height: 0;
+  }
+
+  .photo-row {
+    grid-template-columns: 1fr;
   }
 
   .intro h2 {
