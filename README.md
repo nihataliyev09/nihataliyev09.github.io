@@ -5,6 +5,12 @@ My personal portfolio for Project 4. It introduces me, tells my story so far, an
 Live site: https://nihataliyev09.github.io
 Source: https://github.com/nihataliyev09/nihataliyev09.github.io
 
+## How I built it
+
+I developed this site in **Visual Studio Code**, with the **Claude Code extension** as my AI agent. I used it to rebuild the whole site from scratch, test it in the browser and publish it. Before that rebuild, the starter folder structure was set up in Cursor and a first draft was made with GitHub Copilot in VS Code; both still show in the commit history.
+
+Version control is **git**, the code is on **GitHub**, and the site is hosted on **GitHub Pages**.
+
 ## Pages
 
 | Page | File | What's on it |
