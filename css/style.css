@@ -384,18 +384,17 @@ main,
 }
 
 .line-outline {
-  color: transparent;
-  -webkit-text-stroke: 2px var(--text);
+  color: var(--accent);
 }
 
 .line-outline .char {
-  transition: color 0.35s, -webkit-text-stroke-color 0.35s;
+  transition: color 0.35s, transform 0.5s var(--spring);
   transition-delay: calc(var(--i) * 28ms - 0.1s);
 }
 
 .hero-title:hover .line-outline .char {
-  color: var(--accent);
-  -webkit-text-stroke-color: var(--accent);
+  color: var(--gold);
+  transform: translateY(-0.04em);
 }
 
 .char {
@@ -558,7 +557,7 @@ html.js .player-card > .shard {
 
 .float-tag.t1 { top: 16%; left: -14%; }
 .float-tag.t2 { top: 46%; right: -10%; animation-delay: -2s; }
-.float-tag.t3 { bottom: 13%; left: -9%; animation-delay: -4s; }
+.float-tag.t3 { top: 58%; left: -12%; animation-delay: -4s; }
 
 /* Image slots: a styled placeholder until the real picture exists */
 .slot {
@@ -608,10 +607,9 @@ html.js .player-card > .shard {
 }
 
 .ph-mono {
-  color: transparent;
+  color: rgba(255, 255, 255, 0.1);
   font: 900 clamp(4rem, 9vw, 6.2rem)/1 var(--display);
   letter-spacing: -0.06em;
-  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.24);
 }
 
 .ph-icon svg {
@@ -658,8 +656,8 @@ html.js .player-card > .shard {
 .marquee-b {
   margin: -34px -3vw 0;
   border-block: 1px solid var(--line-2);
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.4);
+  background: var(--bg-2);
+  color: rgba(255, 255, 255, 0.32);
   transform: rotate(1.8deg);
 }
 
@@ -824,16 +822,15 @@ html.js .player-card > .shard {
   right: -0.04em;
   bottom: -0.22em;
   z-index: -1;
-  color: transparent;
+  color: rgba(255, 255, 255, 0.035);
   font: 900 clamp(9rem, 20vw, 16rem)/1 var(--display);
   letter-spacing: -0.07em;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.07);
-  transition: transform 0.9s var(--ease), -webkit-text-stroke-color 0.4s;
+  transition: transform 0.9s var(--ease), color 0.4s;
 }
 
 .path-tile:hover .path-ghost {
   transform: translate(-16px, -10px);
-  -webkit-text-stroke-color: rgba(255, 90, 31, 0.4);
+  color: rgba(255, 90, 31, 0.16);
 }
 
 .path-tile h3 {
@@ -1052,15 +1049,15 @@ html.js .player-card > .shard {
 .chapter-num {
   display: block;
   margin-bottom: 1rem;
-  color: transparent;
+  color: var(--accent);
   font: 900 clamp(3.6rem, 8vw, 6.6rem)/0.85 var(--display);
   letter-spacing: -0.07em;
-  -webkit-text-stroke: 1.5px var(--accent);
 }
 
 .chapter-head h2 {
   margin-bottom: 0.7rem;
-  font: 900 clamp(1.7rem, 3.1vw, 2.5rem)/1 var(--display);
+  font: 900 clamp(1.5rem, 2.2vw, 2.3rem)/1 var(--display);
+  overflow-wrap: anywhere;
   letter-spacing: -0.04em;
   text-transform: uppercase;
 }
@@ -1072,7 +1069,7 @@ html.js .player-card > .shard {
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -1170,7 +1167,7 @@ html.js .player-card > .shard {
   background: radial-gradient(640px circle at 100% 0%, rgba(255, 90, 31, 0.22), transparent 55%), var(--card);
 }
 
-.feature-num {
+.feature .feature-num {
   margin-bottom: 1.2rem;
   color: var(--accent);
   font: 900 clamp(4.5rem, 12vw, 8.6rem)/0.85 var(--display);
@@ -1528,12 +1525,11 @@ html.js .player-card > .shard {
   gap: 0.4rem 1rem;
   padding: 16px 0;
   border-bottom: 1px solid var(--line);
-  color: transparent;
+  color: rgba(255, 255, 255, 0.28);
   font: 900 clamp(2rem, 6vw, 4.6rem)/1 var(--display);
   letter-spacing: -0.055em;
   text-transform: uppercase;
-  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.55);
-  transition: color 0.4s, padding-left 0.6s var(--ease), -webkit-text-stroke-color 0.4s;
+  transition: color 0.4s, padding-left 0.6s var(--ease);
 }
 
 .lang small {
@@ -1541,13 +1537,11 @@ html.js .player-card > .shard {
   font: 600 0.78rem var(--mono);
   letter-spacing: 0.06em;
   text-transform: none;
-  -webkit-text-stroke: 0;
 }
 
 .lang:hover {
   padding-left: 14px;
   color: var(--text);
-  -webkit-text-stroke-color: var(--text);
 }
 
 .story-end {
@@ -1805,8 +1799,7 @@ html.js .project-body > .shard {
 
 .footer-big span {
   display: block;
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--text);
+  color: var(--accent);
 }
 
 .footer-row {
@@ -1966,8 +1959,9 @@ html.js .shard.inline {
 }
 
 .hud-lv {
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
   height: 30px;
   padding: 0 10px;
   border-radius: 999px;
@@ -1978,7 +1972,7 @@ html.js .shard.inline {
   white-space: nowrap;
 }
 
-.hud.final .hud-lv {
+.hud.is-final .hud-lv {
   background: linear-gradient(90deg, var(--gold), var(--accent));
 }
 
@@ -2696,7 +2690,7 @@ html.game-off .hud-off {
   inset: 0;
   z-index: 99;
   display: grid;
-  place-items: center;
+  place-items: start center;
   padding: 20px;
   overflow-y: auto;
   background: rgba(6, 6, 8, 0.82);
@@ -2712,6 +2706,7 @@ html.game-off .hud-off {
 .final-card {
   position: relative;
   width: min(900px, 100%);
+  margin-block: auto;
   padding: clamp(24px, 4vw, 44px);
   border: 1px solid rgba(255, 200, 61, 0.4);
   border-radius: 32px;
@@ -3186,6 +3181,10 @@ html.js [data-reveal].in-view {
 
   .key .kbd {
     display: none;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
   }
 }
 

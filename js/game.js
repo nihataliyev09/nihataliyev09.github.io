@@ -368,7 +368,7 @@
       hud.querySelector('[data-hud-num]').textContent = li + 1;
       hud.querySelector('.hud-fill').style.setProperty('--p', pct.toFixed(1) + '%');
       hud.querySelector('[data-hud-found]').textContent = foundCount();
-      hud.classList.toggle('final', !!S.final);
+      hud.classList.toggle('is-final', !!S.final);
       hud.setAttribute('aria-label', `Quest log. Level ${li + 1}, ${S.xp} XP, ${foundCount()} of ${TOTAL} shards found.`);
     }
     document.querySelectorAll('[data-hud-level]').forEach((n) => { n.textContent = 'LV ' + (li + 1); });
@@ -384,7 +384,7 @@
       if (!v) return;
       const ratio = v.total ? v.have / v.total : 0;
       li.querySelector('.bar i').style.setProperty('--v', (10 + ratio * 90).toFixed(0) + '%');
-      li.querySelector('.val').textContent = li.dataset.stat === 'SPD' && S.best ? S.best + '' : `${v.have}/${v.total}`;
+      li.querySelector('.val').textContent = li.dataset.stat === 'SPD' && S.best && S.best < 1000 ? S.best + '' : `${v.have}/${v.total}`;
       li.title = STAT_NAMES[li.dataset.stat];
     });
   };
@@ -627,7 +627,7 @@
         `<div class="drawer-top"><h2 class="drawer-title">Quest log</h2><button class="icon-btn" type="button" data-close aria-label="Close quest log">${ICON.close}</button></div>` +
         `<div class="lvl-row"><span class="lvl-name"><b>LV ${li + 1}</b> · ${esc(L.title)}</span><span class="lvl-xp">${S.xp}${N ? ' / ' + N.xp : ''} XP</span></div>` +
         `<div class="xp-bar"><i style="--p:${pct.toFixed(1)}%"></i></div>` +
-        `<p class="lvl-next">${N ? `Next chapter: ${esc(N.chapter)}. ${N.xp - S.xp} XP to go.` : 'Every chapter unlocked.'} ${questsDone()}/${QUESTS.length} quests done.</p>` +
+        `<p class="lvl-next">${N ? `Next: ${esc(N.title)} (${esc(N.chapter)}), ${N.xp - S.xp} XP to go.` : 'Every chapter unlocked.'} ${questsDone()}/${QUESTS.length} quests done.</p>` +
         (S.final ? `<button class="btn btn-primary btn-sm final-open" type="button" data-final>View the final unlock</button>` : '') +
       `</div>` +
       `<div class="tabs" role="tablist">` +

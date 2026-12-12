@@ -99,7 +99,8 @@
         let verdict;
         if (ms < 250) verdict = 'That is F1-driver territory.';
         else if (ms < 400) verdict = 'Clean start.';
-        else verdict = 'Decent. Under 400 ms finishes the quest.';
+        else if (ms < 1000) verdict = 'Decent. Under 400 ms finishes the quest.';
+        else verdict = 'Still on the grid? Try again.';
         out.innerHTML = `<span class="ms">${ms} ms</span> &nbsp;${verdict}${improved ? ' New best!' : ''}`;
 
         if (game && !game.isOff()) {
