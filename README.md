@@ -1,57 +1,78 @@
-# Nihat Aliyev — Personal Portfolio
+# Nihat Aliyev | Portfolio
 
-This is my personal portfolio website for Principles of Information Systems (Project 4) at ADA University. It introduces me, shows my course projects, and presents my background, achievements, volunteering, languages, and interests.
+My personal portfolio for Project 4. It introduces me, tells my story so far, and shows my course projects. It is also a small game: visitors can explore my life through quests, combos and levels. The game is optional, and every fact on the site can be read without playing.
 
-The site is hosted with GitHub Pages at https://nihataliyev09.github.io.
+Live site: https://nihataliyev09.github.io
+Source: https://github.com/nihataliyev09/nihataliyev09.github.io
 
 ## Pages
 
-- **Home (`index.html`)** — My introduction, interests, and profile image.
-- **About (`about.html`)** — My background, achievements, volunteering, languages, and interests. The milestone trail is interactive: click a milestone to unlock it, earn XP, level up, and reveal the final badge.
-- **Projects (`projects.html`)** — My course projects: Project 1, Project 2 Hour of Code, Project 3 Robotics, and Project 4 this website.
+| Page | File | What's on it |
+| --- | --- | --- |
+| Home | `index.html` | Photo, short intro, highlights, links to the other pages, how the game works |
+| About | `about.html` | Eight chapters: university, work, wins and leadership, Model UN, volunteering, music, sport, languages. Two mini-games |
+| Projects | `projects.html` | Project 1, Project 2 (Hour of Code), Project 3 (Robotics), Project 4 (this site) |
 
-## Technologies
+Every page shares the same navigation bar (the current page is highlighted) and footer (GitHub link).
 
-- HTML5
-- CSS3
-- Vanilla JavaScript
-- No frameworks or build tools
+## The game layer
 
-## Folder Structure
+- **Memory shards:** 15 gold diamonds are hidden across the three pages. Each one unlocks a real fact about me.
+- **Combos:** collecting shards within 6 seconds of each other chains a combo, up to ×5 XP. Some pickups land a random critical hit for double XP.
+- **Levels:** XP unlocks six levels. Each one is a chapter of my life, from the 2021 Informatics Olympiad to studying at ADA now.
+- **Quests:** seven of them, listed in the quest log (click the level badge in the header, or press Q).
+- **Mini-games:** an F1 start-lights reaction test and a piano that teaches you a melody, both on the About page.
+- **Final unlock:** finishing every quest reveals a full player card and turns on a gold colour theme.
+
+Progress is saved in the browser with `localStorage`. The quest log can switch sound off, switch the game layer off, or reset progress.
+
+## Built with
+
+- HTML5, CSS3 and vanilla JavaScript. No frameworks, libraries or build step
+- Canvas 2D for the background and particle effects
+- Web Audio API for sound effects and the piano (generated in code, no audio files)
+- Google Fonts: Unbounded, Manrope, JetBrains Mono
+- Hosted on GitHub Pages
+
+The site works on phones, with a keyboard, and with "reduce motion" turned on in the operating system.
+
+## Folder structure
 
 ```text
 .
-├── index.html
-├── about.html
-├── projects.html
+├── index.html          Home
+├── about.html          About
+├── projects.html       Projects
 ├── css/
-│   └── style.css
+│   └── style.css       All styles
 ├── js/
-│   └── main.js
+│   ├── main.js         Motion, page transitions, background, image slots
+│   ├── game.js         Shards, XP, levels, quests, quest log, final unlock
+│   └── minigames.js    Lights out and the piano (About page)
 ├── images/
+│   ├── favicon.svg
+│   ├── profile.jpg     My photo (add it)
+│   └── projects/       Project pictures (add them)
 └── README.md
 ```
 
-The optional profile and project screenshots belong in `images/`:
+## Adding pictures
 
-- `images/profile.jpg`
-- `images/project1.png`
-- `images/project2.png`
-- `images/project3.png`
-- `images/project4.png`
+The site shows styled placeholders until the real pictures exist. Add files with these exact names and they appear automatically (`.jpg` or `.png`):
 
-The site includes placeholders for missing images, so it still works before each screenshot is added.
+- `images/profile.jpg`: my photo (portrait, roughly 4:5)
+- `images/projects/project1-1.jpg`: main picture for Project 1 (landscape, roughly 16:10)
+- `images/projects/project1-2.jpg` and `project1-3.jpg`: optional extra pictures, shown as thumbnails
+- The same pattern for `project2-…`, `project3-…` and `project4-…`
 
-## Running Locally
+Click any picture on the site to open it full size.
 
-Open `index.html` directly in a browser, or start a local server from the project folder:
+## Running locally
+
+Open `index.html` in a browser, or start a local server from the project folder:
 
 ```powershell
 python -m http.server 8000
 ```
 
-Then visit `http://localhost:8000`.
-
-## Repository
-
-Source repository: https://github.com/nihataliyev09/nihataliyev09.github.io
+Then visit http://localhost:8000.

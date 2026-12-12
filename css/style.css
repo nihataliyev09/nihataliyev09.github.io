@@ -3186,6 +3186,19 @@ html.js [data-reveal].in-view {
   .cards {
     grid-template-columns: 1fr;
   }
+
+  .intro {
+    padding: 16px 18px;
+  }
+
+  .intro h2 {
+    font-size: 1.1rem;
+  }
+
+  .intro p {
+    margin-bottom: 0.8rem;
+    font-size: 0.84rem;
+  }
 }
 
 @media (max-width: 420px) {
