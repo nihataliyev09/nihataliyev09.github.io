@@ -164,11 +164,15 @@ function safeHook(term,hook){const w=s=>s.toLowerCase().replace(/[^\p{L}\p{N} ]/
 /* player */
 let YTP=null,ytReady=false,curVid=null,failed=false,LIB=false;
 window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player("yt",{width:"100%",height:"100%",playerVars:{rel:0,playsinline:1},events:{
- onReady:()=>{ytReady=true;if(curVid)YTP.cueVideoById({videoId:curVid,startSeconds:startOf(curVid)})},
+ onReady:()=>{ytReady=true;if(curVid)YTP.cueVideoById({videoId:curVid,startSeconds:LIB?startOf(curVid):0})},
+ onStateChange:e=>{if(e.data===1&&rndPending)rndSeek()},
  onError:e=>{failed=true;$("perr").innerHTML=`Bu videonu yükləyən onu başqa səhifədə açmağa icazə vermir. <a style="color:var(--acc)" target="yt" rel="noopener" href="https://youtu.be/${curVid}">YouTube-da aç</a> və adını oxumadan dərhal bura qayıt.`}}})};
 const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";tag.onerror=()=>$("perr").textContent="İnternet yoxdur: musiqi yüklənmir.";document.head.appendChild(tag);/* YouTube audio (needs internet) */
-function load(v){document.body.classList.toggle("lib",LIB);document.body.classList.toggle("novid",LIB&&!S.libVideo);curVid=v;failed=false;$("perr").textContent=location.protocol==="file:"?"Musiqi səslənmirsə, oyunu Play_Music_Game.bat ilə aç.":"";$("cover").style.display="flex";$("playwrap").style.display="block";if(ytReady)YTP.cueVideoById({videoId:v,startSeconds:startOf(v)})}
-const play=()=>ytReady&&YTP.playVideo(), pause=()=>ytReady&&YTP.pauseVideo();
+function load(v){document.body.classList.toggle("lib",LIB);document.body.classList.toggle("novid",LIB&&!S.libVideo);curVid=v;failed=false;$("perr").textContent=location.protocol==="file:"?"Musiqi səslənmirsə, oyunu Play_Music_Game.bat ilə aç.":"";$("cover").style.display="flex";$("playwrap").style.display="block";rndPending=!LIB;if(ytReady)YTP.cueVideoById({videoId:v,startSeconds:LIB?startOf(v):0})}
+let rndPending=false;
+function rndSeek(){if(!ytReady||!rndPending)return;const d=YTP.getDuration()||0;if(d<=60)return;rndPending=false;YTP.seekTo(Math.random()*(d-30),true)}
+function play(){if(!ytReady)return;rndSeek();YTP.playVideo()}
+const pause=()=>ytReady&&YTP.pauseVideo();
 function jump(r){if(!ytReady)return;const d=YTP.getDuration()||0;YTP.seekTo(r?Math.max(startOf(curVid),Math.random()*Math.max(0,Math.min(d,240)-30)):startOf(curVid),true);YTP.playVideo()}
 function skip(){if(ytReady){YTP.seekTo((YTP.getCurrentTime()||0)+10,true);YTP.playVideo()}}
 const peek=()=>{const c=$("cover");c.style.display=c.style.display==="none"?"flex":"none"};
