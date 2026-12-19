@@ -49,7 +49,7 @@ body.lib .gonly{display:none}body:not(.lib) .lbonly{display:none}
  <div class="player"><div id="yt"></div><div class="cover" id="cover">&#127911;</div></div>
  <div class="row" style="justify-content:center">
   <button class="main" onclick="play()">&#9654; Çal</button><button onclick="pause()">&#10074;&#10074; Dayandır</button>
-  <button class="gonly" onclick="replay()">&#8635; Yenidən dinlə</button><button class="lbonly" onclick="jump(0)">Başlanğıc</button><button class="lbonly" onclick="skip()">+10 san</button><button class="lbonly" onclick="jump(1)">Təsadüfi yerdən</button><button onclick="peek()">Videonu göstər</button>
+  <button class="gonly" onclick="replay()">&#8635; Yenidən dinlə</button><button class="gonly" onclick="skip()">+10 san</button><button class="lbonly" onclick="jump(0)">Başlanğıc</button><button class="lbonly" onclick="skip()">+10 san</button><button class="lbonly" onclick="jump(1)">Təsadüfi yerdən</button><button onclick="peek()">Videonu göstər</button>
  </div>
  <div class="dim" id="perr" style="text-align:center"></div>
 </div>
@@ -171,7 +171,7 @@ window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player("yt",{width:"100%",height:
  onStateChange:e=>{if(e.data===1){if(G&&!G.played&&!G.done){G.played=1;G.t0=Date.now()}if(rndPending)rndSeek()}},
  onError:e=>{failed=true;$("perr").innerHTML=`Bu videonu yükləyən onu başqa səhifədə açmağa icazə vermir. <a style="color:var(--acc)" target="yt" rel="noopener" href="https://youtu.be/${curVid}">YouTube-da aç</a> və adını oxumadan dərhal bura qayıt.`}}})};
 const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";tag.onerror=()=>$("perr").textContent="İnternet yoxdur: musiqi yüklənmir.";document.head.appendChild(tag);/* YouTube audio (needs internet) */
-function load(v,mid){document.body.classList.toggle("lib",LIB);document.body.classList.toggle("novid",LIB&&!S.libVideo);curVid=v;failed=false;$("perr").textContent=location.protocol==="file:"?"Musiqi səslənmirsə, oyunu Play_Music_Game.bat ilə aç.":"";$("cover").style.display="flex";$("playwrap").style.display="block";clipMid=!LIB&&!!mid;clipStart=(LIB||clipMid)?0:Math.max(10,START[v]||0);rndPending=clipMid;if(ytReady)YTP.cueVideoById({videoId:v,startSeconds:LIB?startOf(v):clipStart})}
+function load(v,mid){document.body.classList.toggle("lib",LIB);document.body.classList.toggle("novid",LIB&&!S.libVideo);curVid=v;failed=false;$("perr").textContent=location.protocol==="file:"?"Musiqi səslənmirsə, oyunu Play_Music_Game.bat ilə aç.":"";$("cover").style.display="flex";$("playwrap").style.display="block";clipMid=!LIB&&!!mid;clipStart=(LIB||clipMid)?0:(START[v]||0);rndPending=clipMid;if(ytReady)YTP.cueVideoById({videoId:v,startSeconds:LIB?startOf(v):clipStart})}
 let rndPending=false;
 let clipMid=false,clipStart=0;
 /* exam format: 8 clips start at 0:00, 2 clips start in the middle; every clip stops after 60 s */
