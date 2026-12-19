@@ -30,6 +30,7 @@ label{font-size:14px}
 .fact{display:block;width:100%;margin:6px 0;text-align:left}.skipb{margin-top:6px;border-style:dashed}
 details.more{margin:14px 0}details.more>summary{cursor:pointer;color:var(--dim)}
 .note{background:#2b2750;border:1px solid var(--acc,#f6b73c);border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.45}.note i{color:var(--dim,#aaa4d0)}
+body.lib .gonly{display:none}body:not(.lib) .lbonly{display:none}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -48,7 +49,7 @@ details.more{margin:14px 0}details.more>summary{cursor:pointer;color:var(--dim)}
  <div class="player"><div id="yt"></div><div class="cover" id="cover">&#127911;</div></div>
  <div class="row" style="justify-content:center">
   <button class="main" onclick="play()">&#9654; Çal</button><button onclick="pause()">&#10074;&#10074; Dayandır</button>
-  <button onclick="jump(0)">Başlanğıc</button><button onclick="skip()">+10 san</button><button onclick="jump(1)">Təsadüfi yerdən</button><button onclick="peek()">Videonu göstər</button>
+  <button class="gonly" onclick="replay()">&#8635; Yenidən dinlə</button><button class="lbonly" onclick="jump(0)">Başlanğıc</button><button class="lbonly" onclick="skip()">+10 san</button><button class="lbonly" onclick="jump(1)">Təsadüfi yerdən</button><button onclick="peek()">Videonu göstər</button>
  </div>
  <div class="dim" id="perr" style="text-align:center"></div>
 </div>
@@ -170,10 +171,14 @@ window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player("yt",{width:"100%",height:
  onStateChange:e=>{if(e.data===1){if(G&&!G.played&&!G.done){G.played=1;G.t0=Date.now()}if(rndPending)rndSeek()}},
  onError:e=>{failed=true;$("perr").innerHTML=`Bu videonu yükləyən onu başqa səhifədə açmağa icazə vermir. <a style="color:var(--acc)" target="yt" rel="noopener" href="https://youtu.be/${curVid}">YouTube-da aç</a> və adını oxumadan dərhal bura qayıt.`}}})};
 const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";tag.onerror=()=>$("perr").textContent="İnternet yoxdur: musiqi yüklənmir.";document.head.appendChild(tag);/* YouTube audio (needs internet) */
-function load(v){document.body.classList.toggle("lib",LIB);document.body.classList.toggle("novid",LIB&&!S.libVideo);curVid=v;failed=false;$("perr").textContent=location.protocol==="file:"?"Musiqi səslənmirsə, oyunu Play_Music_Game.bat ilə aç.":"";$("cover").style.display="flex";$("playwrap").style.display="block";rndPending=!LIB;if(ytReady)YTP.cueVideoById({videoId:v,startSeconds:LIB?startOf(v):0})}
+function load(v,mid){document.body.classList.toggle("lib",LIB);document.body.classList.toggle("novid",LIB&&!S.libVideo);curVid=v;failed=false;$("perr").textContent=location.protocol==="file:"?"Musiqi səslənmirsə, oyunu Play_Music_Game.bat ilə aç.":"";$("cover").style.display="flex";$("playwrap").style.display="block";clipMid=!LIB&&!!mid;clipStart=0;rndPending=clipMid;if(ytReady)YTP.cueVideoById({videoId:v,startSeconds:LIB?startOf(v):0})}
 let rndPending=false;
-function rndSeek(){if(!ytReady||!rndPending)return;const d=YTP.getDuration()||0;if(d<=60)return;rndPending=false;YTP.seekTo(Math.random()*(d-30),true)}
-function play(){if(!ytReady)return;rndSeek();YTP.playVideo()}
+let clipMid=false,clipStart=0;
+/* exam format: 8 clips start at 0:00, 2 clips start in the middle; every clip stops after 60 s */
+function rndSeek(){if(!ytReady||!rndPending)return;const d=YTP.getDuration()||0;if(d<=0)return;rndPending=false;clipStart=d>=150?d*(.4+Math.random()*.2):d/2;YTP.seekTo(clipStart,true)}
+function play(){if(!ytReady)return;rndSeek();if(!LIB&&(YTP.getCurrentTime()||0)>=clipStart+59)YTP.seekTo(clipStart,true);YTP.playVideo()}
+function replay(){if(!ytReady)return;rndSeek();YTP.seekTo(clipStart,true);YTP.playVideo()}
+setInterval(()=>{if(!LIB&&ytReady&&YTP.getPlayerState&&YTP.getPlayerState()===1&&(YTP.getCurrentTime()||0)>=clipStart+60)YTP.pauseVideo()},300);
 const pause=()=>ytReady&&YTP.pauseVideo();
 function jump(r){if(!ytReady)return;const d=YTP.getDuration()||0;YTP.seekTo(r?Math.max(startOf(curVid),Math.random()*Math.max(0,Math.min(d,240)-30)):startOf(curVid),true);YTP.playVideo()}
 function skip(){if(ytReady){YTP.seekTo((YTP.getCurrentTime()||0)+10,true);YTP.playVideo()}}
@@ -188,7 +193,7 @@ function startTimer(sec,done){clearInterval(tick);if(!S.timer)return;let left=se
 function weak(){return P.map((_,i)=>i).filter(i=>{const s=S.piece[i];return s&&s.box<2})}
 function home(){clearInterval(tick);stopMusic();LIB=false;document.body.classList.remove("lib","novid");
  const w=weak().length;
- app.innerHTML=`<div class="card"><div class="note"><b>Final yalnız dinləmədir.</b> 10 audio parça · bəstəkarın adı və soyadı 4 · əsərin adı 4 · bir məlumat 2 · cəmi 100 bal.<br><i>The final is listening only: 10 excerpts · composer's full name 4 · title 4 · one fact 2 · 100 points.</i></div><h2>Rejim seç</h2><div class="grid">
+ app.innerHTML=`<div class="card"><div class="note"><b>İmtahanda: 8 əsər ilk dəqiqədən, 2 əsər ortadan, qısa parça</b><br><b>Final yalnız dinləmədir.</b> 10 audio parça · bəstəkarın adı və soyadı 4 · əsərin adı 4 · bir məlumat 2 · cəmi 100 bal.<br><i>The final is listening only: 10 excerpts · composer's full name 4 · title 4 · one fact 2 · 100 points.</i></div><h2>Rejim seç</h2><div class="grid">
  <button onclick="library()"><b>1. Kitabxana</b>20 əsər: dinlə, bəstəkar, ad və faktlar. Ən yaxşı faktı özün seç. Buradan başla.</button>
  <button onclick="run('mcq')"><b>2. Orta</b>Variantlı suallar (bəstəkar, ad, fakt). Bilmirəmsə, Bilmirəm düyməsi.</button>
  <button onclick="run('test')"><b>3. Maksimum</b>Hamısını özün yaz: bəstəkar, ad, fakt. İmtahandakı kimi 4 / 4 / 2. Bilmirəm düyməsi var.</button>
@@ -216,7 +221,8 @@ function run(mode){const all=P.map((_,i)=>i);let list;
 function next(){clearInterval(tick);
  if(G.n>=G.list.length){stopMusic();if(G.mode==="trial"){trialEnd();return}const max=G.list.length*10;if(G.mode==="exam"){S.exams.push(G.score+"/"+max);save()}
   app.innerHTML=`<div class="card"><h2>Bitdi: ${G.score} / ${max}</h2><button class="main" onclick="run('${G.mode}')">Yenidən</button> <button onclick="run('weak')">Zəif əsərlər</button> <button onclick="home()">Menyu</button></div>`;return}
- const i=G.list[G.n],p=P[i];load(p[0]);G.done=false;G.skipped=0;G.unsure=0;G.t0=Date.now();G.played=0;G.tComp=0;G.tFull=0;G.slow=0;G.tWrong=0;G.conf=undefined;
+ if(!G.mid){const n=G.list.length,k=n>=2?Math.min(2,Math.ceil(n/5)):0;G.mid=shuffle([...Array(n).keys()]).slice(0,k)}
+ const i=G.list[G.n],p=P[i];load(p[0],G.mid.includes(G.n));G.done=false;G.skipped=0;G.unsure=0;G.t0=Date.now();G.played=0;G.tComp=0;G.tFull=0;G.slow=0;G.tWrong=0;G.conf=undefined;
  const head=`<div class="row" style="justify-content:space-between"><h2>Parça ${G.n+1} / ${G.list.length}</h2><span id="clock" class="dim"></span></div>`;
  if(G.mode==="learn"){const opts=(k)=>shuffle([p[k],...shuffle([...new Set(P.map(x=>x[k]))].filter(x=>x!==p[k])).slice(0,3)]);
   G.step=0;G.pts=4;G.qs=[["Bəstəkarı kimdir?",opts(1),p[1],4],["Əsərin adı nədir?",opts(2),p[2],4],["Bu əsər haqqında hansı fakt doğrudur?",shuffle([p[4],...shuffle(P.filter(x=>x[1]!==p[1]&&x[4]!==p[4])).slice(0,2).map(x=>x[4])]),p[4],2]];G.qs.splice(1,1);
