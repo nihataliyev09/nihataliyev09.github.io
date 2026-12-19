@@ -27,6 +27,7 @@ input[type=text]{width:100%;font:inherit;padding:10px;border-radius:10px;border:
 .cover{position:absolute;inset:0;background:linear-gradient(135deg,#2c2750,#171427);display:flex;align-items:center;justify-content:center;font-size:44px}
 label{font-size:14px}
 figure.alet{margin:10px 0;text-align:center}figure.alet img{max-width:100%;max-height:240px;border-radius:10px;background:#fff}figure.alet figcaption{margin-top:4px;font-size:15px}figure.alet small,figure.alet small a{color:var(--dim,#9a96b5);font-size:11px}
+.note{background:#2b2750;border:1px solid var(--acc,#f6b73c);border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.45}.note i{color:var(--dim,#aaa4d0)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -175,14 +176,14 @@ function startTimer(sec,done){clearInterval(tick);if(!S.timer)return;let left=se
 function weak(){return P.map((_,i)=>i).filter(i=>{const s=S.piece[i];return s&&s.box<2})}
 function home(){clearInterval(tick);stopMusic();
  const w=weak().length;
- app.innerHTML=`<div class="card"><h2>Rejim seç</h2><div class="grid">
+ app.innerHTML=`<div class="card"><div class="note"><b>Final yalnız dinləmədir.</b> 10 audio parça · bəstəkarın adı və soyadı 4 · əsərin adı 4 · bir məlumat 2 · cəmi 100 bal. Nəzəriyyə imtahanda yoxdur; terminlər yalnız məlumat (fakt) üçün faydalıdır.<br><i>The final is listening only: 10 excerpts · composer's full name 4 · title 4 · one fact 2 · 100 points. Theory is not on the exam; terms only help you recall facts.</i></div><h2>Rejim seç</h2><div class="grid">
  <button onclick="run('learn')"><b>1. Öyrən</b>Dinlə, variantlardan seç, yadda saxlama ipucu al. Buradan başla.</button>
  <button onclick="run('test')"><b>2. Test</b>Özün yaz, ipucu yoxdur. İmtahandakı kimi 4 / 4 / 2.</button>
  <button onclick="run('exam')"><b>3. Sınaq finalı</b>10 təsadüfi parça, 100 baldan.</button>
  <button onclick="run('weak')"><b>Zəif əsərlər (${w})</b>Yalnız səhv etdiklərin.</button>
- <button onclick="trialMenu()"><b>Final məşqləri (4)</b>Tam final formatında 4 sabit məşq + nəzəri hissə.</button>
- <button onclick="quiz()"><b>Quiz sualları</b>Müəllimin həqiqi quiz və aralıq sualları.</button>
- <button onclick="termMenu()"><b>Terminlər (${T.length})</b>Kursdakı bütün terminlər, şəxslər və əsərlər.</button></div>
+ <button onclick="trialMenu()"><b>Final məşqləri (4)</b>10 audio parça, 100 baldan, real format. (Nəzəri hissə istəyə bağlıdır, imtahanda yoxdur.)</button>
+ <button onclick="quiz()"><b>Quiz sualları</b>Müəllimin həqiqi quiz və aralıq sualları. <i>İmtahanda yoxdur, əlavə məşq.</i></button>
+ <button onclick="termMenu()"><b>Terminlər (${T.length})</b>Kursdakı bütün terminlər, şəxslər və əsərlər. <i>İmtahanda yoxdur, əlavə məşq (fakt üçün faydalıdır).</i></button></div>
  <p><label><input type="checkbox" ${S.timer?"checked":""} onchange="S.timer=this.checked;save()"> Taymer (əsərə 60 san, suala 20 san)</label></p>
  <p class="dim"><b>Musiqi YouTube-dan səslənir (internet lazımdır).</b> Öyrən rejimində əsərin adı göstərilir; Test və Sınaq finalında bəstəkarı, adı və bir məlumatı özün yazırsan. Final: 10 audio parça. Bəstəkarın adı və soyadı = 4, əsərin adı = 4, bir düzgün əlavə məlumat = 2. Hacıbəyli, Qarayev və Əmirov siyahının yarısıdır, ona görə burada tez-tez çıxır.</p>
  ${S.exams.length?`<p class="dim">Sınaq nəticələri: ${S.exams.slice(-6).join(", ")}</p>`:""}
@@ -245,12 +246,12 @@ function mcard(title,stem,opts,right,explain,onAnswer,again){
  $("mck").onclick=check;startTimer(60,check)}
 
 function trialMenu(){clearInterval(tick);stopMusic();app.onkeydown=null;
- app.innerHTML=`<div class="card"><h2>Final məşqləri</h2><p class="dim">Hər məşq real final formatındadır: 10 audio parça, hər biri 10 bal (bəstəkar 4, ad 4, məlumat 2). Sonra istəsən nəzəri hissə də var; o hissə mənim təxminimdir, sillabusda yoxdur.</p><div class="grid"></div><button onclick="home()">Menyu</button></div>`;
+ app.innerHTML=`<div class="card"><h2>Final məşqləri</h2><p class="dim">Hər məşq real final formatındadır: 10 audio parça, hər biri 10 bal (bəstəkar 4, ad 4, məlumat 2). Nəticə yalnız bu 10 parçadan çıxır (100 bal). Nəzəri hissə istəyə bağlı əlavə məşqdir, imtahanda yoxdur.</p><div class="grid"></div><button onclick="home()">Menyu</button></div>`;
  X.forEach((x,n)=>{const r=(S.trials||{})[n]||{};const b=document.createElement("button");
   b.innerHTML=`<b>Final məşqi ${n+1}</b>${r.a!==undefined?`Son nəticə: ${r.a}/100`:"Hələ keçməmisən"}${r.b!==undefined?` · nəzəri ${r.b}/13`:""}`;b.onclick=()=>startTrial(n);app.querySelector(".grid").append(b)})}
 function startTrial(n){G={mode:"trial",trial:n,list:X[n].A.slice(),n:0,score:0};next()}
 function trialEnd(){stopMusic();const n=G.trial;S.trials=S.trials||{};S.trials[n]=Object.assign(S.trials[n]||{},{a:G.score});save();
- app.innerHTML=`<div class="card"><h2>Final məşqi ${n+1}: ${G.score} / 100</h2><button class="main" onclick="theory(${n})">Nəzəri hissə (13 sual, mənim təxminim; hər sualda bir və ya bir neçə cavab düzgün ola bilər, tam düzgün dəst lazımdır)</button> <button onclick="startTrial(${n})">Yenidən</button> <button onclick="trialMenu()">Məşqlər</button></div>`}
+ app.innerHTML=`<div class="card"><h2>Final məşqi ${n+1}: ${G.score} / 100</h2><button class="main" onclick="theory(${n})">İstəyə bağlı: nəzəri hissə (imtahanda yoxdur; 13 sual, mənim təxminim; hər sualda bir və ya bir neçə cavab düzgün ola bilər, tam düzgün dəst lazımdır)</button> <button onclick="startTrial(${n})">Yenidən</button> <button onclick="trialMenu()">Məşqlər</button></div>`}
 function theory(n,k=0,sc=0){const list=X[n].B;
  if(k>=list.length){S.trials[n].b=sc;save();app.innerHTML=`<div class="card"><h2>Nəzəri hissə: ${sc} / ${list.length}</h2><button onclick="theory(${n})">Yenidən</button> <button onclick="trialMenu()">Məşqlər</button></div>`;return}
  const t=list[k];mcard(`Final məşqi ${n+1} · nəzəri ${k+1}/${list.length}`,t[0],t[1],t[2],t[3],ok=>{if(ok)sc++},()=>theory(n,k+1,sc))}
