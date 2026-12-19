@@ -194,12 +194,13 @@ function startTimer(sec,done){clearInterval(tick);if(!S.timer)return;let left=se
 /* menu */
 function weak(){return P.map((_,i)=>i).filter(i=>{const s=S.piece[i];return s&&s.box<2})}
 function home(){clearInterval(tick);stopMusic();LIB=false;document.body.classList.remove("lib","novid");
- const w=weak().length;
+ const w=weak().length,kn=P.filter((_,i)=>{const q=S.piece[i];return q&&q.box>=3&&!q.hot}).length;
  app.innerHTML=`<div class="card"><div class="note"><b>İmtahanda: 8 əsər ilk dəqiqədən, 2 əsər ortadan, qısa parça</b><br><b>Final yalnız dinləmədir.</b> 10 audio parça · bəstəkarın adı və soyadı 4 · əsərin adı 4 · bir məlumat 2 · cəmi 100 bal.<br><i>The final is listening only: 10 excerpts · composer's full name 4 · title 4 · one fact 2 · 100 points.</i></div><h2>Rejim seç</h2><div class="grid">
  <button onclick="library()"><b>1. Kitabxana</b>20 əsər: dinlə, bəstəkar, ad və faktlar. Ən yaxşı faktı özün seç. Buradan başla.</button>
  <button onclick="run('mcq')"><b>2. Orta</b>Variantlı suallar (bəstəkar, ad, fakt). Bilmirəmsə, Bilmirəm düyməsi.</button>
  <button onclick="run('test')"><b>3. Maksimum</b>Hamısını özün yaz: bəstəkar, ad, fakt. İmtahandakı kimi 4 / 4 / 2. Bilmirəm düyməsi var.</button>
- <button onclick="run('weak')"><b>Zəif əsərlər (${w})</b>Keçdiyin və ya səhv etdiyin əsərlər.</button></div>
+ <button onclick="run('weak')"><b>Zəif əsərlər (${w})</b>Keçdiyin və ya səhv etdiyin əsərlər.</button>
+ <button onclick="run('known')"><b>Öyrənilmiş əsərlər (${kn})</b>Yaşıl əsərlər. Səhv etsən və ya əmin deyilsənsə, Zəif əsərlərə qayıdır.</button></div>
  <details class="more"><summary>Əlavə (imtahanda yoxdur və ya təkrar rejimlər)</summary><div class="grid" style="margin-top:8px">
  <button onclick="run('exam')"><b>Sınaq finalı</b>10 təsadüfi parça, 100 baldan.</button>
  <button onclick="trialMenu()"><b>Final məşqləri (4)</b>Hazır 10 parçalıq dəstlər. Nəzəri hissə imtahanda yoxdur.</button>
@@ -217,6 +218,7 @@ function pick(pool,n){pool=[...pool];const out=[];while(pool.length&&out.length<
 function pairUp(list){list=[...list];for(let a=0;a<list.length;a++){const s=S.piece[list[a]];if(!s||!s.hot||s.conf===undefined)continue;const j=s.conf;let b=list.indexOf(j);if(b<0){if(a===list.length-1)continue;list[list.length-1]=j}else if(b===a+1)continue;list.splice(list.lastIndexOf(j),1);list.splice(list.indexOf(list[a])+1,0,j);a++}return list}
 function run(mode){const all=P.map((_,i)=>i);let list;
  if(mode==="exam")list=shuffle(all).slice(0,10);
+ else if(mode==="known"){list=shuffle(P.map((_,i)=>i).filter(i=>{const q=S.piece[i];return q&&q.box>=3&&!q.hot})).slice(0,10);if(!list.length){app.innerHTML=`<div class="card">Hələ öyrənilmiş əsər yoxdur. Əvvəlcə Maksimum və ya Orta rejimdə əsərləri düzgün cavabla.<br><button onclick="home()">Menyu</button></div>`;return}}
  else if(mode==="weak"){list=shuffle(weak());if(!list.length){app.innerHTML=`<div class="card">Hazırda zəif əsər yoxdur. Test rejimində yoxla.</div>`;return}}
  else list=pick(all,10);
  list=pairUp(list);G={mode,list,n:0,score:0};next()}
