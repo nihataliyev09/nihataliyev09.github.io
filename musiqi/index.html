@@ -26,6 +26,9 @@ input[type=text]{width:100%;font:inherit;padding:10px;border-radius:10px;border:
 .player iframe{width:100%;height:100%;border:0}
 .cover{position:absolute;inset:0;background:linear-gradient(135deg,#2c2750,#171427);display:flex;align-items:center;justify-content:center;font-size:44px}
 label{font-size:14px}
+.lib .player{max-width:240px}body.lib #playwrap{position:sticky;top:0;z-index:5;padding:8px}
+.fact{display:block;width:100%;margin:6px 0;text-align:left}.skipb{margin-top:6px;border-style:dashed}
+details.more{margin:14px 0}details.more>summary{cursor:pointer;color:var(--dim)}
 .note{background:#2b2750;border:1px solid var(--acc,#f6b73c);border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.45}.note i{color:var(--dim,#aaa4d0)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -76,6 +79,10 @@ const P=[
 ["zMXQHQUs6t0", "Firəngiz Əlizadə", "\"Rəqs\"", "reqs", "Müasir bəstəkar, Qarayevin tələbəsi; 1947-ci ildə Bakıda anadan olub", "qarayev|student|contemporary|muasir|piano|qadin|woman|muasir|telebe|qadin|1947|baku|baki", "Siyahıda ən qısa ad (Rəqs), qadın bəstəkar."]
 ];
 const HOT=["Üzeyir Hacıbəyli","Qara Qarayev","Fikrət Əmirov"];
+const EXTRA=[[["Hacıbəyli \"Arşın mal alan\" (1913) və \"O olmasın, bu olsun\" (1910) musiqili komediyalarının müəllifidir", "arsin|alan|olmasin|bu olsun|komediya|1913|1910|operetta"], ["Üzeyir Hacıbəylinin musiqisi Azərbaycanın dövlət himnidir (\"Azərbaycan marşı\")", "himn|marsi|marsh|anthem|dovlet himni"]], [["\"Leyli və Məcnun\" Füzulinin eyni adlı poeması əsasında yazılıb", "fuzuli|fuzulinin|poema|poem"], ["Opera 1908-ci ildə Bakıda ilk dəfə səhnədə göstərilib", "1908|1907|baki|premyera|sehne"]], [["Hacıbəyli \"Azərbaycan xalq musiqisinin əsasları\" kitabının müəllifidir (1945)", "kitab|esaslari|nezeriyye|1945|xalq musiqisinin"], ["O, ilk Azərbaycan operasının (\"Leyli və Məcnun\") bəstəkarıdır", "leyli|mecnun|opera|ilk opera"]], [["Eyni bəstəkarın başqa romansı \"Sənsiz\"dir", "sensiz|romans"], ["Hacıbəyli \"Çırpınırdı Qara dəniz\" mahnısının da müəllifidir", "qara deniz|cirpinirdi|mahni|deniz"]], [["Müslüm Maqomayev məşhur müğənni Müslüm Maqomayevin babasıdır", "baba|mugenni|grandfather|singer|neve|grandson"], ["1919-cu il premyerasında Şah İsmayılın partiyasını Hüseynqulu Sarabski oxuyub", "sarabski|huseynqulu|sarabsk"]], [["Zeynallı 1909-cu ildə Dərbənddə doğulub, cəmi 23 yaşında, 1932-ci ildə vəfat edib", "23|1909|1932|derbend|derbent|vefat|erken|genc"], ["Zeynallı \"Uşaq süitası\" və \"Çahargah\" əsərlərinin də müəllifidir", "usaq|suita|cahargah|fuqa"]], [["Skripka və fortepiano üçün yazılıb", "fortepiano|piano|skripka|violin"], ["Not kitabçası 1950-ci ildə Bakıda çap olunub", "1950|nesr|cap|baki|azmusnesr"], ["Zeynallının başqa əsərləri: \"Uşaq süitası\", \"Çahargah\", iki fuqa", "usaq|cahargah|fuqa|suita"]], [["Niyazi adına Dövlət Simfonik Orkestri onun adını daşıyır", "niyazi adina|orkestr|adini dasiyir|adina"], ["Eyni janrda Əmirovun \"Şur\" və \"Kürd ovşarı\" (1948) əsərləri də var", "sur|kurd|ovsari|1948|emirov"]], [["Soltan Hacıbəyov \"Gülşən\" baletini (1950) bəstələyib; bu, Azərbaycanın ikinci baletidir", "gulsen|balet|1950|ikinci"], ["1944-cü ildə Tiflisdə Qarayev və Cövdət Hacıyevlə birgə ilk Azərbaycan simfoniyalarını yazıb", "simfoniya|1944|tiflis|ilk simfoniya|haciyev|qarayev"], ["\"Karvan\" simfonik poema janrındadır", "poema|simfonik poema|symphonic poem|poem"]], [["Əmirovun simfonik muğamları: \"Şur\", \"Kürd ovşarı\" (1948), \"Gülüstan-Bayatı-Şiraz\" (1971)", "sur|kurd|ovsari|gulustan|bayati|siraz|1971"], ["Əmirov \"Sevil\" operasını (1953) və \"Min bir gecə\" baletini (1979) də yazıb", "sevil|1953|min bir gece|balet|opera|1979"]], [["Balet Şəhrizadın nağılları əsasında, \"Min bir gecə\" (ingiliscə Arabian Nights) adlanır", "min bir gece|sehrizad|nagil|arabian|1001"], ["Əmirov \"Sevil\" operasının da müəllifidir (1953)", "sevil|opera|1953"]], [["Xoreoqraf Nailə Nəzirova, rəssam Toğrul Nərimanbəyov", "nazirova|nezirova|naile|xoreoqraf|choreograph"], ["Balet 1979-cu ildə Bakıda Opera və Balet Teatrında göstərilib", "1979|opera|balet teatr|baki|teatr"]], [["Qarayevin ikinci baleti \"İldırımlı yollarla\"dır (1958)", "ildirimli|yollarla|1958|path of thunder|balet|ikinci"], ["Qarayev 1918–1982-ci illərdə yaşayıb; Hacı Xanməmmədov və Firəngiz Əlizadə onun tələbələridir", "1918|1982|telebe|xanmemmedov|firengiz|student"]], [["Qarayevin 3-cü simfoniyası (1960-cı illər) Azərbaycanda avanqard musiqinin əsasını qoyur", "simfoniya|avanqard|avangard|1960|3"], ["\"Yeddi gözəl\" Qarayevin birinci baletidir (1952)", "birinci|ilk|1952|balet|yeddi"]], [["Baletin librettosunu Yuri Slonimski yazıb, xoreoqraf Konstantin Sergeyevdir", "slonim|sergeyev|libretto|xoreoq"], ["\"İldırımlı yollarla\" Qarayevin ikinci baletidir (birincisi \"Yeddi gözəl\")", "yeddi gozel|ikinci|1952|balet"]], [["Hacı Xanməmmədov (1918–2005) bəstəkar və dirijor idi, Dərbənddə doğulub", "derbend|derbent|dirijor|conductor|1918|2005"], ["Onun tar və simfonik orkestr üçün konserti də var", "tar|konsert|simfonik"]], [["\"Aşıqsayağı\" və \"Pastoral\" əsərləri də kamera orkestri üçündür", "asiqsayagi|pastoral|alla ashig|kamera"], ["\"Cəngi\" xalq döyüş rəqsinə əsaslanır (ingiliscə \"Warlike\")", "dovus|warlike|reqs|xalq|neofolklor"]], [["Triptix üç hissəlidir: sürətli – yavaş – sürətli (Allegro non troppo – Largo – Allegro)", "uc|allegro|largo|hisse|suretli|yavas"], ["Mirzəzadənin 2-ci simfoniyası da \"Triptix\" adlanır (1978)", "simfoniya|2|1978|ikinci"], ["Xəyyam Mirzəzadə 1935–2018-ci illərdə yaşayıb", "1935|2018|bestekar"]], [["Quliyevin skripka və saz üçün sonatası da var (1980); kursda \"Saz və violin üçün Sonata\" kimi göstərilib", "sonata|saz|skripka|violin|1980"], ["Zurna xalq çalğı alətidir; əsərdə solo alət kimi simfonik orkestrlə birlikdə səslənir", "zurna|solo|xalq cal|cagi"]], [["Firəngiz Əlizadə Bəstəkarlar İttifaqının sədri olub və ANAS-ın müxbir üzvüdür", "ittifaq|sedr|anas|akademiya|muxbir"], ["Qarayevdən başqa Cövdət Hacıyevin də tələbəsi olub", "haciyev|covdet|javdat"]]];
+const facts=i=>[[P[i][4],P[i][5]],...(EXTRA[i]||[])];
+const myIdx=i=>Math.min((S.myFact||{})[i]||0,facts(i).length-1);
+const myFact=i=>facts(i)[myIdx(i)][0];
 
 // Quiz bank: [source, question, [correct, wrong...], plain explanation]
 const Q=[
@@ -155,12 +162,12 @@ const START={"tT9689xmtZ0":30,"UGRgbgIl8yA":30,"mOQJgWWZfWE":8,"2SJDAjhzAJ8":10}
 const startOf=v=>START[v]!==undefined?START[v]:20;
 function safeHook(term,hook){const w=s=>s.toLowerCase().replace(/[^\p{L}\p{N} ]/gu," ").split(/\s+/).filter(x=>x.length>=4);const tw=w(term);return w(hook).some(x=>tw.some(y=>norm(x).slice(0,5)===norm(y).slice(0,5)))?"İpucu yoxdur":"İpucu: "+hook}
 /* player */
-let YTP=null,ytReady=false,curVid=null,failed=false;
+let YTP=null,ytReady=false,curVid=null,failed=false,LIB=false;
 window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player("yt",{width:"100%",height:"100%",playerVars:{rel:0,playsinline:1},events:{
  onReady:()=>{ytReady=true;if(curVid)YTP.cueVideoById({videoId:curVid,startSeconds:startOf(curVid)})},
  onError:e=>{failed=true;$("perr").innerHTML=`Bu videonu yükləyən onu başqa səhifədə açmağa icazə vermir. <a style="color:var(--acc)" target="yt" rel="noopener" href="https://youtu.be/${curVid}">YouTube-da aç</a> və adını oxumadan dərhal bura qayıt.`}}})};
 const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";tag.onerror=()=>$("perr").textContent="İnternet yoxdur: musiqi yüklənmir.";document.head.appendChild(tag);/* YouTube audio (needs internet) */
-function load(v){curVid=v;failed=false;$("perr").textContent=location.protocol==="file:"?"Musiqi səslənmirsə, oyunu Play_Music_Game.bat ilə aç.":"";$("cover").style.display="flex";$("playwrap").style.display="block";if(ytReady)YTP.cueVideoById({videoId:v,startSeconds:startOf(v)})}
+function load(v){document.body.classList.toggle("lib",LIB);curVid=v;failed=false;$("perr").textContent=location.protocol==="file:"?"Musiqi səslənmirsə, oyunu Play_Music_Game.bat ilə aç.":"";$("cover").style.display="flex";$("playwrap").style.display="block";if(ytReady)YTP.cueVideoById({videoId:v,startSeconds:startOf(v)})}
 const play=()=>ytReady&&YTP.playVideo(), pause=()=>ytReady&&YTP.pauseVideo();
 function jump(r){if(!ytReady)return;const d=YTP.getDuration()||0;YTP.seekTo(r?Math.max(startOf(curVid),Math.random()*Math.max(0,Math.min(d,240)-30)):startOf(curVid),true);YTP.playVideo()}
 function skip(){if(ytReady){YTP.seekTo((YTP.getCurrentTime()||0)+10,true);YTP.playVideo()}}
@@ -173,18 +180,21 @@ function startTimer(sec,done){clearInterval(tick);if(!S.timer)return;let left=se
 
 /* menu */
 function weak(){return P.map((_,i)=>i).filter(i=>{const s=S.piece[i];return s&&s.box<2})}
-function home(){clearInterval(tick);stopMusic();
+function home(){clearInterval(tick);stopMusic();LIB=false;document.body.classList.remove("lib");
  const w=weak().length;
- app.innerHTML=`<div class="card"><div class="note"><b>Final yalnız dinləmədir.</b> 10 audio parça · bəstəkarın adı və soyadı 4 · əsərin adı 4 · bir məlumat 2 · cəmi 100 bal. Nəzəriyyə imtahanda yoxdur; terminlər yalnız məlumat (fakt) üçün faydalıdır.<br><i>The final is listening only: 10 excerpts · composer's full name 4 · title 4 · one fact 2 · 100 points. Theory is not on the exam; terms only help you recall facts.</i></div><h2>Rejim seç</h2><div class="grid">
- <button onclick="run('learn')"><b>1. Öyrən</b>Dinlə, variantlardan seç, yadda saxlama ipucu al. Buradan başla.</button>
- <button onclick="run('test')"><b>2. Test</b>Özün yaz, ipucu yoxdur. İmtahandakı kimi 4 / 4 / 2.</button>
- <button onclick="run('exam')"><b>3. Sınaq finalı</b>10 təsadüfi parça, 100 baldan.</button>
- <button onclick="run('weak')"><b>Zəif əsərlər (${w})</b>Yalnız səhv etdiklərin.</button>
- <button onclick="trialMenu()"><b>Final məşqləri (4)</b>10 audio parça, 100 baldan, real format. (Nəzəri hissə: imtahanda yoxdur, əlavə məşq / Not on the final, extra practice.)</button>
- <button onclick="quiz()"><b>Quiz sualları</b>Müəllimin həqiqi quiz və aralıq sualları. <i>İmtahanda yoxdur, əlavə məşq / Not on the final, extra practice.</i></button>
- <button onclick="termMenu()"><b>Terminlər (${T.length})</b>Kursdakı bütün terminlər, şəxslər və əsərlər. <i>İmtahanda yoxdur, əlavə məşq / Not on the final, extra practice.</i></button></div>
+ app.innerHTML=`<div class="card"><div class="note"><b>Final yalnız dinləmədir.</b> 10 audio parça · bəstəkarın adı və soyadı 4 · əsərin adı 4 · bir məlumat 2 · cəmi 100 bal.<br><i>The final is listening only: 10 excerpts · composer's full name 4 · title 4 · one fact 2 · 100 points.</i></div><h2>Rejim seç</h2><div class="grid">
+ <button onclick="library()"><b>1. Kitabxana</b>20 əsər: dinlə, bəstəkar, ad və faktlar. Ən yaxşı faktı özün seç. Buradan başla.</button>
+ <button onclick="run('mcq')"><b>2. Orta</b>Variantlı suallar (bəstəkar, ad, fakt). Bilmirəmsə, Bilmirəm düyməsi.</button>
+ <button onclick="run('test')"><b>3. Maksimum</b>Hamısını özün yaz: bəstəkar, ad, fakt. İmtahandakı kimi 4 / 4 / 2. Bilmirəm düyməsi var.</button>
+ <button onclick="run('weak')"><b>Zəif əsərlər (${w})</b>Keçdiyin və ya səhv etdiyin əsərlər.</button></div>
+ <details class="more"><summary>Əlavə (imtahanda yoxdur və ya təkrar rejimlər)</summary><div class="grid" style="margin-top:8px">
+ <button onclick="run('learn')"><b>Öyrən</b>Ad verilir, variantlardan seç.</button>
+ <button onclick="run('exam')"><b>Sınaq finalı</b>10 təsadüfi parça, 100 baldan.</button>
+ <button onclick="trialMenu()"><b>Final məşqləri (4)</b>Hazır 10 parçalıq dəstlər. Nəzəri hissə imtahanda yoxdur.</button>
+ <button onclick="quiz()"><b>Quiz sualları</b>Müəllimin quiz və aralıq sualları. İmtahanda yoxdur.</button>
+ <button onclick="termMenu()"><b>Terminlər (${T.length})</b>Kursdakı terminlər. İmtahanda yoxdur.</button></div>
  <p><label><input type="checkbox" ${S.timer?"checked":""} onchange="S.timer=this.checked;save()"> Taymer (əsərə 60 san, suala 20 san)</label></p>
- <p class="dim"><b>Musiqi YouTube-dan səslənir (internet lazımdır).</b> Öyrən rejimində əsərin adı göstərilir; Test və Sınaq finalında bəstəkarı, adı və bir məlumatı özün yazırsan. Final: 10 audio parça. Bəstəkarın adı və soyadı = 4, əsərin adı = 4, bir düzgün əlavə məlumat = 2. Hacıbəyli, Qarayev və Əmirov siyahının yarısıdır, ona görə burada tez-tez çıxır.</p>
+ <p class="dim">Musiqi YouTube-dan səslənir (internet lazımdır). Hacıbəyli, Qarayev və Əmirov siyahının yarısıdır, ona görə tez-tez çıxır.</p></details>
  ${S.exams.length?`<p class="dim">Sınaq nəticələri: ${S.exams.slice(-6).join(", ")}</p>`:""}
  <button onclick="if(confirm('Bütün nəticələr silinsin?')){localStorage.removeItem(KEY);location.reload()}">Nəticələri sıfırla</button></div>`}
 
@@ -200,24 +210,38 @@ function run(mode){const all=P.map((_,i)=>i);let list;
 function next(){clearInterval(tick);
  if(G.n>=G.list.length){stopMusic();if(G.mode==="trial"){trialEnd();return}const max=G.list.length*10;if(G.mode==="exam"){S.exams.push(G.score+"/"+max);save()}
   app.innerHTML=`<div class="card"><h2>Bitdi: ${G.score} / ${max}</h2><button class="main" onclick="run('${G.mode}')">Yenidən</button> <button onclick="run('weak')">Zəif əsərlər</button> <button onclick="home()">Menyu</button></div>`;return}
- const i=G.list[G.n],p=P[i];load(p[0]);G.done=false;
+ const i=G.list[G.n],p=P[i];load(p[0]);G.done=false;G.skipped=0;
  const head=`<div class="row" style="justify-content:space-between"><h2>Parça ${G.n+1} / ${G.list.length}</h2><span id="clock" class="dim"></span></div>`;
  if(G.mode==="learn"){const opts=(k)=>shuffle([p[k],...shuffle([...new Set(P.map(x=>x[k]))].filter(x=>x!==p[k])).slice(0,3)]);
   G.step=0;G.pts=4;G.qs=[["Bəstəkarı kimdir?",opts(1),p[1],4],["Əsərin adı nədir?",opts(2),p[2],4],["Bu əsər haqqında hansı fakt doğrudur?",shuffle([p[4],...shuffle(P.filter(x=>x[1]!==p[1]&&x[4]!==p[4])).slice(0,2).map(x=>x[4])]),p[4],2]];G.qs.splice(1,1);
   app.innerHTML=`<div class="card">${head}<p><b>${p[2]}</b> <span class="dim">(Öyrən: ad verilir)</span></p><div id="q"></div></div>`;learnStep()}
+ else if(G.mode==="mcq"){const opts=k=>shuffle([p[k],...shuffle([...new Set(P.map(x=>x[k]))].filter(x=>x!==p[k])).slice(0,3)]);
+  G.step=0;G.pts=0;G.qs=[["Bəstəkarı kimdir?",opts(1),p[1],4],["Əsərin adı nədir?",opts(2),p[2],4],["Bu əsər haqqında hansı məlumat düzgündür?",shuffle([myFact(i),...shuffle(P.filter(x=>x[1]!==p[1]&&x[4]!==p[4])).slice(0,3).map(x=>x[4])]),myFact(i),2]];
+  app.innerHTML=`<div class="card">${head}<p class="dim">Əsəri dinlə. Bilmirsənsə təxmin etmə: Bilmirəm düyməsini bas, əsər Zəif əsərlərə düşəcək.</p><div id="q"></div></div>`;learnStep()}
  else{app.innerHTML=`<div class="card">${head}
   <label>Bəstəkar (adı və soyadı)</label><input type="text" id="c" autocomplete="off">
   <label>Əsərin adı</label><input type="text" id="t" autocomplete="off">
   <label>Bir əlavə məlumat</label><input type="text" id="f" autocomplete="off">
-  <button class="main" id="go" onclick="grade()">Yoxla</button><div id="res"></div></div>`;
+  <button class="main" id="go" onclick="grade()">Yoxla</button> <button id="sk" onclick="skipPiece()">Bilmirəm / Skip</button><div id="res"></div></div>`;
   app.onkeydown=e=>{if(e.key==="Enter"&&!G.done&&$("go"))grade()};$("c").focus()}
  startTimer(60,()=>G.mode==="learn"?finish():grade())}
 function learnStep(){const [ask,o,right,pts]=G.qs[G.step];const d=document.createElement("div");d.innerHTML=`<p><b>${ask}</b></p><div class="opts"></div>`;$("q").append(d);
  o.forEach(x=>{const b=document.createElement("button");b.textContent=x;b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;const ok=x===right;b.className=ok?"ok":"no";
-  [...d.querySelectorAll(".opts button")].forEach(y=>{if(y.textContent===right)y.className="ok"});if(ok)G.pts+=pts;G.step++;G.step<G.qs.length?learnStep():finish()};d.querySelector(".opts").append(b)})}
-function finish(){if(G.done)return;G.done=true;clearInterval(tick);const i=G.list[G.n];record(i,G.pts,false);
+  [...d.querySelectorAll(".opts button")].forEach(y=>{if(y.textContent===right)y.className="ok"});if(ok)G.pts+=pts;G.step++;G.step<G.qs.length?learnStep():finish()};d.querySelector(".opts").append(b)});if(G.mode==="mcq"){const sb=document.createElement("button");sb.textContent="Bilmirəm / Skip";sb.className="skipb";sb.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;G.skipped=1;[...d.querySelectorAll(".opts button")].forEach(y=>{if(y.textContent===right)y.className="ok"});G.step++;G.step<G.qs.length?learnStep():finish()};d.append(sb)}}
+function finish(){if(G.done)return;G.done=true;clearInterval(tick);const i=G.list[G.n];record(i,G.skipped?Math.min(G.pts,7):G.pts,false);
  const d=document.createElement("div");d.innerHTML=reveal(i,G.pts)+`<button class="main">Növbəti</button>`;d.querySelector("button").onclick=()=>{G.n++;next()};$("q").append(d);$("cover").style.display="none"}
-function reveal(i,pts){const p=P[i];return `<div class="card"><b>${pts}/10</b><br><b>${p[1]}</b>: ${p[2]}<br>Məlumat: ${p[4]}<br><span style="color:var(--acc)">Yadda saxla: ${p[6]}</span></div>`}
+function skipPiece(){if(G.done)return;G.done=true;clearInterval(tick);const i=G.list[G.n];G.pts=0;$("go").style.display="none";$("sk").style.display="none";$("cover").style.display="none";
+ $("res").innerHTML=`<p>Keçildi (0/10). Düzgün cavab:</p>${reveal(i,0)}<div class="row"><button class="main" id="nx">Növbəti</button></div>`;$("nx").onclick=()=>{record(i,0,true);G.n++;next()};$("nx").focus()}
+function library(){clearInterval(tick);stopMusic();app.onkeydown=null;LIB=true;
+ app.innerHTML=`<div class="card"><h2>Kitabxana</h2><p class="dim">Hər əsər üçün dinlə, bəstəkarı və adı öyrən. Faktlardan ən yaxşısını seç: o, sənin faktın olacaq və Orta rejimdə düzgün cavab sayılacaq. Özün yazanda faktların hamısı qəbul olunur.</p><button onclick="home()">Menyu</button></div><div id="lib"></div><button onclick="home()">Menyu</button>`;
+ const box=$("lib");P.forEach((p,i)=>{const c=document.createElement("div");c.className="card";
+  const h=document.createElement("div");h.innerHTML=`<b>${i+1}. </b><b class="cm"></b><br><span class="tt"></span>`;h.querySelector(".cm").textContent=p[1];h.querySelector(".tt").textContent=p[2];c.append(h);
+  const r=document.createElement("div");r.className="row";r.innerHTML=`<button class="main">&#9654; Dinlə</button><a class="dim" target="yt" rel="noopener" href="https://youtu.be/${p[0]}">YouTube-da aç</a>`;
+  r.querySelector("button").onclick=()=>{load(p[0]);$("cover").style.display="none";if(ytReady)YTP.playVideo()};c.append(r);
+  const fb=document.createElement("div");c.append(fb);
+  const draw=()=>{fb.innerHTML="";facts(i).forEach((x,k)=>{const b=document.createElement("button");b.className="fact"+(k===myIdx(i)?" ok":"");b.textContent=(k===myIdx(i)?"✓ Mənim faktım: ":"")+x[0];b.onclick=()=>{S.myFact=S.myFact||{};S.myFact[i]=k;save();draw()};fb.append(b)})};draw();
+  const hk=document.createElement("div");hk.className="dim";hk.textContent="Yadda saxla: "+p[6];c.append(hk);box.append(c)})}
+function reveal(i,pts){const p=P[i];return `<div class="card"><b>${pts}/10</b><br><b>${p[1]}</b>: ${p[2]}<br>Məlumat: ${myFact(i)}<br><span style="color:var(--acc)">Yadda saxla: ${p[6]}</span></div>`}
 function record(i,pts,typed){const s=S.piece[i]||{box:0};if(pts>=8)s.box=Math.min(5,s.box+(typed?2:1));else s.box=0;if(!typed)s.box=Math.min(s.box,2);S.piece[i]=s;G.score+=pts;reward(pts>=8,pts*2)}
 function composerPts(ans,name){const parts=name.split(" ");const hit=parts.filter(x=>has(ans,x));
  if(parts.length===1)return hit.length?4:0;
@@ -226,8 +250,8 @@ function composerPts(ans,name){const parts=name.split(" ");const hit=parts.filte
  return hit.length===parts.length?4:hit.includes(parts[parts.length-1])?2:0}
 function grade(){if(G.done)return;G.done=true;clearInterval(tick);const i=G.list[G.n],p=P[i];
  const c=composerPts($("c").value,p[1]),t=p[3].split("|").some(k=>has($("t").value,k))?4:0;
- const fv=$("f").value,f=p[5].split("|").some(k=>has(fv,k))?2:0;G.pts=c+t+f;
- $("go").style.display="none";$("cover").style.display="none";
+ const fv=$("f").value,f=facts(i).some(x=>x[1].split("|").some(k=>has(fv,k)))?2:0;G.pts=c+t+f;
+ $("go").style.display="none";if($("sk"))$("sk").style.display="none";$("cover").style.display="none";
  const show=()=>{$("res").innerHTML=`<p>Bəstəkar ${c}/4 · Əsər ${t}/4 · Məlumat <span id="fp">${G.pts-c-t}</span>/2</p>${reveal(i,G.pts)}<div class="row"><button class="main" id="nx">Növbəti</button>${G.pts-c-t===0&&fv.trim()?'<button id="ov">Məlumatım düz idi (+2)</button>':""}</div>`;
   $("nx").onclick=()=>{record(i,G.pts,true);G.n++;next()};if($("ov"))$("ov").onclick=()=>{G.pts+=2;show()};$("nx").focus()};show()}
 
