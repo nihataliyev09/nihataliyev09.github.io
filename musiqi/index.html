@@ -167,11 +167,11 @@ function safeHook(term,hook){const w=s=>s.toLowerCase().replace(/[^\p{L}\p{N} ]/
 /* player */
 let YTP=null,ytReady=false,curVid=null,failed=false,LIB=false;
 window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player("yt",{width:"100%",height:"100%",playerVars:{rel:0,playsinline:1},events:{
- onReady:()=>{ytReady=true;if(curVid)YTP.cueVideoById({videoId:curVid,startSeconds:LIB?startOf(curVid):0})},
+ onReady:()=>{ytReady=true;if(curVid)YTP.cueVideoById({videoId:curVid,startSeconds:LIB?startOf(curVid):clipStart})},
  onStateChange:e=>{if(e.data===1){if(G&&!G.played&&!G.done){G.played=1;G.t0=Date.now()}if(rndPending)rndSeek()}},
  onError:e=>{failed=true;$("perr").innerHTML=`Bu videonu yükləyən onu başqa səhifədə açmağa icazə vermir. <a style="color:var(--acc)" target="yt" rel="noopener" href="https://youtu.be/${curVid}">YouTube-da aç</a> və adını oxumadan dərhal bura qayıt.`}}})};
 const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";tag.onerror=()=>$("perr").textContent="İnternet yoxdur: musiqi yüklənmir.";document.head.appendChild(tag);/* YouTube audio (needs internet) */
-function load(v,mid){document.body.classList.toggle("lib",LIB);document.body.classList.toggle("novid",LIB&&!S.libVideo);curVid=v;failed=false;$("perr").textContent=location.protocol==="file:"?"Musiqi səslənmirsə, oyunu Play_Music_Game.bat ilə aç.":"";$("cover").style.display="flex";$("playwrap").style.display="block";clipMid=!LIB&&!!mid;clipStart=0;rndPending=clipMid;if(ytReady)YTP.cueVideoById({videoId:v,startSeconds:LIB?startOf(v):0})}
+function load(v,mid){document.body.classList.toggle("lib",LIB);document.body.classList.toggle("novid",LIB&&!S.libVideo);curVid=v;failed=false;$("perr").textContent=location.protocol==="file:"?"Musiqi səslənmirsə, oyunu Play_Music_Game.bat ilə aç.":"";$("cover").style.display="flex";$("playwrap").style.display="block";clipMid=!LIB&&!!mid;clipStart=(LIB||clipMid)?0:(START[v]||0);rndPending=clipMid;if(ytReady)YTP.cueVideoById({videoId:v,startSeconds:LIB?startOf(v):clipStart})}
 let rndPending=false;
 let clipMid=false,clipStart=0;
 /* exam format: 8 clips start at 0:00, 2 clips start in the middle; every clip stops after 60 s */
