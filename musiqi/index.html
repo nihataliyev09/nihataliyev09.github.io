@@ -83,6 +83,8 @@ const EXTRA=[[["Hacıbəyli \"Arşın mal alan\" (1913) və \"O olmasın, bu ols
 const facts=i=>[[P[i][4],P[i][5]],...(EXTRA[i]||[])];
 const myIdx=i=>Math.min((S.myFact||{})[i]||0,facts(i).length-1);
 const myFact=i=>facts(i)[myIdx(i)][0];
+const OTHERW={"Üzeyir Hacıbəyli": ["\"Arşın mal alan\" musiqili komediyası", "\"O olmasın, bu olsun\" musiqili komediyası", "\"Əsli və Kərəm\" operası", "\"Şeyx Sənan\" operası", "\"Sənsiz\" romansı", "\"Çırpınırdı Qara dəniz\" mahnısı"], "Fikrət Əmirov": ["\"Şur\" simfonik muğamı", "\"Kürd ovşarı\" simfonik muğamı", "\"Gülüstan-Bayatı-Şiraz\" simfonik muğamı", "\"Sevil\" operası"], "Qara Qarayev": ["\"Leyli və Məcnun\" simfonik poeması", "\"Don Kixot\" simfonik qravürləri", "3 nömrəli simfoniya"], "Asəf Zeynallı": ["\"Çahargah\" fortepiano əsəri", "\"Uşaq süitası\"", "İki fuqa (fortepiano üçün)"], "Aqşin Əlizadə": ["\"Aşıqsayağı\" kamera orkestri üçün", "\"Pastoral\" kamera orkestri üçün"], "Firəngiz Əlizadə": ["\"Gizli hadisələr\" baleti", "\"Dastan\""], "Müslüm Maqomayev": ["\"Nərgiz\" operası"], "Hacı Xanməmmədov": ["Tar və simfonik orkestr üçün konsert"], "Cavanşir Quliyev": ["Saz və violin üçün sonata"], "Soltan Hacıbəyov": ["\"Gülşən\" baleti"]};
+function titleOpts(i){const p=P[i];const near=shuffle([...P.filter((x,j)=>j!==i&&x[1]===p[1]).map(x=>x[2]),...(OTHERW[p[1]]||[])]).filter(x=>x!==p[2]);const far=shuffle(P.filter(x=>x[1]!==p[1]).map(x=>x[2]));return shuffle([p[2],...[...near,...far].slice(0,3)])}
 
 // Quiz bank: [source, question, [correct, wrong...], plain explanation]
 const Q=[
@@ -219,7 +221,7 @@ function next(){clearInterval(tick);
   G.step=0;G.pts=4;G.qs=[["Bəstəkarı kimdir?",opts(1),p[1],4],["Əsərin adı nədir?",opts(2),p[2],4],["Bu əsər haqqında hansı fakt doğrudur?",shuffle([p[4],...shuffle(P.filter(x=>x[1]!==p[1]&&x[4]!==p[4])).slice(0,2).map(x=>x[4])]),p[4],2]];G.qs.splice(1,1);
   app.innerHTML=`<div class="card">${head}<p><b>${p[2]}</b> <span class="dim">(Öyrən: ad verilir)</span></p><div id="q"></div></div>`;learnStep()}
  else if(G.mode==="mcq"){const opts=k=>shuffle([p[k],...shuffle([...new Set(P.map(x=>x[k]))].filter(x=>x!==p[k])).slice(0,3)]);
-  G.step=0;G.pts=0;G.qs=[["Bəstəkarı kimdir?",opts(1),p[1],4],["Əsərin adı nədir?",opts(2),p[2],4],["Bu əsər haqqında hansı məlumat düzgündür?",shuffle([myFact(i),...shuffle(P.filter(x=>x[1]!==p[1]&&x[4]!==p[4])).slice(0,3).map(x=>x[4])]),myFact(i),2]];
+  G.step=0;G.pts=0;G.qs=[["Bəstəkarı kimdir?",opts(1),p[1],4],["Əsərin adı nədir?",titleOpts(i),p[2],4],["Bu əsər haqqında hansı məlumat düzgündür?",shuffle([myFact(i),...shuffle(P.filter(x=>x[1]!==p[1]&&x[4]!==p[4])).slice(0,3).map(x=>x[4])]),myFact(i),2]];
   app.innerHTML=`<div class="card">${head}<p class="dim">Əsəri dinlə. Bilmirsənsə təxmin etmə: Bilmirəm düyməsini bas, əsər Zəif əsərlərə düşəcək.</p><div id="q"></div></div>`;learnStep()}
  else{app.innerHTML=`<div class="card">${head}
   <label>Bəstəkar (adı və soyadı)</label><input type="text" id="c" autocomplete="off">
