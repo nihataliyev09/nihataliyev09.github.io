@@ -47,6 +47,7 @@ body.lib .gonly{display:none}body:not(.lib) .lbonly{display:none}
 </div>
 <div id="playwrap" class="card" style="display:none">
  <div class="player"><div id="yt"></div><div class="cover" id="cover">&#127911;</div></div>
+ <div class="gonly" style="height:6px;background:#2a2f45;border-radius:3px;margin:8px 0;overflow:hidden"><i id="clipbar" style="display:block;height:100%;width:0;background:var(--acc)"></i></div>
  <div class="row" style="justify-content:center">
   <button class="main" onclick="play()">&#9654; Çal</button><button onclick="pause()">&#10074;&#10074; Dayandır</button>
   <button class="gonly" onclick="replay()">&#8635; Yenidən dinlə</button><button class="gonly" onclick="skip()">+10 san</button><button class="lbonly" onclick="jump(0)">Başlanğıc</button><button class="lbonly" onclick="skip()">+10 san</button><button class="lbonly" onclick="jump(1)">Təsadüfi yerdən</button><button onclick="peek()">Videonu göstər</button>
@@ -171,14 +172,15 @@ window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player("yt",{width:"100%",height:
  onStateChange:e=>{if(e.data===1){if(G&&!G.played&&!G.done){G.played=1;G.t0=Date.now()}if(rndPending)rndSeek()}},
  onError:e=>{failed=true;$("perr").innerHTML=`Bu videonu yükləyən onu başqa səhifədə açmağa icazə vermir. <a style="color:var(--acc)" target="yt" rel="noopener" href="https://youtu.be/${curVid}">YouTube-da aç</a> və adını oxumadan dərhal bura qayıt.`}}})};
 const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";tag.onerror=()=>$("perr").textContent="İnternet yoxdur: musiqi yüklənmir.";document.head.appendChild(tag);/* YouTube audio (needs internet) */
-function load(v,mid){document.body.classList.toggle("lib",LIB);document.body.classList.toggle("novid",LIB&&!S.libVideo);curVid=v;failed=false;$("perr").textContent=location.protocol==="file:"?"Musiqi səslənmirsə, oyunu Play_Music_Game.bat ilə aç.":"";$("cover").style.display="flex";$("playwrap").style.display="block";clipMid=!LIB&&!!mid;clipStart=(LIB||clipMid)?0:(START[v]||0);rndPending=clipMid;if(ytReady)YTP.cueVideoById({videoId:v,startSeconds:LIB?startOf(v):clipStart})}
+function load(v,mid){document.body.classList.toggle("lib",LIB);document.body.classList.toggle("novid",LIB&&!S.libVideo);curVid=v;failed=false;$("perr").textContent=location.protocol==="file:"?"Musiqi səslənmirsə, oyunu Play_Music_Game.bat ilə aç.":"";$("cover").style.display="flex";$("playwrap").style.display="block";setBar(0);clipMid=!LIB&&!!mid;clipStart=(LIB||clipMid)?0:(START[v]||0);rndPending=clipMid;if(ytReady)YTP.cueVideoById({videoId:v,startSeconds:LIB?startOf(v):clipStart})}
 let rndPending=false;
 let clipMid=false,clipStart=0;
 /* exam format: 8 clips start at 0:00, 2 clips start in the middle; every clip stops after 60 s */
 function rndSeek(){if(!ytReady||!rndPending)return;const d=YTP.getDuration()||0;if(d<=0)return;rndPending=false;clipStart=d>=150?d*(.4+Math.random()*.2):d/2;YTP.seekTo(clipStart,true)}
 function play(){if(!ytReady)return;rndSeek();if(!LIB&&(YTP.getCurrentTime()||0)>=clipStart+59)YTP.seekTo(clipStart,true);YTP.playVideo()}
-function replay(){if(!ytReady)return;rndSeek();YTP.seekTo(clipStart,true);YTP.playVideo()}
-setInterval(()=>{if(!LIB&&ytReady&&YTP.getPlayerState&&YTP.getPlayerState()===1&&(YTP.getCurrentTime()||0)>=clipStart+60)YTP.pauseVideo()},300);
+function replay(){if(!ytReady)return;rndSeek();setBar(0);YTP.seekTo(clipStart,true);YTP.playVideo()}
+function setBar(f){const b=$("clipbar");if(b)b.style.width=Math.max(0,Math.min(1,f))*100+"%"}
+setInterval(()=>{if(LIB||!ytReady||!YTP.getPlayerState)return;const st=YTP.getPlayerState(),t=YTP.getCurrentTime()||0;if(st===1||st===2)setBar((t-clipStart)/60);if(st===1&&t>=clipStart+60){YTP.pauseVideo();setBar(1)}},250);
 const pause=()=>ytReady&&YTP.pauseVideo();
 function jump(r){if(!ytReady)return;const d=YTP.getDuration()||0;YTP.seekTo(r?Math.max(startOf(curVid),Math.random()*Math.max(0,Math.min(d,240)-30)):startOf(curVid),true);YTP.playVideo()}
 function skip(){if(ytReady){YTP.seekTo((YTP.getCurrentTime()||0)+10,true);YTP.playVideo()}}
