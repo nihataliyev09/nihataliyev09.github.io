@@ -26,6 +26,7 @@ input[type=text]{width:100%;font:inherit;padding:10px;border-radius:10px;border:
 .player iframe{width:100%;height:100%;border:0}
 .cover{position:absolute;inset:0;background:linear-gradient(135deg,#2c2750,#171427);display:flex;align-items:center;justify-content:center;font-size:44px}
 label{font-size:14px}
+figure.alet{margin:10px 0;text-align:center}figure.alet img{max-width:100%;max-height:240px;border-radius:10px;background:#fff}figure.alet figcaption{margin-top:4px;font-size:15px}figure.alet small,figure.alet small a{color:var(--dim,#9a96b5);font-size:11px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -56,12 +57,12 @@ const P=[
 ["0jRenI3B2vQ", "Üzeyir Hacıbəyli", "\"Koroğlu\" operasından uvertüra", "koroglu", "Xalq qəhrəmanı Koroğlu haqqında opera, 1936", "opera|1936|hero|qehreman|uvertura|overture|niyazi|qehreman|opera", "Koroğlu atlı qəhrəmandır: bu, onun hekayəsinə açılan qapıdır."],
 ["ADyWMz14ODQ", "Üzeyir Hacıbəyli", "\"Leyli və Məcnun\" operasından \"Şəbi-hicran\" xoru", "sebi hicran|sebi hijran", "Müsəlman Şərqində ilk opera olan \"Leyli və Məcnun\"dandır", "first|ilk|1907|1908|leyli|mecnun|mugam|fuzuli|sherq|xor|opera", "XOR oxuyur = Şəbi-hicran, ayrılıq gecəsi. İlk opera, kədərli aşiqlər."],
 ["6IgQkfehp5c", "Üzeyir Hacıbəyli", "\"Arazbarı\"", "arazbari", "Arazbarı həm də zərbi muğamın adıdır", "zerbi|mugam|mugham|instrumental|rhythm|zerbi", "Araz çaydır: sabit vuruşla axan musiqi."],
-["pUmIw2J-DOw", "Üzeyir Hacıbəyli", "\"Sevgili canan\" romansı", "sevgili canan", "Nizaminin şeirinə romans, 1943; ilk ifaçısı Bülbül", "nizami|1943|bulbul|romans|romance|sheir|qezel", "\"Sevgili canan\" = sevilən. Tək səs üçün sevgi mahnısı."],
+["pUmIw2J-DOw", "Üzeyir Hacıbəyli", "\"Sevgili canan\" romansı", "sevgili canan", "Nizaminin şeirinə romans, 1940-cı illər; ilk ifaçısı Bülbül", "nizami|1943|1941|1940|bulbul|romans|romance|sheir|qezel", "\"Sevgili canan\" = sevilən. Tək səs üçün sevgi mahnısı."],
 ["uTo79GgPXYE", "Müslüm Maqomayev", "\"Şah İsmayıl\" operasına uvertüra", "sah ismayil|shah ismayil", "Maqomayev orkestr üçün ilk rəqslər də yazıb (\"Ceyranı\", \"Şüştər\", \"Turacı\")", "ceyrani|suster|turaci|opera|dance|reqs|uvertura|overture|reqs|opera", "İki M: Müslüm Maqomayev. Qəhrəmanı ŞAHdır."],
-["0ODzI2rouEI", "Asəf Zeynallı", "\"Ölkəm\" romansı", "olkem", "Onun \"Simfonik fraqmentlər\"i ilk Azərbaycan simfonik əsəridir", "symphon|simfon|first|ilk|romans|romance|cabbarli|veten|ilk", "Ölkəm = vətənim. Gənc Zeynallı vətəndən oxuyur."],
+["0ODzI2rouEI", "Asəf Zeynallı", "\"Ölkəm\" romansı", "olkem", "Onun \"Simfonik fraqmentlər\"i ilk Azərbaycan simfonik əsərlərindən biridir", "symphon|simfon|first|ilk|romans|romance|cabbarli|veten|ilk", "Ölkəm = vətənim. Gənc Zeynallı vətəndən oxuyur."],
 ["aq2ZXn6RbAo", "Asəf Zeynallı", "\"Muğamsayağı\"", "mugamsayagi|mughamsayagi|mugam sayagi", "Skripka üçündür, muğam üslubunda səslənir", "violin|skripka|mugam|mugham|skripka|mugam", "-sayağı = üslubunda. Muğam üslubunda = Muğamsayağı."],
 ["_VdXhOp6r6o", "Niyazi", "\"Rast\" simfonik muğamı", "rast", "1949-cu ildə yazılan simfonik muğam; Niyazi məşhur dirijor idi", "1949|conductor|dirijor|simfonik|symphonic|dirijor|simfonik", "Bir adlı adam (Niyazi) + bir sözlü muğam (Rast)."],
-["f4byBA7XkXQ", "Soltan Hacıbəyov", "\"Karvan\" simfonik poeması", "karvan|caravan", "O, \"Gülşən\" baletini də yazıb (müasir mövzuda ilk balet)", "gulsen|ostinato|modul|symphonic|simfonik|poem|poema|balet", "Karvan addımlayır: eyni addım təkrar-təkrar (ostinato). Hacıbəyov, -li deyil."],
+["f4byBA7XkXQ", "Soltan Hacıbəyov", "\"Karvan\" simfonik poeması", "karvan|caravan", "O, \"Gülşən\" baletini də yazıb (1950; müasir həyatdan bəhs edir)", "gulsen|ostinato|modul|symphonic|simfonik|poem|poema|balet", "Karvan addımlayır: eyni addım təkrar-təkrar (ostinato). Hacıbəyov, -li deyil."],
 ["Vt5CC1GKVlA", "Fikrət Əmirov", "\"Azərbaycan kapriççiosu\"", "kapricc|capricc", "Əmirov simfonik muğam janrını yaradıb (1948)", "symphonic|simfonik|1948|mugam|sur|kurd|1001|yaradib|janr", "Kapriççio = oynaq əhval. Əmirov qarışdırıb oynamağı sevir."],
 ["UGRgbgIl8yA", "Fikrət Əmirov", "\"Min bir gecə\" baletindən \"Orgiya\"", "orgiya|orgy", "\"Min bir gecə\" baleti, 1979; libretto İbrahimbəyovlarındır", "1979|ballet|balet|1001|bir gece|ibrahimbeyov|nerimanbeyov|nagil", "Orgiya = 1001 gecənin coşğun şənliyi."],
 ["tT9689xmtZ0", "Fikrət Əmirov", "\"Min bir gecə\" baletindən \"Şəhrizadın bayramı\"", "sehrizad|shehrizad", "Eyni balet; rəssamı Toğrul Nərimanbəyovdur", "nerimanbeyov|1979|ballet|balet|1001|bir gece|ibrahimbeyov|ressam|nagil", "Şəhrizad nağıl danışandır; bu onun bayramıdır."],
@@ -158,7 +159,7 @@ let YTP=null,ytReady=false,curVid=null,failed=false;
 window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player("yt",{width:"100%",height:"100%",playerVars:{rel:0,playsinline:1},events:{
  onReady:()=>{ytReady=true;if(curVid)YTP.cueVideoById({videoId:curVid,startSeconds:startOf(curVid)})},
  onError:e=>{failed=true;$("perr").innerHTML=`Bu videonu yükləyən onu başqa səhifədə açmağa icazə vermir. <a style="color:var(--acc)" target="yt" rel="noopener" href="https://youtu.be/${curVid}">YouTube-da aç</a> və adını oxumadan dərhal bura qayıt.`}}})};
-const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";tag.onerror=()=>$("perr").textContent="İnternet yoxdur: musiqi yüklənmir.";/* offline: no YouTube */
+const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";tag.onerror=()=>$("perr").textContent="İnternet yoxdur: musiqi yüklənmir.";document.head.appendChild(tag);/* YouTube audio (needs internet) */
 function load(v){curVid=v;failed=false;$("perr").textContent=location.protocol==="file:"?"Musiqi səslənmirsə, oyunu Play_Music_Game.bat ilə aç.":"";$("cover").style.display="flex";$("playwrap").style.display="block";if(ytReady)YTP.cueVideoById({videoId:v,startSeconds:startOf(v)})}
 const play=()=>ytReady&&YTP.playVideo(), pause=()=>ytReady&&YTP.pauseVideo();
 function jump(r){if(!ytReady)return;const d=YTP.getDuration()||0;YTP.seekTo(r?Math.max(startOf(curVid),Math.random()*Math.max(0,Math.min(d,240)-30)):startOf(curVid),true);YTP.playVideo()}
@@ -183,7 +184,7 @@ function home(){clearInterval(tick);stopMusic();
  <button onclick="quiz()"><b>Quiz sualları</b>Müəllimin həqiqi quiz və aralıq sualları.</button>
  <button onclick="termMenu()"><b>Terminlər (${T.length})</b>Kursdakı bütün terminlər, şəxslər və əsərlər.</button></div>
  <p><label><input type="checkbox" ${S.timer?"checked":""} onchange="S.timer=this.checked;save()"> Taymer (əsərə 60 san, suala 20 san)</label></p>
- <p class="dim"><b>Telefon versiyası (internetsiz): audio yoxdur.</b> Əsərin adı göstərilir, bəstəkarı və bir məlumatı yazırsan; ad üçün 4 bal avtomatik verilir. Dinləmə üçün kompüter versiyasından istifadə et. Final: 10 audio parça. Bəstəkarın adı və soyadı = 4, əsərin adı = 4, bir düzgün əlavə məlumat = 2. Hacıbəyli, Qarayev və Əmirov siyahının yarısıdır, ona görə burada tez-tez çıxır.</p>
+ <p class="dim"><b>Musiqi YouTube-dan səslənir (internet lazımdır).</b> Öyrən rejimində əsərin adı göstərilir; Test və Sınaq finalında bəstəkarı, adı və bir məlumatı özün yazırsan. Final: 10 audio parça. Bəstəkarın adı və soyadı = 4, əsərin adı = 4, bir düzgün əlavə məlumat = 2. Hacıbəyli, Qarayev və Əmirov siyahının yarısıdır, ona görə burada tez-tez çıxır.</p>
  ${S.exams.length?`<p class="dim">Sınaq nəticələri: ${S.exams.slice(-6).join(", ")}</p>`:""}
  <button onclick="if(confirm('Bütün nəticələr silinsin?')){localStorage.removeItem(KEY);location.reload()}">Nəticələri sıfırla</button></div>`}
 
@@ -203,10 +204,10 @@ function next(){clearInterval(tick);
  const head=`<div class="row" style="justify-content:space-between"><h2>Parça ${G.n+1} / ${G.list.length}</h2><span id="clock" class="dim"></span></div>`;
  if(G.mode==="learn"){const opts=(k)=>shuffle([p[k],...shuffle([...new Set(P.map(x=>x[k]))].filter(x=>x!==p[k])).slice(0,3)]);
   G.step=0;G.pts=4;G.qs=[["Bəstəkarı kimdir?",opts(1),p[1],4],["Əsərin adı nədir?",opts(2),p[2],4],["Bu əsər haqqında hansı fakt doğrudur?",shuffle([p[4],...shuffle(P.filter(x=>x[1]!==p[1]&&x[4]!==p[4])).slice(0,2).map(x=>x[4])]),p[4],2]];G.qs.splice(1,1);
-  app.innerHTML=`<div class="card">${head}<p><b>${p[2]}</b> <span class="dim">(audio yoxdur, əsərin adı verilir)</span></p><div id="q"></div></div>`;learnStep()}
+  app.innerHTML=`<div class="card">${head}<p><b>${p[2]}</b> <span class="dim">(Öyrən: ad verilir)</span></p><div id="q"></div></div>`;learnStep()}
  else{app.innerHTML=`<div class="card">${head}
   <label>Bəstəkar (adı və soyadı)</label><input type="text" id="c" autocomplete="off">
-  <p><b>${p[2]}</b> <span class="dim">(audio yoxdur, əsərin adı verilir)</span></p><input type="hidden" id="t" value="${p[2].replace(/"/g,'&quot;')}">
+  <label>Əsərin adı</label><input type="text" id="t" autocomplete="off">
   <label>Bir əlavə məlumat</label><input type="text" id="f" autocomplete="off">
   <button class="main" id="go" onclick="grade()">Yoxla</button><div id="res"></div></div>`;
   app.onkeydown=e=>{if(e.key==="Enter"&&!G.done&&$("go"))grade()};$("c").focus()}
@@ -255,11 +256,13 @@ function theory(n,k=0,sc=0){const list=X[n].B;
  const t=list[k];mcard(`Final məşqi ${n+1} · nəzəri ${k+1}/${list.length}`,t[0],t[1],t[2],t[3],ok=>{if(ok)sc++},()=>theory(n,k+1,sc))}
 
 /* quiz and terms */
-function card(title,question,options,right,explain,onAnswer,again){
+const ALET={"Skripka":["alet/skripka.jpg","CC0","https://commons.wikimedia.org/wiki/File:Violin_VL100.png"],"Viola (alt)":["alet/viola_alt.jpg","Public domain","https://commons.wikimedia.org/wiki/File:Bratsche.jpg"],"Violonçel":["alet/violoncel.jpg","CC BY 3.0","https://commons.wikimedia.org/wiki/File:Cello_front_side.png"],"Kontrabas":["alet/kontrabas.jpg","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:AGK_bass1_full.jpg"],"Arfa":["alet/arfa.jpg","CC0","https://commons.wikimedia.org/wiki/File:Harp_at_Institut_Fran%C3%A7ais.jpg"],"Fleyta":["alet/fleyta.jpg","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Western_concert_flute_(Yamaha).jpg"],"Pikkolo":["alet/pikkolo.jpg","Public domain","https://commons.wikimedia.org/wiki/File:Piccolo.jpg"],"Qoboy":["alet/qoboy.jpg","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Oboe_Patricola_Artista_PT1.jpg"],"Klarnet":["alet/klarnet.jpg","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Leitner%2BKraus_410_320.png"],"Faqot":["alet/faqot.jpg","GFDL 1.2","https://commons.wikimedia.org/wiki/File:FoxBassoon.png"],"Valtorna":["alet/valtorna.jpg","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Yamaha_Horn_YHR-667V.tif"],"Truba":["alet/truba.jpg","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Yamaha_Trumpet_YTR-8335LA_crop.jpg"],"Trombon":["alet/trombon.jpg","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Yamaha_Tenor_trombone_YSL-891Z_(re-crop).jpg"],"Tuba":["alet/tuba.jpg","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Yamaha_Bass_tuba_YFB-822.tif"],"Timpani (litavr)":["alet/timpani_litavr.jpg","Public domain","https://commons.wikimedia.org/wiki/File:USAFE_Band_timpanist.jpg"],"Kiçik təbil":["alet/kicik_tebil.jpg","FAL","https://commons.wikimedia.org/wiki/File:Caisse_claire.jpg"],"Sinc (tarelka)":["alet/sinc_tarelka.jpg","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:ZildjianCustomRide.jpg"],"Ksilofon":["alet/ksilofon.jpg","Public domain","https://commons.wikimedia.org/wiki/File:Xylophone_(IMSO_pp59).jpg"],"Fortepiano":["alet/fortepiano.jpg","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Steinway_Vienna_002.JPG"],"Klavesin":["alet/klavesin.jpg","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:ClavecinRuckers%26Taskin.JPG"],"Orqan":["alet/orqan.jpg","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Neunkirchen_am_Brand_Kirche_Orgel-20210411-RM-155230.jpg"],"Ud":["alet/ud.jpg","CC0","https://commons.wikimedia.org/wiki/File:%C5%AAd_MET_DP340079.jpg"],"Tənbur":["alet/tenbur.jpg","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Ghobad_ghobadi45677.jpg"],"Rübab":["alet/rubab.jpg","CC BY 4.0","https://commons.wikimedia.org/wiki/File:Rebab-Tiga_tali_(cropped).png"],"Qopuz":["alet/qopuz.jpg","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Kopuz.jpg"],"Saz":["alet/saz.jpg","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Tamburasaz-Baglamasaz.jpg"],"Tar":["alet/tar.jpg","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Aserbaidschanische_Volksinstrument_Tar.JPG"],"Kamança":["alet/kamanca.jpg","CC0","https://commons.wikimedia.org/wiki/File:2_Kam%C4%81nches,_Persia,_ca._1880.jpg"],"Qanun":["alet/qanun.jpg","CC0","https://commons.wikimedia.org/wiki/File:Q%C4%81n%C5%ABn_-_MET_89.4.330.jpg"],"Çəng":["alet/ceng.jpg","Public domain","https://commons.wikimedia.org/wiki/File:Bishapur_zan,_AO_26169.jpg"],"Ney":["alet/ney.jpg","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Persian_ney_with_6_holes.jpg"],"Zurna":["alet/zurna.jpg","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Zurna._Azerbaijani_musical_instrument.jpg"],"Balaban":["alet/balaban.jpg","CC BY 3.0","https://commons.wikimedia.org/wiki/File:%D0%91%D0%B0%D0%BB%D0%B0%D0%B1%D0%B0%D0%BD.jpg"],"Nağara":["alet/nagara.jpg","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:%D0%97%D1%83%D1%80%D0%BD%D0%B0_%D0%B3%D0%BE%D1%88%D0%B0_%D0%BD%D0%B0%D0%B3%D0%B0%D1%80%D0%B0_%D0%BD%D0%B0%D0%B3%D0%B0%D1%80%D0%B0.jpg"],"Qoşa nağara":["alet/qosa_nagara.jpg","CC0","https://commons.wikimedia.org/wiki/File:Iraqi_Naqqarat.jpg"],"Qaval":["alet/qaval.jpg","CC BY-SA 2.0","https://commons.wikimedia.org/wiki/File:Pair_of_dafs.jpg"]};
+function aletFig(t){const a=ALET[t];if(!a)return"";const e=x=>x.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");return `<figure class="alet"><img src="${a[0]}" alt="${e(t)}" loading="lazy"><figcaption><b>${e(t)}</b><br><small>Foto: <a href="${a[2]}" target="_blank" rel="noopener">Wikimedia Commons</a> · ${e(a[1])}</small></figcaption></figure>`}
+function card(title,question,options,right,explain,onAnswer,again,extra){
  app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2>${title}</h2><span id="clock" class="dim"></span></div><p><b></b></p><div class="opts"></div><div id="ex"></div></div>`;
  app.querySelector("p b").textContent=question;let done=false;const box=app.querySelector(".opts");
  const answer=(x,b)=>{if(done)return;done=true;clearInterval(tick);const ok=x===right;if(b)b.className=ok?"ok":"no";[...box.children].forEach(y=>{if(y.textContent===right)y.className="ok"});onAnswer(ok);reward(ok,10);
-  $("ex").innerHTML=`<p class="dim">${explain}</p><button class="main">Növbəti</button>`;const n=$("ex").querySelector("button");n.onclick=again;n.focus()};
+  $("ex").innerHTML=`<p class="dim">${explain}</p>${extra||""}<button class="main">Növbəti</button>`;const n=$("ex").querySelector("button");n.onclick=again;n.focus()};
  shuffle(options).forEach(x=>{const b=document.createElement("button");b.textContent=x;b.onclick=()=>answer(x,b);box.append(b)});startTimer(20,()=>answer(null))}
 function choose(store,n){const w=i=>{const v=store[i];return v===undefined?3:v===0?6:1/(v+1)};let r=Math.random()*[...Array(n).keys()].reduce((a,i)=>a+w(i),0),i=0;while(i<n-1&&(r-=w(i))>0)i++;return i}
 let lastQ=-1,lastT=-1;
@@ -283,14 +286,14 @@ function terms(){stopMusic();app.onkeydown=null;
  const title=`${TF.weak?"Zəif sözlər":g} · səviyyə ${Math.min(lvl+1,3)}`;
  const explain=`${term} = ${mean}. İpucu: ${hook}.${when?" Dövr: "+when+".":""}`;
  const done=ok=>{S.term[i]=ok?lvl+1:0};
- if(when&&lvl===1&&Math.random()<.5){card(title,`"${term}" hansı dövrə aiddir?`,[when,...others(5)],when,explain,done,terms)}
- else if(lvl===0)card(title,`"${term}" nədir?`,[mean,...others(2)],mean,explain,done,terms);
- else if(lvl===1||term.length>24)card(title,`Hansıdır: ${mean}?`,[term,...others(1)],term,explain,done,terms);
+ if(when&&lvl===1&&Math.random()<.5){card(title,`"${term}" hansı dövrə aiddir?`,[when,...others(5)],when,explain,done,terms,aletFig(term))}
+ else if(lvl===0)card(title,`"${term}" nədir?`,[mean,...others(2)],mean,explain,done,terms,aletFig(term));
+ else if(lvl===1||term.length>24)card(title,`Hansıdır: ${mean}?`,[term,...others(1)],term,explain,done,terms,aletFig(term));
  else{app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2></h2><span id="clock" class="dim"></span></div><p><b></b></p><p class="dim"></p><input type="text" id="ty" autocomplete="off"><button class="main" id="tgo">Yoxla</button><div id="ex"></div></div>`;
   app.querySelector("h2").textContent=title;app.querySelector("p b").textContent=`Sözü yaz: ${mean}`;app.querySelector("p.dim").textContent=safeHook(term,hook);
   let fin=false;const check=()=>{if(fin)return;fin=true;clearInterval(tick);const a=norm($("ty").value);const names=[term,term.replace(/\(.*?\)/g,""),...(term.match(/\((.*?)\)/g)||[]),term.split(",")[0]].map(norm).filter(Boolean);
    const ok=names.some(n=>a&&(a===n||lev(a,n)<=(n.length>7?2:n.length>4?1:0)));done(ok);reward(ok,20);$("tgo").style.display="none";
-   $("ex").innerHTML=`<p class="${ok?"ok":"no"}" style="padding:8px;border-radius:8px"></p><button class="main">Növbəti</button>`;$("ex").querySelector("p").textContent=(ok?"Düzdür. ":"Səhvdir. ")+explain;const b=$("ex").querySelector("button");b.onclick=terms;b.focus()};
+   $("ex").innerHTML=`<p class="${ok?"ok":"no"}" style="padding:8px;border-radius:8px"></p>${aletFig(term)}<button class="main">Növbəti</button>`;$("ex").querySelector("p").textContent=(ok?"Düzdür. ":"Səhvdir. ")+explain;const b=$("ex").querySelector("button");b.onclick=terms;b.focus()};
   $("tgo").onclick=check;$("ty").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();check()}};$("ty").focus();startTimer(20,check)}}
 hud();home();
 </script>
