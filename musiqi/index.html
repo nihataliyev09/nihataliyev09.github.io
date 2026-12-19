@@ -26,7 +26,7 @@ input[type=text]{width:100%;font:inherit;padding:10px;border-radius:10px;border:
 .player iframe{width:100%;height:100%;border:0}
 .cover{position:absolute;inset:0;background:linear-gradient(135deg,#2c2750,#171427);display:flex;align-items:center;justify-content:center;font-size:44px}
 label{font-size:14px}
-.lib .player{max-width:720px}body.novid .player{aspect-ratio:auto;height:72px;max-width:420px}body.novid .cover{font-size:34px}.ft{font-size:clamp(24px,5.5vw,38px);font-weight:800;line-height:1.2;margin:6px 0 8px}.fc{font-size:clamp(17px,3.2vw,22px);color:var(--acc);margin-bottom:12px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.chips button{padding:6px 10px;min-width:38px}
+.lib .player{max-width:720px}body.novid .player{aspect-ratio:auto;height:72px;max-width:420px}body.novid .cover{font-size:34px}.ft{font-size:clamp(24px,5.5vw,38px);font-weight:800;line-height:1.2;margin:6px 0 8px}.fc{font-size:clamp(17px,3.2vw,22px);color:var(--acc);margin-bottom:12px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.chips button{padding:6px 10px;min-width:38px}.chips button.weakc{background:#5a2030;border-color:var(--no);box-shadow:0 0 10px #ff6b81aa}.chips button.goodc{background:#17513a;border-color:var(--ok);box-shadow:0 0 10px #4cd38aaa}.chips button.cur{outline:3px solid var(--acc);outline-offset:1px;font-weight:700}
 .fact{display:block;width:100%;margin:6px 0;text-align:left}.skipb{margin-top:6px;border-style:dashed}
 details.more{margin:14px 0}details.more>summary{cursor:pointer;color:var(--dim)}
 .note{background:#2b2750;border:1px solid var(--acc,#f6b73c);border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.45}.note i{color:var(--dim,#aaa4d0)}
@@ -244,7 +244,7 @@ function library(k){k=k===undefined?(S.libPos||0):k;clearInterval(tick);app.onke
  $("vt").onchange=e=>{S.libVideo=e.target.checked;save();document.body.classList.toggle("novid",!S.libVideo);$("cover").style.display=S.libVideo?"none":"flex"};$("lno").textContent=k+1;$("ft").textContent=p[2];$("fc").textContent=p[1];$("hk").textContent="Yadda saxla: "+p[6];
  $("pv").onclick=()=>library((k+19)%20);$("nv").onclick=()=>library((k+1)%20);
  const fb=$("fb"),draw=()=>{fb.innerHTML="";facts(k).forEach((x,j)=>{const b=document.createElement("button");b.className="fact"+(j===myIdx(k)?" ok":"");b.textContent=(j===myIdx(k)?"✓ Mənim faktım: ":"")+x[0];b.onclick=()=>{S.myFact=S.myFact||{};S.myFact[k]=j;save();draw()};fb.append(b)})};draw();
- P.forEach((_,i)=>{const c=document.createElement("button");c.textContent=i+1;if(i===k)c.className="main";c.onclick=()=>library(i);$("chips").append(c)});window.scrollTo(0,0)}
+ P.forEach((_,i)=>{const c=document.createElement("button");c.textContent=i+1;{const sp=S.piece[i];c.className=((sp&&sp.box<2)?"weakc":(sp&&sp.box>=3)?"goodc":"")+(i===k?" cur":"")}c.onclick=()=>library(i);$("chips").append(c)});window.scrollTo(0,0)}
 function reveal(i,pts){const p=P[i];return `<div class="card"><b>${pts}/10</b><br><b>${p[1]}</b>: ${p[2]}<br>Məlumat: ${myFact(i)}<br><span style="color:var(--acc)">Yadda saxla: ${p[6]}</span></div>`}
 function timing(s,pts,typed){if(G.skipped)return;const t=typed?G.tFull:(G.tComp||G.tFull);if(!t)return;S.tm=S.tm||{typ:{n:0,s:0},mcq:{n:0,s:0}};const g=S.tm[typed?"typ":"mcq"],avg=g.n>=5?g.s/g.n:0;
  s.tn=(s.tn||0)+1;s.ts=(s.ts||0)+t;
