@@ -170,7 +170,7 @@ function reward(ok,xp){if(ok){S.streak++;S.best=Math.max(S.best,S.streak);S.xp+=
 
 /* start offsets: skip any spoken announcement or title card at the beginning (seconds) */
 const START={"tT9689xmtZ0":30,"UGRgbgIl8yA":30,"mOQJgWWZfWE":8,"2SJDAjhzAJ8":10,"zMXQHQUs6t0":18,"Pv4CS5pey9o":18,"zMc9uawLc5A":10};
-const GSTART={"I9JsdmxCwyQ":1};/* exam-clip only: skip a spoken or visible title in the first second */
+const GSTART={"I9JsdmxCwyQ":1,"aq2ZXn6RbAo":15};/* exam-clip only: skip a spoken or visible title in the first second */
 const startOf=v=>START[v]!==undefined?START[v]:20;
 function safeHook(term,hook){const w=s=>s.toLowerCase().replace(/[^\p{L}\p{N} ]/gu," ").split(/\s+/).filter(x=>x.length>=4);const tw=w(term);return w(hook).some(x=>tw.some(y=>norm(x).slice(0,5)===norm(y).slice(0,5)))?"İpucu yoxdur":"İpucu: "+hook}
 /* player */
