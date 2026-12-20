@@ -170,6 +170,7 @@ function reward(ok,xp){if(ok){S.streak++;S.best=Math.max(S.best,S.streak);S.xp+=
 
 /* start offsets: skip any spoken announcement or title card at the beginning (seconds) */
 const START={"tT9689xmtZ0":30,"UGRgbgIl8yA":30,"mOQJgWWZfWE":8,"2SJDAjhzAJ8":10,"zMXQHQUs6t0":18,"Pv4CS5pey9o":18,"zMc9uawLc5A":10};
+const GSTART={"I9JsdmxCwyQ":1};/* exam-clip only: skip a spoken or visible title in the first second */
 const startOf=v=>START[v]!==undefined?START[v]:20;
 function safeHook(term,hook){const w=s=>s.toLowerCase().replace(/[^\p{L}\p{N} ]/gu," ").split(/\s+/).filter(x=>x.length>=4);const tw=w(term);return w(hook).some(x=>tw.some(y=>norm(x).slice(0,5)===norm(y).slice(0,5)))?"İpucu yoxdur":"İpucu: "+hook}
 /* player */
@@ -179,7 +180,7 @@ window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player("yt",{width:"100%",height:
  onStateChange:e=>{if(e.data===1){if(G&&!G.played&&!G.done){G.played=1;G.t0=Date.now()}if(rndPending)rndSeek()}},
  onError:e=>{failed=true;$("perr").innerHTML=`Bu videonu yükləyən onu başqa səhifədə açmağa icazə vermir. <a style="color:var(--acc)" target="yt" rel="noopener" href="https://youtu.be/${curVid}?t=${LIB?startOf(curVid):clipStart}">YouTube-da aç</a> və adını oxumadan dərhal bura qayıt.`}}})};
 const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";tag.onerror=()=>$("perr").textContent="İnternet yoxdur: musiqi yüklənmir.";document.head.appendChild(tag);/* YouTube audio (needs internet) */
-function load(v,mid){document.body.classList.toggle("lib",LIB);document.body.classList.toggle("novid",LIB&&!S.libVideo);curVid=v;failed=false;$("perr").textContent=location.protocol==="file:"?"Musiqi səslənmirsə, oyunu Play_Music_Game.bat ilə aç.":"";$("cover").style.display="flex";$("playwrap").style.display="block";setBar(0);clipMid=!LIB&&!!mid;clipStart=(LIB||clipMid)?0:(START[v]||0);rndPending=clipMid;if(ytReady)YTP.cueVideoById({videoId:v,startSeconds:LIB?startOf(v):clipStart})}
+function load(v,mid){document.body.classList.toggle("lib",LIB);document.body.classList.toggle("novid",LIB&&!S.libVideo);curVid=v;failed=false;$("perr").textContent=location.protocol==="file:"?"Musiqi səslənmirsə, oyunu Play_Music_Game.bat ilə aç.":"";$("cover").style.display="flex";$("playwrap").style.display="block";setBar(0);clipMid=!LIB&&!!mid;clipStart=(LIB||clipMid)?0:Math.max(START[v]||0,GSTART[v]||0);rndPending=clipMid;if(ytReady)YTP.cueVideoById({videoId:v,startSeconds:LIB?startOf(v):clipStart})}
 let rndPending=false;
 let clipMid=false,clipStart=0;
 /* exam format: 8 clips start at 0:00, 2 clips start in the middle; every clip stops after 60 s */
