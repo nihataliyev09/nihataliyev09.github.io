@@ -173,7 +173,15 @@ function titleSet(i){const t=P[i][2],segs=[...t.matchAll(/"([^"]+)"/g)].map(m=>n
 const titleOk=(ans,i)=>titleSet(i).has(norm(ans));
 /* what kind of work each track is: [label, group]; options for a track come from other groups only */
 const KIND=[["uvertüra (Koroğlu operasından)","uv"],["xor (Leyli və Məcnun operasından)","xor"],["zərbi muğam (instrumental)","mug"],["romans","rom"],["uvertüra (Şah İsmayıl operasına)","uv"],["romans","rom"],["instrumental pyes (skripka üçün, muğam üslubunda)","pyes"],["simfonik muğam","smug"],["simfonik poema","poema"],["kapriççio (orkestr əsəri)","kap"],["rəqs (Min bir gecə baletindən)","reqs"],["rəqs (Min bir gecə baletindən)","reqs"],["vals (Yeddi gözəl baletindən)","reqs"],["rəqs (Yeddi gözəl baletindən)","reqs"],["rəqs (İldırımlı yollarla baletindən)","reqs"],["konsert (kamança və orkestr üçün)","kons"],["rəqs (cəngi, döyüş rəqsi)","reqs"],["simfonik əsər (üç hissəli Triptix)","sim"],["uvertüra (zurna və orkestr üçün)","uv"],["rəqs","reqs"]];
-function genreOpts(i){const g=KIND[i],pool=[...new Set(KIND.filter(x=>x[1]!==g[1]).map(x=>x[0]))];const seen=new Set(),wrong=[];for(const x of shuffle(KIND.filter(x=>x[1]!==g[1]))){if(!seen.has(x[1])){seen.add(x[1]);wrong.push(x[0])}if(wrong.length===3)break}return shuffle([g[0],...wrong])}
+const WORK=["Koroğlu","Şəbi-hicran","Arazbarı","Sevgili canan","Şah İsmayıl","Ölkəm","Muğamsayağı","Rast","Karvan","Azərbaycan kapriççiosu","Orgiya","Şəhrizadın bayramı","Yeddi gözəl: Vals","Aişənin rəqsi","Ehtiraslı qızın rəqsi","Konsert №2","Cəngi","Triptix","Zurna uvertürası","Rəqs"];
+const GL=["uvertüra","xor","zərbi muğam","romans","uvertüra","romans","instrumental pyes","simfonik muğam","simfonik poema","kapriççio","rəqs","rəqs","vals","rəqs","rəqs","konsert","rəqs","simfonik əsər","uvertüra","rəqs"];
+const GPOOL=[["uvertüra","uv"],["xor","xor"],["zərbi muğam","mug"],["romans","rom"],["instrumental pyes","pyes"],["simfonik muğam","smug"],["simfonik poema","poema"],["kapriççio","kap"],["rəqs","reqs"],["vals","reqs"],["konsert","kons"],["simfonik əsər","sim"]];
+/* options are "work - kind". Round to round the pattern changes: (1) right work with a wrong kind + 2 wrong works; (2) one wrong work twice with different kinds + another wrong work; (3) three different wrong works. Never more than two options use the right work. */
+function genreOpts(i){const grp=KIND[i][1],right=WORK[i]+" – "+GL[i];const kinds=shuffle(GPOOL.filter(x=>x[1]!==grp)).map(x=>x[0]),others=shuffle([...Array(20).keys()].filter(j=>j!==i)).map(j=>WORK[j]);const pat=Math.random()*3|0;let w;
+ if(pat===0)w=[WORK[i]+" – "+kinds[0],others[0]+" – "+kinds[1],others[1]+" – "+kinds[2]];
+ else if(pat===1)w=[others[0]+" – "+kinds[0],others[0]+" – "+kinds[1],others[1]+" – "+kinds[2]];
+ else w=[others[0]+" – "+kinds[0],others[1]+" – "+kinds[1],others[2]+" – "+kinds[2]];
+ return shuffle([right,...w])}
 function hud(){const lv=1+Math.floor(S.xp/300);const done=P.filter((_,i)=>(S.piece[i]||{}).box>=3).length;
  $("hud").innerHTML=`<span>Səviyyə <b>${lv}</b></span><span>XP <b>${S.xp}</b></span><span>Ardıcıl <b>${S.streak}</b> (rekord ${S.best})</span><span>Öyrənilmiş əsər <b>${done}/20</b></span>`;$("xpbar").style.width=(S.xp%300)/3+"%"}
 function reward(ok,xp){if(ok){S.streak++;S.best=Math.max(S.best,S.streak);S.xp+=xp+Math.min(S.streak,10)}else S.streak=0;save()}
@@ -249,7 +257,7 @@ function next(){clearInterval(tick);
   G.step=0;G.pts=4;G.qs=[["Bəstəkarı kimdir?",opts(1),p[1],4],["Əsərin adı nədir?",opts(2),p[2],4],["Bu əsər haqqında hansı fakt doğrudur?",shuffle([p[4],...shuffle(P.filter(x=>x[1]!==p[1]&&x[4]!==p[4])).slice(0,2).map(x=>x[4])]),p[4],2]];G.qs.splice(1,1);
   app.innerHTML=`<div class="card">${head}<p><b>${p[2]}</b> <span class="dim">(Öyrən: ad verilir)</span></p><div id="q"></div></div>`;learnStep()}
  else if(G.mode==="mcq"){const opts=k=>shuffle([p[k],...shuffle([...new Set(P.map(x=>x[k]))].filter(x=>x!==p[k])).slice(0,3)]);
-  G.step=0;G.pts=0;G.qs=[["Bəstəkarı kimdir?",opts(1),p[1],4],["Əsərin adı nədir?",titleOpts(i),p[2],4],["Bu əsər haqqında hansı məlumat düzgündür?",shuffle([myFact(i),...shuffle(P.filter(x=>x[1]!==p[1]&&x[4]!==p[4])).slice(0,3).map(x=>x[4])]),myFact(i),2],["Bu hansı növ əsərdir?",genreOpts(i),KIND[i][0],0]];
+  G.step=0;G.pts=0;G.qs=[["Bəstəkarı kimdir?",opts(1),p[1],4],["Əsərin adı nədir?",titleOpts(i),p[2],4],["Bu əsər haqqında hansı məlumat düzgündür?",shuffle([myFact(i),...shuffle(P.filter(x=>x[1]!==p[1]&&x[4]!==p[4])).slice(0,3).map(x=>x[4])]),myFact(i),2],["Bu hansı növ əsərdir?",genreOpts(i),WORK[i]+" – "+GL[i],0]];
   app.innerHTML=`<div class="card">${head}<p class="dim">Əsəri dinlə. Bilmirsənsə təxmin etmə: Bilmirəm düyməsini bas, əsər Zəif əsərlərə düşəcək.</p><div id="q"></div></div>`;learnStep()}
  else{app.innerHTML=`<div class="card">${head}
   <label>Bəstəkar (adı və soyadı)</label><input type="text" id="c" autocomplete="off">
