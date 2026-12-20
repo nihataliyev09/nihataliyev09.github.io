@@ -169,7 +169,7 @@ function hud(){const lv=1+Math.floor(S.xp/300);const done=P.filter((_,i)=>(S.pie
 function reward(ok,xp){if(ok){S.streak++;S.best=Math.max(S.best,S.streak);S.xp+=xp+Math.min(S.streak,10)}else S.streak=0;save()}
 
 /* start offsets: skip any spoken announcement or title card at the beginning (seconds) */
-const START={"tT9689xmtZ0":30,"UGRgbgIl8yA":30,"mOQJgWWZfWE":8,"2SJDAjhzAJ8":10,"zMXQHQUs6t0":18,"Pv4CS5pey9o":18};
+const START={"tT9689xmtZ0":30,"UGRgbgIl8yA":30,"mOQJgWWZfWE":8,"2SJDAjhzAJ8":10,"zMXQHQUs6t0":18,"Pv4CS5pey9o":18,"zMc9uawLc5A":10};
 const startOf=v=>START[v]!==undefined?START[v]:20;
 function safeHook(term,hook){const w=s=>s.toLowerCase().replace(/[^\p{L}\p{N} ]/gu," ").split(/\s+/).filter(x=>x.length>=4);const tw=w(term);return w(hook).some(x=>tw.some(y=>norm(x).slice(0,5)===norm(y).slice(0,5)))?"İpucu yoxdur":"İpucu: "+hook}
 /* player */
@@ -177,7 +177,7 @@ let YTP=null,ytReady=false,curVid=null,failed=false,LIB=false;
 window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player("yt",{width:"100%",height:"100%",playerVars:{rel:0,playsinline:1},events:{
  onReady:()=>{ytReady=true;if(curVid)YTP.cueVideoById({videoId:curVid,startSeconds:LIB?startOf(curVid):clipStart})},
  onStateChange:e=>{if(e.data===1){if(G&&!G.played&&!G.done){G.played=1;G.t0=Date.now()}if(rndPending)rndSeek()}},
- onError:e=>{failed=true;$("perr").innerHTML=`Bu videonu yükləyən onu başqa səhifədə açmağa icazə vermir. <a style="color:var(--acc)" target="yt" rel="noopener" href="https://youtu.be/${curVid}">YouTube-da aç</a> və adını oxumadan dərhal bura qayıt.`}}})};
+ onError:e=>{failed=true;$("perr").innerHTML=`Bu videonu yükləyən onu başqa səhifədə açmağa icazə vermir. <a style="color:var(--acc)" target="yt" rel="noopener" href="https://youtu.be/${curVid}?t=${LIB?startOf(curVid):clipStart}">YouTube-da aç</a> və adını oxumadan dərhal bura qayıt.`}}})};
 const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";tag.onerror=()=>$("perr").textContent="İnternet yoxdur: musiqi yüklənmir.";document.head.appendChild(tag);/* YouTube audio (needs internet) */
 function load(v,mid){document.body.classList.toggle("lib",LIB);document.body.classList.toggle("novid",LIB&&!S.libVideo);curVid=v;failed=false;$("perr").textContent=location.protocol==="file:"?"Musiqi səslənmirsə, oyunu Play_Music_Game.bat ilə aç.":"";$("cover").style.display="flex";$("playwrap").style.display="block";setBar(0);clipMid=!LIB&&!!mid;clipStart=(LIB||clipMid)?0:(START[v]||0);rndPending=clipMid;if(ytReady)YTP.cueVideoById({videoId:v,startSeconds:LIB?startOf(v):clipStart})}
 let rndPending=false;
@@ -255,16 +255,18 @@ function finish(){if(G.done)return;G.done=true;clearInterval(tick);const i=G.lis
 function skipPiece(){if(G.done)return;G.done=true;G.gt=Date.now();G.skipped=1;clearInterval(tick);const i=G.list[G.n];G.pts=0;$("go").style.display="none";$("sk").style.display="none";$("cover").style.display="none";
  $("res").innerHTML=`<p>Keçildi (0/10). Düzgün cavab:</p>${reveal(i,0)}<div class="row"><button class="main" id="nx">Növbəti</button></div>`;$("nx").onclick=()=>{record(i,0,true);G.n++;next()};setTimeout(()=>$("nx")&&$("nx").focus(),600)}
 function library(k){k=k===undefined?(S.libPos||0):k;clearInterval(tick);app.onkeydown=null;LIB=true;S.libPos=k;save();const p=P[k];load(p[0]);$("cover").style.display=S.libVideo?"none":"flex";
- app.innerHTML=`<div class="card"><label><input type="checkbox" id="vt" ${S.libVideo?"checked":""}> Videonu göstər / gizlət</label> <span class="dim">Tövsiyə: videosuz (imtahanda yalnız səs olacaq)</span></div><div class="card flash"><div class="dim"><span id="lno"></span> / 20 · Kitabxana</div><div class="ft" id="ft"></div><div class="fc" id="fc"></div><div id="fb"></div><div class="dim" id="hk" style="margin-top:10px"></div></div>
+ app.innerHTML=`<div class="card"><label><input type="checkbox" id="vt" ${S.libVideo?"checked":""}> Videonu göstər / gizlət</label> <span class="dim">Tövsiyə: videosuz (imtahanda yalnız səs olacaq)</span></div><div class="card flash"><div class="dim"><span id="lno"></span> / 20 · Kitabxana</div><div class="ft" id="ft"></div><div class="fc" id="fc"></div><div id="fb"></div><div class="row" style="margin-top:10px"><button id="lrn"></button></div><div class="dim" id="hk" style="margin-top:10px"></div></div>
  <div class="row" style="justify-content:space-between"><button id="pv">&#9664; Əvvəlki</button><button class="main" id="nv">Növbəti &#9654;</button></div><div class="chips" id="chips"></div><p class="dim">Faktlardan ən yaxşısını seç: o, sənin faktın olacaq və Orta rejimdə düzgün cavab sayılacaq. Özün yazanda faktların hamısı qəbul olunur.</p><button onclick="home()">Menyu</button>`;
  $("vt").onchange=e=>{S.libVideo=e.target.checked;save();document.body.classList.toggle("novid",!S.libVideo);$("cover").style.display=S.libVideo?"none":"flex"};$("lno").textContent=k+1;$("ft").textContent=p[2];$("fc").textContent=p[1];$("hk").textContent="Yadda saxla: "+p[6];
+ const lrn=$("lrn"),paintL=()=>{const sp=S.piece[k],g=sp&&sp.box>=3;lrn.textContent=g?"✓ Öyrənilib (yaşıl). Zəif et":"Bunu öyrəndim (yaşıl et)";const ch=$("chips").children[k];if(ch)ch.className=((sp&&sp.box<2)?"weakc":g?"goodc":"")+" cur"};
+ lrn.onclick=()=>{const sp=S.piece[k]||{box:0};if(sp.box>=3){sp.box=0}else{sp.box=3;sp.hot=0;sp.shaky=0}S.piece[k]=sp;save();hud&&hud();paintL()};
  $("pv").onclick=()=>library((k+19)%20);$("nv").onclick=()=>library((k+1)%20);
  const fb=$("fb"),draw=()=>{fb.innerHTML="";facts(k).forEach((x,j)=>{const b=document.createElement("button");b.className="fact"+(j===myIdx(k)?" ok":"");b.textContent=(j===myIdx(k)?"✓ Mənim faktım: ":"")+x[0];b.onclick=()=>{S.myFact=S.myFact||{};S.myFact[k]=j;save();draw()};fb.append(b)})};draw();
- P.forEach((_,i)=>{const c=document.createElement("button");c.textContent=i+1;{const sp=S.piece[i];c.className=((sp&&sp.box<2)?"weakc":(sp&&sp.box>=3)?"goodc":"")+(i===k?" cur":"")}c.onclick=()=>library(i);$("chips").append(c)});window.scrollTo(0,0)}
+ P.forEach((_,i)=>{const c=document.createElement("button");c.textContent=i+1;{const sp=S.piece[i];c.className=((sp&&sp.box<2)?"weakc":(sp&&sp.box>=3)?"goodc":"")+(i===k?" cur":"")}c.onclick=()=>library(i);$("chips").append(c)});paintL();window.scrollTo(0,0)}
 function reveal(i,pts){const p=P[i];return `<div class="card"><b>${pts}/10</b><br><b>${p[1]}</b>: ${p[2]}<br>Məlumat: ${myFact(i)}<br><span style="color:var(--acc)">Yadda saxla: ${p[6]}</span></div>`}
 function timing(s,pts,typed){if(G.skipped)return;const t=typed?G.tFull:(G.tComp||G.tFull);if(!t)return;S.tm=S.tm||{typ:{n:0,s:0},mcq:{n:0,s:0}};const g=S.tm[typed?"typ":"mcq"],avg=g.n>=5?g.s/g.n:0;
  s.tn=(s.tn||0)+1;s.ts=(s.ts||0)+t;
- if(pts>=8){s.hot=0;const slow=t>(typed?60:15)||(avg&&t>1.5*avg);if(slow){s.box=Math.min(s.box,1);s.shaky=1}else{s.shaky=0;if(avg&&t<0.7*avg)s.box=Math.min(5,s.box+1)}}
+ if(pts>=8){s.hot=0;const slow=typed?false:(t>15||(avg&&t>1.5*avg));if(slow){s.box=Math.min(s.box,1);s.shaky=1}else{s.shaky=0;if(avg&&t<0.7*avg)s.box=Math.min(5,s.box+1)}}
  else{const tw=typed?G.tFull:(G.tWrong||G.tFull);const fast=avg?tw<0.7*avg:tw<(typed?20:8);s.hot=fast?1:0;if(fast&&G.conf!==undefined)s.conf=G.conf}
  g.n++;g.s+=t}
 function record(i,pts,typed){const s=S.piece[i]||{box:0};if(pts>=8)s.box=Math.min(5,s.box+(typed?2:1));else s.box=0;if(!typed)s.box=Math.min(s.box,2);timing(s,pts,typed);if(G.unsure){s.box=0;G.unsure=0}S.piece[i]=s;G.score+=pts;reward(pts>=8,pts*2)}
