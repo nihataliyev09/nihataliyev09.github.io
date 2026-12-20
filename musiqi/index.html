@@ -161,9 +161,12 @@ function has(ans,key){ans=norm(ans);key=norm(key);if(!ans||!key)return false;con
 const GEN=new Set("simfonik symphonic simfoniya konsert concert kamanca fortepiano dirijor conductor orkestr romans romance instrumental uvertura overture qehreman ostinato teatr premyera yaradib doyus doyush warlike xalq muasir contemporary qadin sonata komediya operetta libretto suretli bestekar ittifaq akademiya muxbir sehne ikinci birinci second student telebe simfon symphon qarayev ballet mugham rhythm".split(" "));
 const strongTok=t=>/^\d{4}$/.test(t)||(t.length>=6&&!GEN.has(t));
 function solid(ans,key){ans=norm(ans);key=norm(key);return key.includes(" ")?ans.includes(key):ans.split(" ").some(x=>x===key||(key.length>3&&x.startsWith(key)))}
-function factOk(ans,fact){const hits=[],ex=[];for(const k of fact[1].split("|")){if(has(ans,k)){const n=norm(k);if(solid(ans,k))ex.push(n);if(!hits.some(h=>h.slice(0,3)===n.slice(0,3)))hits.push(n)}}
+/* genre / form words: naming one the fact does not mention is a wrong fact (opera typed for a ballet) */
+const FAM=[/opera/,/\bbale?t|ballet/,/simfon|symphon/,/poema|\bpoem\b/,/mugam|mugham/,/reqs|\bdance\b/,/\bvals|waltz/,/sonata/,/romans|romance/,/uvertura|overture/,/konsert|concert/,/suita/];
+const fams=t=>{t=norm(t);return FAM.map(r=>r.test(t))};
+function factOk(ans,fact){const fa=fams(ans),ff=fams(fact[0]+" "+fact[1]);if(fa.some((x,i)=>x&&!ff[i]))return false;const hits=[],ex=[];for(const k of fact[1].split("|")){if(has(ans,k)){const n=norm(k);if(solid(ans,k))ex.push(n);if(!hits.some(h=>h.slice(0,3)===n.slice(0,3)))hits.push(n)}}
  /* related wording is fine: one specific word, two general words, or one exact general word of 5+ letters; short or fuzzy-only matches fail */
- return hits.some(h=>h.split(" ").some(strongTok))||hits.length>=2||ex.some(h=>h.length>=5)}
+ return hits.some(h=>h.split(" ").some(strongTok))||hits.length>=2}
 function hud(){const lv=1+Math.floor(S.xp/300);const done=P.filter((_,i)=>(S.piece[i]||{}).box>=3).length;
  $("hud").innerHTML=`<span>Səviyyə <b>${lv}</b></span><span>XP <b>${S.xp}</b></span><span>Ardıcıl <b>${S.streak}</b> (rekord ${S.best})</span><span>Öyrənilmiş əsər <b>${done}/20</b></span>`;$("xpbar").style.width=(S.xp%300)/3+"%"}
 function reward(ok,xp){if(ok){S.streak++;S.best=Math.max(S.best,S.streak);S.xp+=xp+Math.min(S.streak,10)}else S.streak=0;save()}
