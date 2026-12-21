@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14122b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Pre-Calculus Final Guide</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#14122b;--card:#1e1b3f;--card2:#27234f;--line:#3a3570;--tx:#f2f0ff;--dim:#a9a5d6;--a:#ffb703;--b:#4cc9f0;--g:#52e0a0;--r:#ff6b81;--p:#b388ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:84px}
+#app{max-width:760px;margin:0 auto;padding:12px 14px}
+h1,h2,h3{margin:.2em 0}
+.hero{background:linear-gradient(135deg,#5b2be0,#e0409a 60%,#ff9e3d);border-radius:20px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero h1{font-size:26px}.hero p{margin:.3em 0;opacity:.95}
+.hero .big{font-size:44px;font-weight:800;line-height:1}
+.pill{display:inline-block;background:#0003;border-radius:99px;padding:3px 12px;font-size:13px;margin:2px 4px 2px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border-radius:16px;padding:12px;min-height:92px;color:#fff;cursor:pointer;position:relative;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 3px 0 #0004}
+.tile b{font-size:15px;line-height:1.2}.tile small{opacity:.85}.tile .ic{font-size:26px}
+.tile.done::after{content:"✓";position:absolute;right:10px;top:8px;background:#fff;color:#0a7a4a;border-radius:50%;width:22px;height:22px;text-align:center;font-weight:800;line-height:22px}
+.sec{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:20px 4px 6px}
+.bar{height:10px;background:#0006;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--b))}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0b0a1fee;backdrop-filter:blur(8px);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:20}
+nav a{flex:1;text-align:center;color:var(--dim);font-size:11px;padding:4px;text-decoration:none}
+nav a b{display:block;font-size:21px}nav a.on{color:var(--a)}
+button{font:inherit;color:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--card2);cursor:pointer}
+button.pri{background:var(--a);color:#241a00;font-weight:700}
+button.g{background:#16684a}button.r{background:#7a2336}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}
+summary{padding:13px 14px;font-weight:700;cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"▾";margin-left:auto;color:var(--dim)}
+details[open]>summary::after{content:"▴"}
+.in{padding:0 14px 14px}
+.fcard{background:var(--card2);border-radius:14px;padding:12px;margin:10px 0;border-left:5px solid var(--a)}
+.f{font-size:21px;font-weight:700;text-align:center;padding:6px 0;overflow-x:auto;color:#fff}
+.parts{margin:6px 0 0;padding:0;list-style:none}
+.parts li{padding:5px 0;border-top:1px dashed #fff2;color:#e6e3ff;font-size:15px}
+.parts li b{color:var(--a);font-size:16px}
+.ex{background:var(--card2);border-radius:14px;padding:12px;margin:10px 0;border-left:5px solid var(--b)}
+.ex .q{font-weight:600}
+.sol{display:none;margin-top:8px;padding-top:8px;border-top:1px dashed #fff3}
+.sol.open{display:block}
+.sol p{margin:4px 0}
+.ans{display:inline-block;background:#0b6b45;border-radius:8px;padding:3px 10px;margin-top:4px;font-weight:700}
+.trap{background:#3a1d2c;border-left:5px solid var(--r);border-radius:12px;padding:9px 12px;margin:8px 0}
+.hw{border-left-color:var(--p)}
+.tag{font-size:11px;background:#0005;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-size:.92em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}.fr>span:last-child{padding:0 3px}
+.rt{white-space:nowrap}.rt>span{border-top:1.5px solid currentColor;padding:0 2px}
+sup,sub{line-height:0;font-size:.72em}
+svg{max-width:100%;height:auto;display:block;margin:8px auto;background:#0e0c24;border-radius:12px}
+.viz{overflow-x:auto}
+.mc{display:block;width:100%;text-align:left;margin:6px 0;background:#2d2960}
+.mc.sel{outline:2px solid var(--a)}.mc.ok{background:#116a49}.mc.bad{background:#7d2437}
+.score{font-size:30px;font-weight:800}
+.chk{cursor:pointer}
+.sticky{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.play{position:fixed;right:12px;bottom:78px;z-index:30;display:none;gap:6px}
+.play.on{display:flex}.play button{box-shadow:0 3px 10px #0008;background:#e0409a;font-weight:700}
+.back{color:var(--dim);text-decoration:none;font-size:14px}
+table.t{border-collapse:collapse;width:100%;font-size:14px}table.t td,table.t th{border:1px solid var(--line);padding:5px 6px;text-align:center}table.t th{background:var(--card2)}
+.small{font-size:13px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="play" id="play"><button onclick="Sp.toggle()" id="ppb">⏸ Pause</button><button onclick="Sp.stop()">⏹ Stop</button></div>
+<nav id="nav"></nav>
+<script src="data1.js"></script>
+<script src="data2.js"></script>
+<script src="exams.js"></script>
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function M(s){ /* mini math markup -> html */
+  s=esc(s);
+  for(let i=0;i<6;i++){
+    s=s.replace(/\{\{([^{}|]*)\|([^{}]*)\}\}/g,'<span class="fr"><span>$1</span><span>$2</span></span>');
+    s=s.replace(/√\{([^{}]*)\}/g,'<span class="rt">√<span>$1</span></span>');
+    s=s.replace(/\^\{([^{}]*)\}/g,'<sup>$1</sup>').replace(/_\{([^{}]*)\}/g,'<sub>$1</sub>');
+  }
+  s=s.replace(/\^(-?[0-9a-zA-Z])/g,'<sup>$1</sup>').replace(/_([0-9a-zA-Z])/g,'<sub>$1</sub>');
+  return s.replace(/\n/g,"<br>");
+}
+function speakable(s){
+  s=String(s);
+  for(let i=0;i<6;i++){
+    s=s.replace(/\{\{([^{}|]*)\|([^{}]*)\}\}/g,' ($1) over ($2) ');
+    s=s.replace(/√\{([^{}]*)\}/g,' square root of $1 ');
+    s=s.replace(/\^\{([^{}]*)\}/g,' to the power $1 ').replace(/_\{([^{}]*)\}/g,' sub $1 ');
+  }
+  return s.replace(/\^2/g," squared").replace(/\^3/g," cubed").replace(/\^(-?[0-9a-z])/g," to the power $1").replace(/_([0-9a-z])/g," sub $1")
+   .replace(/√/g," square root of ").replace(/≤/g," is at most ").replace(/≥/g," is at least ").replace(/≠/g," is not equal to ").replace(/±/g," plus or minus ")
+   .replace(/π/g," pi ").replace(/∞/g," infinity ").replace(/∑/g," the sum ").replace(/∘/g," composed with ").replace(/⁻¹/g," inverse ").replace(/→/g," gives ")
+   .replace(/=/g," equals ").replace(/\+/g," plus ").replace(/[−–]/g," minus ").replace(/[×·]/g," times ").replace(/\//g," over ").replace(/∪/g," union ").replace(/∩/g," intersect ")
+   .replace(/∈/g," in ").replace(/θ/g," theta ").replace(/Δ/g," delta ").replace(/°/g," degrees ").replace(/\|/g," absolute value ").replace(/\*/g,"").replace(/[()]/g,", ").replace(/\s+/g," ");
+}
+const LS="precalcGuideV1";
+let S={done:{},quiz:{},exam:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+
+/* ---------- plotting ---------- */
+function plot(o){
+  const W=o.w||340,H=o.h||230,P=24,[x0,x1]=o.x||[-5,5],[y0,y1]=o.y||[-5,5];
+  const sx=x=>P+(x-x0)/(x1-x0)*(W-2*P),sy=y=>H-P-(y-y0)/(y1-y0)*(H-2*P);
+  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">`;
+  for(let x=Math.ceil(x0);x<=x1;x++)s+=`<line x1="${sx(x)}" y1="${P/2}" x2="${sx(x)}" y2="${H-P/2}" stroke="#2a2760" stroke-width="1"/>`;
+  for(let y=Math.ceil(y0);y<=y1;y++)s+=`<line x1="${P/2}" y1="${sy(y)}" x2="${W-P/2}" y2="${sy(y)}" stroke="#2a2760" stroke-width="1"/>`;
+  if(y0<=0&&y1>=0)s+=`<line x1="${P/2}" y1="${sy(0)}" x2="${W-P/2}" y2="${sy(0)}" stroke="#8d89c9" stroke-width="1.6"/>`;
+  if(x0<=0&&x1>=0)s+=`<line x1="${sx(0)}" y1="${P/2}" x2="${sx(0)}" y2="${H-P/2}" stroke="#8d89c9" stroke-width="1.6"/>`;
+  for(let x=Math.ceil(x0);x<=x1;x++)if(x&&((x1-x0)<=14||x%2==0))s+=`<text x="${sx(x)}" y="${(y0<=0&&y1>=0?sy(0):H-P/2)+12}" fill="#8d89c9" font-size="9" text-anchor="middle">${x}</text>`;
+  for(let y=Math.ceil(y0);y<=y1;y++)if(y&&((y1-y0)<=14||y%2==0))s+=`<text x="${(x0<=0&&x1>=0?sx(0):P/2)-3}" y="${sy(y)+3}" fill="#8d89c9" font-size="9" text-anchor="end">${y}</text>`;
+  (o.poly||[]).forEach(p=>{s+=`<polygon points="${p.pts.map(q=>sx(q[0])+","+sy(q[1])).join(" ")}" fill="${p.c||"#4cc9f0"}" fill-opacity=".28" stroke="${p.c||"#4cc9f0"}" stroke-width="2"/>`;
+    if(p.label)p.pts.forEach(q=>{s+=`<circle cx="${sx(q[0])}" cy="${sy(q[1])}" r="3.5" fill="#fff"/><text x="${sx(q[0])+5}" y="${sy(q[1])-5}" fill="#fff" font-size="10">(${q[0]},${q[1]})</text>`})});
+  (o.vl||[]).forEach(v=>{s+=`<line x1="${sx(v)}" y1="${P/2}" x2="${sx(v)}" y2="${H-P/2}" stroke="#ff6b81" stroke-width="1.6" stroke-dasharray="5 4"/>`});
+  (o.hl||[]).forEach(v=>{s+=`<line x1="${P/2}" y1="${sy(v)}" x2="${W-P/2}" y2="${sy(v)}" stroke="#ff6b81" stroke-width="1.6" stroke-dasharray="5 4"/>`});
+  (o.fns||[]).forEach(F=>{
+    let d="",pen=false,py=null;const N=420,dash=F.dash?' stroke-dasharray="6 4"':'';
+    const xa=F.x?F.x[0]:x0,xb=F.x?F.x[1]:x1;
+    for(let i=0;i<=N;i++){const x=xa+(xb-xa)*i/N;let y;try{y=F.f(x)}catch(e){y=NaN}
+      if(!isFinite(y)||y>y1+(y1-y0)*2||y<y0-(y1-y0)*2||(py!==null&&Math.abs(y-py)>(y1-y0)*0.9)){pen=false;py=isFinite(y)?y:null;if(!isFinite(y))py=null;continue}
+      d+=(pen?"L":"M")+sx(x).toFixed(1)+" "+sy(y).toFixed(1)+" ";pen=true;py=y}
+    s+=`<path d="${d}" fill="none" stroke="${F.c||"#ffb703"}" stroke-width="2.8" stroke-linecap="round"${dash}/>`;
+    if(F.label)s+=`<text x="${sx(F.lx!==undefined?F.lx:x1-.3)}" y="${sy(F.ly!==undefined?F.ly:F.f(F.lx!==undefined?F.lx:x1-.3))-6}" fill="${F.c||"#ffb703"}" font-size="12" font-weight="700" text-anchor="end">${esc(F.label)}</text>`});
+  (o.pts||[]).forEach(p=>{s+=`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="4.5" fill="${p[3]||"#fff"}" stroke="#000" stroke-width=".6"/>`+(p[2]?`<text x="${sx(p[0])+7}" y="${sy(p[1])-6}" fill="#fff" font-size="11">${esc(p[2])}</text>`:"")});
+  (o.open||[]).forEach(p=>{s+=`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="4.5" fill="#0e0c24" stroke="#fff" stroke-width="2"/>`+(p[2]?`<text x="${sx(p[0])+7}" y="${sy(p[1])-6}" fill="#fff" font-size="11">${esc(p[2])}</text>`:"")});
+  return s+"</svg>";
+}
+function unitCircle(){
+  const W=340,C=170,R=100;let s=`<svg viewBox="0 0 ${W} ${W}" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">`;
+  s+=`<line x1="10" y1="${C}" x2="${W-10}" y2="${C}" stroke="#8d89c9"/><line x1="${C}" y1="10" x2="${C}" y2="${W-10}" stroke="#8d89c9"/><circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#4cc9f0" stroke-width="2.5"/>`;
+  const L=[[0,"1","0"],[30,"√3/2","1/2"],[45,"√2/2","√2/2"],[60,"1/2","√3/2"],[90,"0","1"],[120,"−1/2","√3/2"],[135,"−√2/2","√2/2"],[150,"−√3/2","1/2"],[180,"−1","0"],[210,"−√3/2","−1/2"],[225,"−√2/2","−√2/2"],[240,"−1/2","−√3/2"],[270,"0","−1"],[300,"1/2","−√3/2"],[315,"√2/2","−√2/2"],[330,"√3/2","−1/2"]];
+  const rad={0:"0",30:"π/6",45:"π/4",60:"π/3",90:"π/2",120:"2π/3",135:"3π/4",150:"5π/6",180:"π",210:"7π/6",225:"5π/4",240:"4π/3",270:"3π/2",300:"5π/3",315:"7π/4",330:"11π/6"};
+  L.forEach(([a,c,sn])=>{const t=a*Math.PI/180,x=C+R*Math.cos(t),y=C-R*Math.sin(t);
+    s+=`<circle cx="${x}" cy="${y}" r="3.5" fill="#ffb703"/>`;
+    const ox=C+(R+30)*Math.cos(t),oy=C-(R+30)*Math.sin(t);
+    s+=`<text x="${ox}" y="${oy-2}" fill="#fff" font-size="8.5" text-anchor="middle">(${c},</text><text x="${ox}" y="${oy+8}" fill="#fff" font-size="8.5" text-anchor="middle">${sn})</text>`;
+    const ix=C+(R-22)*Math.cos(t),iy=C-(R-22)*Math.sin(t);
+    s+=`<text x="${ix}" y="${iy-1}" fill="#ffb703" font-size="8.5" text-anchor="middle">${a}°</text><text x="${ix}" y="${iy+8}" fill="#9ee" font-size="8" text-anchor="middle">${rad[a]}</text>`});
+  s+=`<text x="${C+40}" y="${C-40}" fill="#52e0a0" font-size="16" font-weight="800" opacity=".8">All +</text><text x="${C-72}" y="${C-40}" fill="#52e0a0" font-size="16" font-weight="800" opacity=".8">sin +</text><text x="${C-76}" y="${C+52}" fill="#52e0a0" font-size="16" font-weight="800" opacity=".8">tan +</text><text x="${C+36}" y="${C+52}" fill="#52e0a0" font-size="16" font-weight="800" opacity=".8">cos +</text>`;
+  return s+`</svg>`;
+}
+function venn(o){
+  o=o||{};const W=340,H=200;let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif"><rect x="6" y="6" width="${W-12}" height="${H-12}" rx="10" fill="none" stroke="#8d89c9"/><text x="14" y="22" fill="#8d89c9" font-size="12">U</text>`;
+  s+=`<circle cx="135" cy="100" r="66" fill="#4cc9f0" fill-opacity=".35" stroke="#4cc9f0" stroke-width="2"/><circle cx="205" cy="100" r="66" fill="#ffb703" fill-opacity=".35" stroke="#ffb703" stroke-width="2"/>`;
+  s+=`<text x="95" y="48" fill="#4cc9f0" font-size="16" font-weight="700">A</text><text x="238" y="48" fill="#ffb703" font-size="16" font-weight="700">B</text>`;
+  s+=`<text x="105" y="104" fill="#fff" font-size="14" text-anchor="middle">${esc(o.a||"only A")}</text><text x="170" y="104" fill="#fff" font-size="14" text-anchor="middle">${esc(o.ab||"A∩B")}</text><text x="236" y="104" fill="#fff" font-size="14" text-anchor="middle">${esc(o.b||"only B")}</text><text x="300" y="170" fill="#fff" font-size="13" text-anchor="middle">${esc(o.o||"")}</text>`;
+  return s+`</svg>`;
+}
+function bars(vals,c,lab){
+  const W=340,H=170,n=vals.length,mx=Math.max(...vals.map(Math.abs))||1,bw=(W-40)/n;let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif"><line x1="16" y1="${H-26}" x2="${W-8}" y2="${H-26}" stroke="#8d89c9"/>`;
+  vals.forEach((v,i)=>{const h=(H-60)*v/mx;s+=`<rect x="${24+i*bw}" y="${H-26-h}" width="${bw*.7}" height="${h}" rx="4" fill="${c||"#52e0a0"}"/><text x="${24+i*bw+bw*.35}" y="${H-28-h-3}" fill="#fff" font-size="11" text-anchor="middle">${v}</text><text x="${24+i*bw+bw*.35}" y="${H-10}" fill="#8d89c9" font-size="10" text-anchor="middle">${i+1}</text>`});
+  return s+`<text x="${W/2}" y="14" fill="#a9a5d6" font-size="11" text-anchor="middle">${esc(lab||"")}</text></svg>`;
+}
+const VIZ={
+  unit:()=>unitCircle(),
+  venn:()=>venn({a:"A only",ab:"A ∩ B",b:"B only",o:"outside both"}),
+  abs:()=>plot({x:[-5,5],y:[-1,6],fns:[{f:x=>Math.abs(x),c:"#ffb703",label:"|x|",lx:4.4},{f:x=>Math.abs(x-2)+1,c:"#4cc9f0",label:"|x−2|+1",lx:4.5}],pts:[[0,0,"(0,0)"],[2,1,"vertex (2,1)"]]}),
+  quad:()=>plot({x:[-4,4],y:[-3,9],fns:[{f:x=>x*x,c:"#ffb703",label:"x²",lx:2.7},{f:x=>-(x-1)*(x-1)+4,c:"#ff6b81",label:"−(x−1)²+4",lx:3.2,ly:-3.2}],pts:[[0,0],[1,4,"vertex (1,4)"]]}),
+  root:()=>plot({x:[-1,9],y:[-1,5],fns:[{f:x=>Math.sqrt(x),c:"#52e0a0",label:"√x",lx:8.5},{f:x=>Math.sqrt(x-3)+1,c:"#b388ff",label:"√(x−3)+1",lx:8.6}],pts:[[0,0],[3,1,"start (3,1)"]]}),
+  line:()=>plot({x:[-5,5],y:[-5,7],fns:[{f:x=>2*x-1,c:"#ffb703",label:"y=2x−1",lx:3.4},{f:x=>-0.5*x+3,c:"#4cc9f0",label:"y=−½x+3",lx:-1,ly:3.5},{f:x=>2*x+3,c:"#52e0a0",dash:1}],pts:[[0,-1,"b=−1"]]}),
+  inv:()=>plot({x:[-1,6],y:[-1,6],fns:[{f:x=>x*x/6,x:[0,6],c:"#ffb703"},{f:x=>Math.sqrt(6*x),x:[0,6],c:"#4cc9f0"},{f:x=>x,c:"#fff",dash:1,label:"y = x",lx:5.2}],pts:[[3,1.5,"(a,b)"],[1.5,3,"(b,a)","#4cc9f0"]]}),
+  shift:()=>plot({x:[-5,6],y:[-3,8],fns:[{f:x=>x*x*.5,c:"#ffb703",label:"y=½x²",lx:-3.5},{f:x=>(x-2)*(x-2)*.5+3,c:"#4cc9f0",label:"shifted",lx:5.2}],pts:[[0,0],[2,3,"(2,3)"]]}),
+  poly:()=>plot({x:[-3.5,4.5],y:[-8,10],fns:[{f:x=>(x+2)*(x-1)*(x-3)*.5,c:"#ffb703",label:"½(x+2)(x−1)(x−3)",lx:-0.8,ly:9}],pts:[[-2,0,"−2"],[1,0,"1"],[3,0,"3"]]}),
+  rat:()=>plot({x:[-6,8],y:[-6,8],fns:[{f:x=>(2*x)/(x-2),c:"#ffb703",label:"2x/(x−2)",lx:7,ly:3}],vl:[2],hl:[2],pts:[[0,0,"(0,0)"]]}),
+  exp:()=>plot({x:[-4,4],y:[-1,9],fns:[{f:x=>Math.pow(2,x),c:"#52e0a0",label:"2ˣ",lx:3.1},{f:x=>Math.pow(.5,x),c:"#ff6b81",label:"(½)ˣ",lx:-3.2}],hl:[0],pts:[[0,1,"(0,1)"]]}),
+  log:()=>plot({x:[-1,9],y:[-4,5],fns:[{f:x=>Math.log2(x),c:"#4cc9f0",label:"log₂x",lx:8},{f:x=>Math.pow(2,x),c:"#52e0a0",x:[-1,2.3]},{f:x=>x,c:"#fff",dash:1}],vl:[0],pts:[[1,0,"(1,0)"],[2,1,"(2,1)"]]}),
+  trig:()=>plot({w:340,h:200,x:[-1,7],y:[-1.6,1.6],fns:[{f:Math.sin,c:"#ffb703",label:"sin x",lx:6.8,ly:.6},{f:Math.cos,c:"#4cc9f0",label:"cos x",lx:.2,ly:1.3}],pts:[[Math.PI/2,1,"π/2"],[Math.PI,-0,"π"],[2*Math.PI,0,"2π"]]}),
+  lp:()=>plot({x:[-1,8],y:[-1,8],poly:[{pts:[[0,0],[4,0],[3,2],[0,6]],label:1,c:"#52e0a0"}]}),
+  arith:()=>bars([3,7,11,15,19,23],"#ffb703","arithmetic: +4 each time"),
+  geo:()=>bars([2,4,8,16,32,64],"#4cc9f0","geometric: ×2 each time"),
+  fn:()=>plot({x:[-4,4],y:[-3,5],fns:[{f:x=>x*x-2,c:"#ffb703",label:"function ✓",lx:2.4},{f:x=>Math.sqrt(Math.max(0,4-x*x)),x:[-2,2],c:"#ff6b81"},{f:x=>-Math.sqrt(Math.max(0,4-x*x)),x:[-2,2],c:"#ff6b81"}],pts:[[0,2,"fails the vertical-line test","#ff6b81"]]})
+};
+
+/* ---------- speech ---------- */
+const Sp={q:[],on:false,paused:false,
+  say(list){this.stop();this.q=list.filter(Boolean).map(t=>speakable(t));this.on=true;$("#play").classList.add("on");$("#ppb").textContent="⏸ Pause";this.next()},
+  next(){if(!this.on)return;const t=this.q.shift();if(!t){this.stop();return}
+    const u=new SpeechSynthesisUtterance(t);u.rate=.93;u.lang="en-US";u.onend=()=>this.next();u.onerror=()=>this.next();speechSynthesis.speak(u)},
+  toggle(){if(this.paused){speechSynthesis.resume();this.paused=false;$("#ppb").textContent="⏸ Pause"}else{speechSynthesis.pause();this.paused=true;$("#ppb").textContent="▶ Resume"}},
+  stop(){this.on=false;this.q=[];this.paused=false;try{speechSynthesis.cancel()}catch(e){}$("#play").classList.remove("on")}
+};
+
+/* ---------- router ---------- */
+const TOPICS=window.TOPICS||[];
+const COL={pre:["#5b2be0","#8e5cff"],post:["#e0409a","#ff7a59"]};
+function go(h){location.hash=h}
+function render(){
+  Sp.stop();
+  const h=(location.hash||"#/").slice(1).split("/").filter(Boolean);
+  const v=h[0]||"home";
+  const A=$("#app");
+  if(v==="t")A.innerHTML=topicView(h[1]);
+  else if(v==="topics")A.innerHTML=topicsView();
+  else if(v==="exams")A.innerHTML=examsView();
+  else if(v==="e")A.innerHTML=examView(+h[1]);
+  else if(v==="f")A.innerHTML=formulaView();
+  else if(v==="plan")A.innerHTML=planView();
+  else A.innerHTML=homeView();
+  nav(v);window.scrollTo(0,0);
+  if(v==="e")timerTick(true);
+}
+function nav(v){
+  const it=[["#/","🏠","Home","home"],["#/topics","📚","Kitabxana","topics|t"],["#/exams","📝","Finals","exams|e"],["#/f","🧮","Formulas","f"],["#/plan","🗓️","Plan","plan"]];
+  $("#nav").innerHTML=it.map(([h,i,l,k])=>`<a href="${h}" class="${k.split("|").includes(v)?"on":""}"><b>${i}</b>${l}</a>`).join("")
+}
+window.addEventListener("hashchange",render);
+
+function pct(g){const t=TOPICS.filter(x=>!g||x.g===g);return t.length?Math.round(100*t.filter(x=>S.done[x.id]).length/t.length):0}
+function daysLeft(){const d=new Date("2026-12-23T00:00:00");const n=new Date();return Math.max(0,Math.ceil((d-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5))}
+function homeView(){
+  const dl=daysLeft();
+  return `<div class="hero"><div class="small" style="color:#fff9">MATH-1100 · Pre-Calculus · ADA University</div><h1>Final Exam Guide</h1>
+  <div class="big">${dl===0?"TODAY":dl+" day"+(dl>1?"s":"")}</div><div>until the final · <b>Wed, Dec 23</b></div>
+  <div style="margin-top:8px"><span class="pill">20 questions</span><span class="pill">80 min</span><span class="pill">34 points</span><span class="pill">no calculator</span><span class="pill">on paper</span></div></div>
+  <div class="card"><b>How the exam is built</b>
+  <table class="t" style="margin-top:8px"><tr><th>Part</th><th>Qs</th><th>Pts each</th><th>Total</th></tr><tr><td>Multiple choice</td><td>9</td><td>1</td><td>9</td></tr><tr><td>Solution-required</td><td>8</td><td>2</td><td>16</td></tr><tr><td>Application / modelling</td><td>3</td><td>3</td><td>9</td></tr></table>
+  <p class="small">Final covers <b>all</b> topics (Quiz 1 = topics 1–5, Midterm = 1–15, Quiz 2 = 17–25). Bring pen, pencil, eraser, ruler.</p></div>
+  <div class="card"><div class="row"><b>Your progress</b><span class="small" style="margin-left:auto">${pct()}% of topics done</span></div><div class="bar" style="margin:8px 0"><i style="width:${pct()}%"></i></div>
+  <div class="small">Before midterm ${pct("pre")}% · After midterm ${pct("post")}%</div></div>
+  <div class="sec">Start here</div>
+  <div class="grid"><div class="tile" style="background:linear-gradient(135deg,#5b2be0,#8e5cff)" onclick="go('#/topics')"><span class="ic">📚</span><b>Kitabxana</b><small>${TOPICS.length} topics, one by one</small></div>
+  <div class="tile" style="background:linear-gradient(135deg,#e0409a,#ff7a59)" onclick="go('#/exams')"><span class="ic">📝</span><b>4 Final variants</b><small>full 20-question exams</small></div>
+  <div class="tile" style="background:linear-gradient(135deg,#0ea5a5,#4cc9f0)" onclick="go('#/f')"><span class="ic">🧮</span><b>Formula sheet</b><small>everything on one page</small></div>
+  <div class="tile" style="background:linear-gradient(135deg,#d98200,#ffb703)" onclick="go('#/plan')"><span class="ic">🗓️</span><b>2-day plan</b><small>what to do, in order</small></div></div>
+  <div class="card"><b>🎧 Headphones mode</b><p class="small" style="margin:.3em 0 0">Open any topic and press <b>Listen</b>. It reads the idea, every formula and what each symbol means, one by one. Tap Pause / Stop at the bottom right.</p></div>`
+}
+function topicsView(){
+  const grp=(g,t,h)=>`<div class="sec">${t} <span class="tag">${pct(g)}%</span></div><div class="grid">`+TOPICS.filter(x=>x.g===g).map(x=>`<div class="tile ${S.done[x.id]?"done":""}" style="background:linear-gradient(135deg,${x.c||COL[g][0]},${COL[g][1]})" onclick="go('#/t/${x.id}')"><span class="ic">${x.ic}</span><b>${esc(x.t)}</b><small>${esc(x.w||"")}</small></div>`).join("")+`</div>`;
+  return `<h2>📚 Kitabxana</h2><p class="small">Pick a topic. Each one has the idea, every formula with every symbol explained, worked examples, traps, your homework (medium/hard) and a quick check.</p>`+grp("pre","Before midterm (topics 1–15)")+grp("post","After midterm (topics 17–25 + trig)")
+}
+function sec(ic,t,body,open){return `<details ${open?"open":""}><summary><span style="font-size:20px">${ic}</span>${t}</summary><div class="in">${body}</div></details>`}
+function solBlock(id,steps,ans){return `<div class="sol" id="${id}">${(steps||[]).map(x=>`<p>${M(x)}</p>`).join("")}${ans?`<span class="ans">${M(ans)}</span>`:""}</div>`}
+function tog(id){const e=document.getElementById(id);if(e)e.classList.toggle("open")}
+function topicView(id){
+  const i=TOPICS.findIndex(x=>x.id===id);if(i<0)return `<p>Topic not found.</p>`;
+  const T=TOPICS[i];let n=0;const sid=()=>"s"+(n++);
+  let h=`<a class="back" href="#/topics">← all topics</a><div class="hero" style="background:linear-gradient(135deg,${T.c||COL[T.g][0]},${COL[T.g][1]})"><div style="font-size:34px">${T.ic}</div><h1 style="font-size:23px">${esc(T.t)}</h1><span class="pill">${T.g==="pre"?"Before midterm":"After midterm"}</span><span class="pill">${esc(T.w||"")}</span>
+  <div class="row" style="margin-top:10px"><button class="pri" onclick="listenTopic('${T.id}')">🎧 Listen to this topic</button><button class="${S.done[T.id]?"g":""}" onclick="markDone('${T.id}')">${S.done[T.id]?"✓ Done":"Mark as done"}</button></div></div>`;
+  h+=`<div class="card" style="border-left:5px solid var(--a)"><b>🎯 Big idea</b><div style="margin-top:4px">${M(T.idea)}</div></div>`;
+  if(T.viz&&T.viz.length)h+=`<div class="viz">`+T.viz.map(k=>`<div>${VIZ[k]?VIZ[k]():""}</div>`).join("")+(T.vizNote?`<p class="small">${M(T.vizNote)}</p>`:"")+`</div>`;
+  if(T.formulas&&T.formulas.length)h+=sec("🧮","Formulas — what every letter means",T.formulas.map(f=>`<div class="fcard"><div class="f">${M(f.f)}</div>${f.say?`<div class="small" style="text-align:center">${M(f.say)}</div>`:""}<ul class="parts">${(f.parts||[]).map(p=>{const k=p.indexOf(" — ");return `<li>${k>0?`<b>${M(p.slice(0,k))}</b> — ${M(p.slice(k+3))}`:M(p)}</li>`}).join("")}</ul></div>`).join(""),true);
+  if(T.steps&&T.steps.length)h+=sec("🪜","How to solve it, step by step",`<ol style="padding-left:20px;margin:6px 0">${T.steps.map(s=>`<li style="margin:6px 0">${M(s)}</li>`).join("")}</ol>`,true);
+  if(T.ex&&T.ex.length)h+=sec("✍️","Worked examples (tap to see the solution)",T.ex.map(e=>{const k=sid();return `<div class="ex"><div class="q">${M(e.q)}</div><button style="margin-top:6px" onclick="tog('${k}')">Show / hide solution</button>${solBlock(k,e.s,e.a)}</div>`}).join(""));
+  if(T.traps&&T.traps.length)h+=sec("⚠️","Traps people fall into",T.traps.map(x=>`<div class="trap">${M(x)}</div>`).join(""),true);
+  if(T.hw&&T.hw.length)h+=sec("📚","From your homework (medium / hard)",`<p class="small">Try each one on paper first, then open the solution. Easy repeats are skipped on purpose.</p>`+T.hw.map(e=>{const k=sid();return `<div class="ex hw"><div class="q">${M(e.q)}${e.n?`<span class="tag">${esc(e.n)}</span>`:""}</div><button style="margin-top:6px" onclick="tog('${k}')">Show / hide solution</button>${solBlock(k,e.s,e.a)}</div>`}).join(""));
+  if(T.check&&T.check.length){const Q=S.quiz[T.id]||{};h+=sec("✅","Quick check — answer in your head, then flip",T.check.map((c,j)=>{const k=sid();return `<div class="ex" style="border-left-color:var(--g)"><div class="q">${M(c.q)}</div><button style="margin-top:6px" onclick="tog('${k}')">Flip</button><div class="sol" id="${k}"><p><span class="ans">${M(c.a)}</span></p>${c.s?`<p class="small">${M(c.s)}</p>`:""}<div class="row"><button class="g" onclick="qmark('${T.id}',${j},1,this)">I got it</button><button class="r" onclick="qmark('${T.id}',${j},0,this)">Missed it</button> <span class="small">${Q[j]===1?"✓ got it":Q[j]===0?"✗ review":""}</span></div></div></div>`}).join(""),true)}
+  const nx=TOPICS[i+1],pv=TOPICS[i-1];
+  h+=`<div class="row" style="margin:16px 0;justify-content:space-between">${pv?`<button onclick="go('#/t/${pv.id}')">← ${esc(pv.t.slice(0,22))}</button>`:"<span></span>"}${nx?`<button class="pri" onclick="go('#/t/${nx.id}')">Next: ${esc(nx.t.slice(0,22))} →</button>`:""}</div>`;
+  return h
+}
+function markDone(id){S.done[id]=!S.done[id];save();render()}
+function qmark(id,j,v,b){(S.quiz[id]=S.quiz[id]||{})[j]=v;save();b.parentNode.querySelector("span").textContent=v?"✓ got it":"✗ review"}
+function listenTopic(id){
+  const T=TOPICS.find(x=>x.id===id),L=[];
+  L.push(T.t+".","The big idea. "+T.idea);
+  (T.formulas||[]).forEach((f,i)=>{L.push("Formula "+(i+1)+". "+(f.say?f.say.replace(/<[^>]+>/g,""):"")+" "+f.f);(f.parts||[]).forEach(p=>L.push(p.replace(" — "," means ")))});
+  if((T.steps||[]).length){L.push("How to solve it.");T.steps.forEach((s,i)=>L.push("Step "+(i+1)+". "+s))}
+  (T.ex||[]).slice(0,3).forEach((e,i)=>{L.push("Example "+(i+1)+". "+e.q);(e.s||[]).forEach(x=>L.push(x));if(e.a)L.push("Answer. "+e.a)});
+  if((T.traps||[]).length){L.push("Watch out for these traps.");T.traps.forEach(x=>L.push(x))}
+  L.push("End of topic. Great job.");Sp.say(L)
+}
+function formulaView(){
+  const g=(G,t)=>`<div class="sec">${t}</div>`+TOPICS.filter(x=>x.g===G).map(T=>`<details><summary><span style="font-size:18px">${T.ic}</span>${esc(T.t)}</summary><div class="in">${(T.formulas||[]).map(f=>`<div class="fcard"><div class="f">${M(f.f)}</div>${f.say?`<div class="small" style="text-align:center">${M(f.say)}</div>`:""}</div>`).join("")}</div></details>`).join("");
+  return `<h2>🧮 Formula sheet</h2><p class="small">All formulas by topic. Open a topic page for what every symbol means.</p>`+g("pre","Before midterm")+g("post","After midterm")
+}
+function planView(){
+  const P=window.PLAN||[];return `<h2>🗓️ Two-day plan</h2><p class="small">Built for someone who knows most topics but did not study during the semester. Do it in this order.</p>`+P.map(p=>`<div class="card"><b>${p.t}</b><ul style="margin:.4em 0 0;padding-left:20px">${p.items.map(i=>`<li style="margin:4px 0">${M(i)}</li>`).join("")}</ul></div>`).join("")
+}
+
+/* ---------- exams ---------- */
+const EX=()=>window.EXAMS||[];
+function examsView(){
+  return `<h2>📝 Final exam variants</h2><p class="small">Same structure as the real final: 9 multiple choice (1 pt), 8 solution-required (2 pts), 3 application/modelling (3 pts). 34 points, 80 minutes, no calculator. Each variant mixes all topics differently.</p>`+EX().map((e,i)=>{const r=S.exam[i]||{};return `<div class="card"><div class="row"><b style="font-size:18px">${e.name}</b><span class="small" style="margin-left:auto">${r.best!==undefined?"best "+r.best+"/34":"not tried"}</span></div><p class="small" style="margin:.3em 0">${esc(e.blurb||"")}</p><button class="pri" onclick="go('#/e/${i}')">Open variant ${i+1}</button></div>`}).join("")
+}
+let TM={t0:0,iv:null};
+function timerTick(init){
+  clearInterval(TM.iv);const el=$("#tm");if(!el)return;
+  if(init){TM.t0=0;el.textContent="80:00";return}
+  TM.iv=setInterval(()=>{const left=Math.max(0,80*60-Math.floor((Date.now()-TM.t0)/1000));el.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");if(!left)clearInterval(TM.iv)},500)
+}
+function startTimer(){TM.t0=Date.now();timerTick(false)}
+function examView(i){
+  const E=EX()[i];if(!E)return "<p>Not found</p>";
+  const st=(S.exam[i]=S.exam[i]||{a:{},g:{}});
+  let h=`<a class="back" href="#/exams">← all variants</a><div class="sticky row"><h2 style="margin:0">${E.name}</h2><span class="pill" style="background:var(--card2);margin-left:auto">⏱ <span id="tm">80:00</span></span><button onclick="startTimer()">Start timer</button></div>`;
+  let part="";
+  E.q.forEach((q,k)=>{
+    const lab=q.t==="MC"?["Part A — Multiple choice (1 pt each)","#4cc9f0"]:q.t==="SR"?["Part B — Solution required (2 pts each)","#ffb703"]:["Part C — Application & modelling (3 pts each)","#ff6b81"];
+    if(lab[0]!==part){part=lab[0];h+=`<div class="sec" style="color:${lab[1]}">${lab[0]}</div>`}
+    h+=`<div class="card"><div class="small">Q${k+1}${q.tag?` · review: <a href="#/t/${q.tag}" style="color:var(--a)">${esc((TOPICS.find(x=>x.id===q.tag)||{}).t||"")}</a>`:""}</div><div style="margin:4px 0 8px;font-weight:600">${M(q.q)}</div>`;
+    if(q.t==="MC"){h+=q.o.map((o,j)=>{const ch=st.a[k],cls=ch===undefined?"":(j===q.a?"ok":(ch===j?"bad":""));return `<button class="mc ${ch===j&&!cls?"sel":""} ${cls}" onclick="pick(${i},${k},${j})">${"ABCD"[j]}. ${M(o)}</button>`}).join("");
+      if(st.a[k]!==undefined)h+=`<div class="small" style="margin-top:6px">${st.a[k]===q.a?"✓ Correct. ":"✗ Answer: "+"ABCD"[q.a]+". "}${M(q.w||"")}</div>`}
+    else{const k2="e"+i+"_"+k;h+=`<button onclick="tog('${k2}')">Show solution</button><div class="sol" id="${k2}">${(q.s||[]).map(x=>`<p>${M(x)}</p>`).join("")}<span class="ans">${M(q.a)}</span><div class="row" style="margin-top:8px"><span class="small">Score yourself (0–${q.t==="SR"?2:3}):</span>${(q.t==="SR"?[0,1,2]:[0,1,2,3]).map(p=>`<button class="${st.g[k]===p?"pri":""}" onclick="grade(${i},${k},${p})">${p}</button>`).join("")}</div></div>`}
+    h+=`</div>`});
+  const sc=score(i);h+=`<div class="card"><div class="small">Your score so far (MC auto, others self-graded)</div><div class="score">${sc}/34</div><button onclick="resetExam(${i})">Reset this variant</button></div>`;
+  return h
+}
+function score(i){const E=EX()[i],st=S.exam[i]||{a:{},g:{}};let s=0;E.q.forEach((q,k)=>{if(q.t==="MC"){if(st.a[k]===q.a)s++}else s+=st.g[k]||0});return s}
+function pick(i,k,j){const st=S.exam[i]=S.exam[i]||{a:{},g:{}};if(st.a[k]!==undefined)return;st.a[k]=j;st.best=Math.max(st.best||0,score(i));save();keep(()=>render())}
+function grade(i,k,p){const st=S.exam[i]=S.exam[i]||{a:{},g:{}};st.g[k]=p;st.best=Math.max(st.best||0,score(i));save();keep(()=>render())}
+function resetExam(i){S.exam[i]={a:{},g:{},best:(S.exam[i]||{}).best};save();render()}
+function keep(fn){const y=window.scrollY,open=[...document.querySelectorAll(".sol.open")].map(e=>e.id);fn();open.forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add("open")});window.scrollTo(0,y)}
+render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
