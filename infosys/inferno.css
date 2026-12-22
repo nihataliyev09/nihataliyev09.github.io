@@ -61,3 +61,5 @@ nav{background:#0d0605f5}nav a.on{background:#ff8a3c1f}
 .vic>small,.def>small{display:block}
 .nw{white-space:nowrap}
 .vic,.def{overflow:hidden}
+.vtag{display:inline-block;font-weight:700;font-size:13px;color:#d9f1ff;background:#123a55;border-radius:99px;padding:3px 12px;margin:0 0 6px 6px}.qc>.vtag:first-child{margin-left:0}
+.clips a{display:block;padding:11px 2px;color:inherit;text-decoration:none;border-bottom:1px solid #ffffff14}.clips a:last-child{border:0}.clips b{display:block;color:var(--ice)}.clips a:hover b{text-decoration:underline}.clips span{font-size:15px}

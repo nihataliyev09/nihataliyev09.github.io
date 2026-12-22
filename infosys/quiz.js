@@ -6,7 +6,7 @@ const ordOf=it=>it.k==="mc"?shuf(it.o.map((_,i)=>i)):[];
 /* mode: fb = feedback after Check, ex = exam (no feedback) */
 function ask(it,o){AQ=Object.assign({it,sel:[],txt:"",ord:ordOf(it),done:0,t0:Date.now()},o);return cardQ()}
 function cardQ(){const{it,ord,sel,done,ex}=AQ;
-  return`<div id="qc" class="qc${it.h&&!ex?" hot":""}">${it.h&&!ex?'<span class="htag">🔥 Hell question</span>':""}<div class="dq">${md(it.q)}</div>${it.k==="mc"?`<p class="ask">Choose every right answer</p><div role="group" aria-label="Answers">${ord.map((i,k)=>`<button class="mc" id="o${i}" role="checkbox" aria-checked="${sel.includes(i)}" onclick="qSel(${i})"><b>${LET[k]}</b><span>${md(it.o[i])}</span></button>`).join("")}</div>`:`<input id="fi" class="fi" aria-label="Your answer" placeholder="Type your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="80" oninput="AQ.txt=this.value;qBtn()">`}<div id="fb" aria-live="polite"></div><div class="qb">${ex?"":`<button id="ns" onclick="qUnsure()">Not sure</button>`}<button id="go" class="pri" onclick="qGo(this)">${ex?"Next question →":"Check"}</button></div></div>`}
+  return`<div id="qc" class="qc${it.h&&!ex?" hot":""}">${it.h&&!ex?'<span class="htag">🔥 Hell question</span>':""}${it.v&&!ex?'<span class="vtag">🎬 From a video</span>':""}<div class="dq">${md(it.q)}</div>${it.k==="mc"?`<p class="ask">Choose every right answer</p><div role="group" aria-label="Answers">${ord.map((i,k)=>`<button class="mc" id="o${i}" role="checkbox" aria-checked="${sel.includes(i)}" onclick="qSel(${i})"><b>${LET[k]}</b><span>${md(it.o[i])}</span></button>`).join("")}</div>`:`<input id="fi" class="fi" aria-label="Your answer" placeholder="Type your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="80" oninput="AQ.txt=this.value;qBtn()">`}<div id="fb" aria-live="polite"></div><div class="qb">${ex?"":`<button id="ns" onclick="qUnsure()">Not sure</button>`}<button id="go" class="pri" onclick="qGo(this)">${ex?"Next question →":"Check"}</button></div></div>`}
 function qBtn(){const g=$("go");if(g&&!AQ.done)g.classList.toggle("dim",!has())}
 const has=()=>AQ.it.k==="mc"?AQ.sel.length>0:!!AQ.txt.trim();
 function qSel(i){if(!AQ||AQ.done)return;const s=AQ.sel,k=s.indexOf(i);k<0?s.push(i):s.splice(k,1);$("o"+i).setAttribute("aria-checked",k<0);qBtn()}
@@ -39,6 +39,8 @@ function drill(ts){const P=pool().filter(x=>ts.includes(x.t)),score=x=>{const r=
   if(ts.length>1){const hs=L.filter(x=>x.h),es=shuf(L.filter(x=>!x.h));L=[...hs.slice(0,5),...es].slice(0,12)}
   startDr(shuf(L).sort((a,b)=>(a.h?9:a.l)-(b.h?9:b.l)),ts)}
 const drillTerms=ts=>startDr(shuf(ts.flatMap(t=>TP[t].terms.map((_,i)=>IT["t:"+t+":"+i]))).sort((a,b)=>{const f=x=>{const r=lastOf(x.id);return r?(r.ok?2:0):1};return f(a)-f(b)}).slice(0,12),ts);
+/* the ones not answered yet come first, weeks 8-15 before the old ones */
+const drillVid=()=>{const L=pool().filter(x=>x.v).map(x=>{const r=lastOf(x.id);return[x,(r?(r.ok?4:0):1)+(post(TP[x.t])?0:1.2)+Math.random()]}).sort((a,b)=>a[1]-b[1]).slice(0,12).map(x=>x[0]);startDr(L.sort((a,b)=>(a.h?9:a.l)-(b.h?9:b.l)),[...new Set(L.map(x=>x.t))])};
 const drillMissed=()=>{const m=shuf(missed()).slice(0,12);if(m.length)startDr(m,[...new Set(m.map(x=>x.t))])};
 function startDr(L,ts){DR={L:L.map(it=>({it})),i:0,ok:0,st:0,n:L.length,ts,was:ts.map(isReady),bad:[]};go("#/d")}
 function drillV(){if(!DR)return weakV();if(DR.i>=DR.L.length)return drEnd();const x=DR.L[DR.i],t=TP[x.it.t];
