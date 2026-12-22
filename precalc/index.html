@@ -71,6 +71,7 @@ svg{max-width:100%;height:auto;display:block;margin:8px auto;background:#0e0c24;
 table.t{border-collapse:collapse;width:100%;font-size:14px}table.t td,table.t th{border:1px solid var(--line);padding:5px 6px;text-align:center}table.t th{background:var(--card2)}
 .small{font-size:13px;color:var(--dim)}
 </style>
+<link rel="stylesheet" href="check.css">
 </head>
 <body>
 <div id="app"></div>
@@ -83,7 +84,7 @@ table.t{border-collapse:collapse;width:100%;font-size:14px}table.t td,table.t th
 "use strict";
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 function M(s){ /* mini math markup -> html */
   s=esc(s);
   for(let i=0;i<6;i++){
@@ -240,6 +241,7 @@ function homeView(){
   return `<div class="hero"><div class="small" style="color:#fff9">MATH-1100 · Pre-Calculus · ADA University</div><h1>Final Exam Guide</h1>
   <div class="big">${dl===0?"TODAY":dl+" day"+(dl>1?"s":"")}</div><div>until the final · <b>Wed, Dec 23</b></div>
   <div style="margin-top:8px"><span class="pill">20 questions</span><span class="pill">80 min</span><span class="pill">34 points</span><span class="pill">no calculator</span><span class="pill">on paper</span></div></div>
+  ${whatsNew()}${whoCard()}
   <div class="card"><b>How the exam is built</b>
   <table class="t" style="margin-top:8px"><tr><th>Part</th><th>Qs</th><th>Pts each</th><th>Total</th></tr><tr><td>Multiple choice</td><td>9</td><td>1</td><td>9</td></tr><tr><td>Solution-required</td><td>8</td><td>2</td><td>16</td></tr><tr><td>Application / modelling</td><td>3</td><td>3</td><td>9</td></tr></table>
   <p class="small">Final covers <b>all</b> topics (Quiz 1 = topics 1–5, Midterm = 1–15, Quiz 2 = 17–25). Bring pen, pencil, eraser, ruler.</p></div>
@@ -354,7 +356,12 @@ function drillPick(j){if(DR.ph!=="q")return;const x=DR.list[DR.i],ok=j===x.ai;re
 function drillReveal(){DR.ms=Math.min(Date.now()-DR.t0,6e5);DR.ph="a";render()}
 function drillMark(v){const x=DR.list[DR.i];rec(x.t,x.id,x.k,v===1,DR.ms||0);if(v)DR.ok++;drillNext()}
 function drillNext(){DR.i++;DR.t0=0;DR.pick=undefined;DR.ms=0;DR.ph=DR.i>=DR.list.length?"end":"q";render()}
+</script>
+<script src="bank.js"></script>
+<script src="check.js"></script>
+<script>
 render();
+if(!S.user)obOpen(false);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
