@@ -17,7 +17,7 @@ body{padding-bottom:84px}
 h1,h2,h3{margin:.2em 0}
 .hero{background:linear-gradient(135deg,#5b2be0,#e0409a 60%,#ff9e3d);border-radius:20px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden}
 .hero h1{font-size:26px}.hero p{margin:.3em 0;opacity:.95}
-.hero .big{font-size:44px;font-weight:800;line-height:1}
+.hero .big{font-size:44px;font-weight:800;line-height:1.2}
 .pill{display:inline-block;background:#0003;border-radius:99px;padding:3px 12px;font-size:13px;margin:2px 4px 2px 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -72,6 +72,7 @@ table.t{border-collapse:collapse;width:100%;font-size:14px}table.t td,table.t th
 .small{font-size:13px;color:var(--dim)}
 </style>
 <link rel="stylesheet" href="check.css">
+<link rel="stylesheet" href="extra.css">
 </head>
 <body>
 <div id="app"></div>
@@ -118,7 +119,7 @@ const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const LIM={check:25e3,hw:15e4,MC:6e4,SR:2e5,AM:26e4};
 let Q0=Date.now();const PEND={};
 const lapse=()=>Math.min(Date.now()-Q0,6e5);
-function rec(tid,id,kind,ok,ms){if(!tid)return;const st=S.stat[tid]=S.stat[tid]||{r:[]};st.r=st.r.filter(x=>x.id!==id);st.r.push({id,ok:ok?1:0,slow:ms>LIM[kind]?1:0,t:Math.round(ms/1000),k:kind});st.r=st.r.slice(-12);save()}
+function rec(tid,id,kind,ok,ms){if(!tid)return;const was=isReady(tid);const st=S.stat[tid]=S.stat[tid]||{r:[]};st.r=st.r.filter(x=>x.id!==id);st.r.push({id,ok:ok?1:0,slow:ms>LIM[kind]?1:0,t:Math.round(ms/1000),k:kind});st.r=st.r.slice(-12);save();if(!was&&isReady(tid))becameReady(tid)}
 function tstat(tid){const r=((S.stat[tid]||{}).r||[]).slice(-8),n=r.length,good=r.filter(x=>x.ok&&!x.slow).length;return{n,good,right:r.filter(x=>x.ok).length,slow:r.filter(x=>x.slow).length,ready:n>=4&&good/n>=0.8}}
 const isReady=tid=>tstat(tid).ready;
 const weakIds=()=>TOPICS.filter(t=>!isReady(t.id)).map(t=>t.id);
@@ -148,8 +149,8 @@ function plot(o){
       d+=(pen?"L":"M")+sx(x).toFixed(1)+" "+sy(y).toFixed(1)+" ";pen=true;py=y}
     s+=`<path d="${d}" fill="none" stroke="${F.c||"#ffb703"}" stroke-width="2.8" stroke-linecap="round"${dash}/>`;
     if(F.label)s+=`<text x="${sx(F.lx!==undefined?F.lx:x1-.3)}" y="${sy(F.ly!==undefined?F.ly:F.f(F.lx!==undefined?F.lx:x1-.3))-6}" fill="${F.c||"#ffb703"}" font-size="12" font-weight="700" text-anchor="end">${esc(F.label)}</text>`});
-  (o.pts||[]).forEach(p=>{s+=`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="4.5" fill="${p[3]||"#fff"}" stroke="#000" stroke-width=".6"/>`+(p[2]?`<text x="${sx(p[0])+7}" y="${sy(p[1])-6}" fill="#fff" font-size="11">${esc(p[2])}</text>`:"")});
-  (o.open||[]).forEach(p=>{s+=`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="4.5" fill="#0e0c24" stroke="#fff" stroke-width="2"/>`+(p[2]?`<text x="${sx(p[0])+7}" y="${sy(p[1])-6}" fill="#fff" font-size="11">${esc(p[2])}</text>`:"")});
+  (o.pts||[]).forEach(p=>{s+=`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="4.5" fill="${p[3]||"#fff"}" stroke="#000" stroke-width=".6"/>`+(p[2]?`<text x="${sx(p[0])+7}" y="${sy(p[1])-6}" fill="#fff" font-size="11" paint-order="stroke" stroke="#0e0c24" stroke-width="3">${esc(p[2])}</text>`:"")});
+  (o.open||[]).forEach(p=>{s+=`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="4.5" fill="#0e0c24" stroke="#fff" stroke-width="2"/>`+(p[2]?`<text x="${sx(p[0])+7}" y="${sy(p[1])-6}" fill="#fff" font-size="11" paint-order="stroke" stroke="#0e0c24" stroke-width="3">${esc(p[2])}</text>`:"")});
   return s+"</svg>";
 }
 function unitCircle(){
@@ -221,15 +222,17 @@ function render(){
   else if(v==="exams")A.innerHTML=examsView();
   else if(v==="e")A.innerHTML=examView(+h[1]);
   else if(v==="f")A.innerHTML=formulaView();
+  else if(v==="fm")A.innerHTML=fmView();
   else if(v==="weak")A.innerHTML=weakView();
   else if(v==="drill")A.innerHTML=drillView();
   else if(v==="plan")A.innerHTML=planView();
   else A.innerHTML=homeView();
   nav(v);window.scrollTo(0,0);
-  if(v==="e")timerTick(true);
+  if(v==="e")examTick(+h[1]);
+  if(v==="t")labDraw();
 }
 function nav(v){
-  const it=[["#/","🏠","Home","home"],["#/topics","📚","Kitabxana","topics|t"],["#/exams","📝","Finals","exams|e"],["#/f","🧮","Formulas","f"],["#/weak","🎯","Weak","weak|drill"],["#/plan","🗓️","Plan","plan"]];
+  const it=[["#/","🏠","Home","home"],["#/topics","📚","Kitabxana","topics|t"],["#/exams","📝","Finals","exams|e"],["#/f","🧮","Formulas","f|fm"],["#/weak","🎯","Weak","weak|drill"],["#/plan","🗓️","Plan","plan"]];
   $("#nav").innerHTML=it.map(([h,i,l,k])=>`<a href="${h}" class="${k.split("|").includes(v)?"on":""}"><b>${i}</b>${l}</a>`).join("")
 }
 window.addEventListener("hashchange",render);
@@ -241,40 +244,45 @@ function homeView(){
   return `<div class="hero"><div class="small" style="color:#fff9">MATH-1100 · Pre-Calculus · ADA University</div><h1>Final Exam Guide</h1>
   <div class="big">${dl===0?"TODAY":dl+" day"+(dl>1?"s":"")}</div><div>until the final · <b>Wed, Dec 23</b></div>
   <div style="margin-top:8px"><span class="pill">20 questions</span><span class="pill">80 min</span><span class="pill">34 points</span><span class="pill">no calculator</span><span class="pill">on paper</span></div></div>
-  ${whatsNew()}${whoCard()}
+  ${whatsNew()}${whoCard()}${nextCard()}${progressCard()}
+  <div class="sec">Start here</div>
+  <div class="grid"><div class="tile" style="background:linear-gradient(135deg,#5b2be0,#8e5cff)" onclick="go('#/topics')"><span class="ic">📚</span><b>Kitabxana</b><small>${TOPICS.length} topics, one by one</small></div>
+  <div class="tile" style="background:linear-gradient(135deg,#e0409a,#ff7a59)" onclick="go('#/exams')"><span class="ic">📝</span><b>4 practice finals</b><small>exam mode with a real clock</small></div>
+  <div class="tile" style="background:linear-gradient(135deg,#0ea5a5,#4cc9f0)" onclick="go('#/f')"><span class="ic">🧮</span><b>Formulas</b><small>sheet + memory test</small></div>
+  <div class="tile" style="background:linear-gradient(135deg,#d63f57,#ff7a59)" onclick="go('#/weak')"><span class="ic">🎯</span><b>Weak topics (${weakIds().length})</b><small>Zəif mövzular · drill them</small></div>
+  <div class="tile" style="background:linear-gradient(135deg,#d98200,#ffb703)" onclick="go('#/plan')"><span class="ic">🗓️</span><b>Final plan</b><small>your order, biggest points first</small></div></div>
   <div class="card"><b>How the exam is built</b>
   <table class="t" style="margin-top:8px"><tr><th>Part</th><th>Qs</th><th>Pts each</th><th>Total</th></tr><tr><td>Multiple choice</td><td>9</td><td>1</td><td>9</td></tr><tr><td>Solution-required</td><td>8</td><td>2</td><td>16</td></tr><tr><td>Application / modelling</td><td>3</td><td>3</td><td>9</td></tr></table>
   <p class="small">Final covers <b>all</b> topics (Quiz 1 = topics 1–5, Midterm = 1–15, Quiz 2 = 17–25). Bring pen, pencil, eraser, ruler.</p></div>
-  <div class="card"><div class="row"><b>Your progress</b><span class="small" style="margin-left:auto">${pct()}% of topics done</span></div><div class="bar" style="margin:8px 0"><i style="width:${pct()}%"></i></div>
-  <div class="small">Before midterm ${pct("pre")}% · After midterm ${pct("post")}%</div></div>
-  <div class="sec">Start here</div>
-  <div class="grid"><div class="tile" style="background:linear-gradient(135deg,#5b2be0,#8e5cff)" onclick="go('#/topics')"><span class="ic">📚</span><b>Kitabxana</b><small>${TOPICS.length} topics, one by one</small></div>
-  <div class="tile" style="background:linear-gradient(135deg,#e0409a,#ff7a59)" onclick="go('#/exams')"><span class="ic">📝</span><b>4 Final variants</b><small>full 20-question exams</small></div>
-  <div class="tile" style="background:linear-gradient(135deg,#0ea5a5,#4cc9f0)" onclick="go('#/f')"><span class="ic">🧮</span><b>Formula sheet</b><small>everything on one page</small></div>
-  <div class="tile" style="background:linear-gradient(135deg,#d63f57,#ff7a59)" onclick="go('#/weak')"><span class="ic">🎯</span><b>Weak topics (${weakIds().length})</b><small>Zəif mövzular · drill them</small></div>
-  <div class="tile" style="background:linear-gradient(135deg,#d98200,#ffb703)" onclick="go('#/plan')"><span class="ic">🗓️</span><b>2-day plan</b><small>what to do, in order</small></div></div>
   <div class="card"><b>🎧 Headphones mode</b><p class="small" style="margin:.3em 0 0">Open any topic and press <b>Listen</b>. It reads the idea, every formula and what each symbol means, one by one. Tap Pause / Stop at the bottom right.</p></div>`
 }
 function topicsView(){
   const grp=(g,t,h)=>`<div class="sec">${t} <span class="tag">${pct(g)}%</span></div><div class="grid">`+TOPICS.filter(x=>x.g===g).map(x=>`<div class="tile ${S.done[x.id]?"done":""}" style="background:linear-gradient(135deg,${x.c||COL[g][0]},${COL[g][1]})" onclick="go('#/t/${x.id}')"><span class="ic">${x.ic}</span><b>${esc(x.t)}</b><small>${esc(x.w||"")}</small><span class="st ${isReady(x.id)?"ok":"no"}">${isReady(x.id)?"Ready":"Weak"}</span></div>`).join("")+`</div>`;
   return `<h2>📚 Kitabxana</h2><p class="small">Pick a topic. Each one has the idea, every formula with every symbol explained, worked examples, traps, your homework (medium/hard) and a quick check.</p>`+grp("pre","Before midterm (topics 1–15)")+grp("post","After midterm (topics 17–25 + trig)")
 }
-function sec(ic,t,body,open){return `<details ${open?"open":""}><summary><span style="font-size:20px">${ic}</span>${t}</summary><div class="in">${body}</div></details>`}
+function sec(ic,t,body,open,id){return `<details ${id?`id="${id}"`:""} ${open?"open":""}><summary><span style="font-size:20px">${ic}</span>${t}</summary><div class="in">${body}</div></details>`}
+function solBtns(k){return `<div class="row"><button onclick="step1('${k}')">One step</button><button onclick="tog('${k}')">Full solution</button></div>`}
+/* reveal a solution one line at a time */
+function step1(id){const e=document.getElementById(id);if(!e)return;if(!e.classList.contains("open")){tog(id);[...e.children].slice(1).forEach(x=>x.classList.add("hid"));return}const h=e.querySelector(":scope>.hid");if(h){h.classList.remove("hid");if(!e.querySelector(":scope>.hid.ans")&&!e.querySelector(":scope>p.hid"))e.querySelectorAll(":scope>.hid").forEach(x=>x.classList.remove("hid"))}}
+function jump(id){const e=document.getElementById(id);if(!e)return;if(e.tagName==="DETAILS")e.open=true;e.scrollIntoView({behavior:"smooth",block:"start"})}
 function solBlock(id,steps,ans,extra){return `<div class="sol" id="${id}">${(steps||[]).map(x=>`<p>${M(x)}</p>`).join("")}${ans?`<span class="ans">${M(ans)}</span>`:""}${extra||""}</div>`}
-function tog(id){const e=document.getElementById(id);if(!e)return;if(!e.classList.contains("open")&&PEND[id]===undefined){PEND[id]=lapse();Q0=Date.now()}e.classList.toggle("open")}
+function tog(id){const e=document.getElementById(id);if(!e)return;if(!e.classList.contains("open")&&PEND[id]===undefined){PEND[id]=lapse();Q0=Date.now()}const hid=e.querySelectorAll(":scope>.hid");if(e.classList.contains("open")&&hid.length){hid.forEach(x=>x.classList.remove("hid"));return}e.classList.toggle("open")}
 function topicView(id){
   const i=TOPICS.findIndex(x=>x.id===id);if(i<0)return `<p>Topic not found.</p>`;
   const T=TOPICS[i];let n=0;const sid=()=>"s"+(n++);
   let h=`<a class="back" href="#/topics">← all topics</a><div class="hero" style="background:linear-gradient(135deg,${T.c||COL[T.g][0]},${COL[T.g][1]})"><div style="font-size:34px">${T.ic}</div><h1 style="font-size:23px">${esc(T.t)}</h1><span class="pill">${T.g==="pre"?"Before midterm":"After midterm"}</span><span class="pill">${esc(T.w||"")}</span>${badge(T.id)}
   <div class="row" style="margin-top:10px"><button class="pri" onclick="listenTopic('${T.id}')">🎧 Listen to this topic</button><button class="${S.done[T.id]?"g":""}" onclick="markDone('${T.id}')">${S.done[T.id]?"✓ Done":"Mark as done"}</button></div></div>`;
   h+=`<div class="card" style="border-left:5px solid var(--a)"><b>🎯 Big idea</b><div style="margin-top:4px">${M(T.idea)}</div></div>`;
+  const J=[["slab","🧪 Try it",1],["sf","🧮 Formulas",T.formulas],["ss","🪜 Steps",T.steps],["sx","✍️ Examples",T.ex],["st","⚠️ Traps",T.traps],["sh","📚 Homework",T.hw],["sc","✅ Check",T.check]].filter(x=>x[2]===1||(x[2]&&x[2].length));
+  h+=`<div class="jump">${J.map(([k,n])=>`<button onclick="jump('${k}')">${n}</button>`).join("")}</div><div id="slab" style="scroll-margin-top:56px">${labView(T.id)}</div>`;
   if(T.viz&&T.viz.length)h+=`<div class="viz">`+T.viz.map(k=>`<div>${VIZ[k]?VIZ[k]():""}</div>`).join("")+(T.vizNote?`<p class="small">${M(T.vizNote)}</p>`:"")+`</div>`;
-  if(T.formulas&&T.formulas.length)h+=sec("🧮","Formulas — what every letter means",T.formulas.map(f=>`<div class="fcard"><div class="f">${M(f.f)}</div>${f.say?`<div class="small" style="text-align:center">${M(f.say)}</div>`:""}<ul class="parts">${(f.parts||[]).map(p=>{const k=p.indexOf(" — ");return `<li>${k>0?`<b>${M(p.slice(0,k))}</b> — ${M(p.slice(k+3))}`:M(p)}</li>`}).join("")}</ul></div>`).join(""),true);
-  if(T.steps&&T.steps.length)h+=sec("🪜","How to solve it, step by step",`<ol style="padding-left:20px;margin:6px 0">${T.steps.map(s=>`<li style="margin:6px 0">${M(s)}</li>`).join("")}</ol>`,true);
-  if(T.ex&&T.ex.length)h+=sec("✍️","Worked examples (tap to see the solution)",T.ex.map(e=>{const k=sid();return `<div class="ex"><div class="q">${M(e.q)}</div><button style="margin-top:6px" onclick="tog('${k}')">Show / hide solution</button>${solBlock(k,e.s,e.a)}</div>`}).join(""));
-  if(T.traps&&T.traps.length)h+=sec("⚠️","Traps people fall into",T.traps.map(x=>`<div class="trap">${M(x)}</div>`).join(""),true);
-  if(T.hw&&T.hw.length)h+=sec("📚","From your homework (medium / hard)",`<p class="small">Try each one on paper first, then open the solution. Easy repeats are skipped on purpose.</p>`+T.hw.map((e,j)=>{const k=sid(),H=(S.hw[T.id]||{})[j];return `<div class="ex hw"><div class="q">${M(e.q)}${e.n?`<span class="tag">${esc(e.n)}</span>`:""}</div><button style="margin-top:6px" onclick="tog('${k}')">Show / hide solution</button>${solBlock(k,e.s,e.a,`<div class="row" style="margin-top:8px"><button class="g" onclick="hmark('${T.id}',${j},1,this,'${k}')">I solved it</button><button class="r" onclick="hmark('${T.id}',${j},0,this,'${k}')">Missed / unsure</button> <span class="small">${H===1?"✓ solved":H===0?"✗ review":""}</span></div>`)}</div>`}).join(""));
-  if(T.check&&T.check.length){const Q=S.quiz[T.id]||{};h+=sec("✅","Quick check — answer in your head, then flip",T.check.map((c,j)=>{const k=sid();return `<div class="ex" style="border-left-color:var(--g)"><div class="q">${M(c.q)}</div><button style="margin-top:6px" onclick="tog('${k}')">Flip</button><div class="sol" id="${k}"><p><span class="ans">${M(c.a)}</span></p>${c.s?`<p class="small">${M(c.s)}</p>`:""}<div class="row"><button class="g" onclick="qmark('${T.id}',${j},1,this,'${k}')">I got it</button><button class="r" onclick="qmark('${T.id}',${j},0,this,'${k}')">Missed it</button> <span class="small">${Q[j]===1?"✓ got it":Q[j]===0?"✗ review":""}</span></div></div></div>`}).join(""),true)}
+  if(T.formulas&&T.formulas.length)h+=sec("🧮","Formulas — what every letter means",T.formulas.map(f=>`<div class="fcard"><div class="f">${M(f.f)}</div>${f.say?`<div class="small" style="text-align:center">${M(f.say)}</div>`:""}<ul class="parts">${(f.parts||[]).map(p=>{const k=p.indexOf(" — ");return `<li>${k>0?`<b>${M(p.slice(0,k))}</b> — ${M(p.slice(k+3))}`:M(p)}</li>`}).join("")}</ul></div>`).join(""),true,"sf");
+  if(T.steps&&T.steps.length)h+=sec("🪜","How to solve it, step by step",`<ol style="padding-left:20px;margin:6px 0">${T.steps.map(s=>`<li style="margin:6px 0">${M(s)}</li>`).join("")}</ol>`,true,"ss");
+  if(T.ex&&T.ex.length)h+=sec("✍️","Worked examples (tap to see the solution)",T.ex.map(e=>{const k=sid();return `<div class="ex"><div class="q">${M(e.q)}</div><div style="margin-top:6px">${solBtns(k)}</div>${solBlock(k,e.s,e.a)}</div>`}).join(""),false,"sx");
+  if(T.traps&&T.traps.length)h+=sec("⚠️","Traps people fall into",T.traps.map(x=>`<div class="trap">${M(x)}</div>`).join(""),true,"st");
+  if(T.hw&&T.hw.length)h+=sec("📚","From your homework (medium / hard)",`<p class="small">Try each one on paper first, then open the solution. Easy repeats are skipped on purpose.</p>`+T.hw.map((e,j)=>{const k=sid(),H=(S.hw[T.id]||{})[j];return `<div class="ex hw"><div class="q">${M(e.q)}${e.n?`<span class="tag">${esc(e.n)}</span>`:""}</div><div style="margin-top:6px">${solBtns(k)}</div>${solBlock(k,e.s,e.a,`<div class="row" style="margin-top:8px"><button class="g" onclick="hmark('${T.id}',${j},1,this,'${k}')">I solved it</button><button class="r" onclick="hmark('${T.id}',${j},0,this,'${k}')">Missed / unsure</button> <span class="small">${H===1?"✓ solved":H===0?"✗ review":""}</span></div>`)}</div>`}).join(""),false,"sh");
+  if(T.check&&T.check.length){const Q=S.quiz[T.id]||{};h+=sec("✅","Quick check — answer in your head, then flip",T.check.map((c,j)=>{const k=sid();return `<div class="ex" style="border-left-color:var(--g)"><div class="q">${M(c.q)}</div><button style="margin-top:6px" onclick="tog('${k}')">Flip</button><div class="sol" id="${k}"><p><span class="ans">${M(c.a)}</span></p>${c.s?`<p class="small">${M(c.s)}</p>`:""}<div class="row"><button class="g" onclick="qmark('${T.id}',${j},1,this,'${k}')">I got it</button><button class="r" onclick="qmark('${T.id}',${j},0,this,'${k}')">Missed it</button> <span class="small">${Q[j]===1?"✓ got it":Q[j]===0?"✗ review":""}</span></div></div></div>`}).join(""),true,"sc")}
+  h+=`<div class="card next"><b>Ready to prove it?</b><div class="small">4 good answers turn this topic green.</div><button class="pri wide" onclick="drillStart(['${T.id}'])">▶ Drill this topic</button></div>`;
   const nx=TOPICS[i+1],pv=TOPICS[i-1];
   h+=`<div class="row" style="margin:16px 0;justify-content:space-between">${pv?`<button onclick="go('#/t/${pv.id}')">← ${esc(pv.t.slice(0,22))}</button>`:"<span></span>"}${nx?`<button class="pri" onclick="go('#/t/${nx.id}')">Next: ${esc(nx.t.slice(0,22))} →</button>`:""}</div>`;
   return h
@@ -291,74 +299,11 @@ function listenTopic(id){
   if((T.traps||[]).length){L.push("Watch out for these traps.");T.traps.forEach(x=>L.push(x))}
   L.push("End of topic. Great job.");Sp.say(L)
 }
-function formulaView(){
-  const g=(G,t)=>`<div class="sec">${t}</div>`+TOPICS.filter(x=>x.g===G).map(T=>`<details><summary><span style="font-size:18px">${T.ic}</span>${esc(T.t)}</summary><div class="in">${(T.formulas||[]).map(f=>`<div class="fcard"><div class="f">${M(f.f)}</div>${f.say?`<div class="small" style="text-align:center">${M(f.say)}</div>`:""}</div>`).join("")}</div></details>`).join("");
-  return `<h2>🧮 Formula sheet</h2><p class="small">All formulas by topic. Open a topic page for what every symbol means.</p>`+g("pre","Before midterm")+g("post","After midterm")
-}
-function planView(){
-  const P=window.PLAN||[];return `<h2>🗓️ Two-day plan</h2><p class="small">Built for someone who knows most topics but did not study during the semester. Do it in this order.</p>`+P.map(p=>`<div class="card"><b>${p.t}</b><ul style="margin:.4em 0 0;padding-left:20px">${p.items.map(i=>`<li style="margin:4px 0">${M(i)}</li>`).join("")}</ul></div>`).join("")
-}
-
-/* ---------- exams ---------- */
-const EX=()=>window.EXAMS||[];
-function examsView(){
-  return `<h2>📝 Final exam variants</h2><p class="small">Same structure as the real final: 9 multiple choice (1 pt), 8 solution-required (2 pts), 3 application/modelling (3 pts). 34 points, 80 minutes, no calculator. Each variant mixes all topics differently.</p>`+EX().map((e,i)=>{const r=S.exam[i]||{};return `<div class="card"><div class="row"><b style="font-size:18px">${e.name}</b><span class="small" style="margin-left:auto">${r.best!==undefined?"best "+r.best+"/34":"not tried"}</span></div><p class="small" style="margin:.3em 0">${esc(e.blurb||"")}</p><button class="pri" onclick="go('#/e/${i}')">Open variant ${i+1}</button></div>`}).join("")
-}
-let TM={t0:0,iv:null};
-function timerTick(init){
-  clearInterval(TM.iv);const el=$("#tm");if(!el)return;
-  if(init){TM.t0=0;el.textContent="80:00";return}
-  TM.iv=setInterval(()=>{const left=Math.max(0,80*60-Math.floor((Date.now()-TM.t0)/1000));el.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");if(!left)clearInterval(TM.iv)},500)
-}
-function startTimer(){TM.t0=Date.now();timerTick(false)}
-function examView(i){
-  const E=EX()[i];if(!E)return "<p>Not found</p>";
-  const st=(S.exam[i]=S.exam[i]||{a:{},g:{}});
-  let h=`<a class="back" href="#/exams">← all variants</a><div class="sticky row"><h2 style="margin:0">${E.name}</h2><span class="pill" style="background:var(--card2);margin-left:auto">⏱ <span id="tm">80:00</span></span><button onclick="startTimer()">Start timer</button></div>`;
-  let part="";
-  E.q.forEach((q,k)=>{
-    const lab=q.t==="MC"?["Part A — Multiple choice (1 pt each)","#4cc9f0"]:q.t==="SR"?["Part B — Solution required (2 pts each)","#ffb703"]:["Part C — Application & modelling (3 pts each)","#ff6b81"];
-    if(lab[0]!==part){part=lab[0];h+=`<div class="sec" style="color:${lab[1]}">${lab[0]}</div>`}
-    h+=`<div class="card"><div class="small">Q${k+1}${q.tag?` · review: <a href="#/t/${q.tag}" style="color:var(--a)">${esc((TOPICS.find(x=>x.id===q.tag)||{}).t||"")}</a>`:""}</div><div style="margin:4px 0 8px;font-weight:600">${M(q.q)}</div>`;
-    if(q.t==="MC"){h+=q.o.map((o,j)=>{const ch=st.a[k],cls=ch===undefined?"":(j===q.a?"ok":(ch===j?"bad":""));return `<button class="mc ${ch===j&&!cls?"sel":""} ${cls}" onclick="pick(${i},${k},${j})">${"ABCD"[j]}. ${M(o)}</button>`}).join("");
-      if(st.a[k]!==undefined)h+=`<div class="small" style="margin-top:6px">${st.a[k]===q.a?"✓ Correct. ":"✗ Answer: "+"ABCD"[q.a]+". "}${M(q.w||"")}</div>`}
-    else{const k2="e"+i+"_"+k;h+=`<button onclick="tog('${k2}')">Show solution</button><div class="sol" id="${k2}">${(q.s||[]).map(x=>`<p>${M(x)}</p>`).join("")}<span class="ans">${M(q.a)}</span><div class="row" style="margin-top:8px"><span class="small">Score yourself (0–${q.t==="SR"?2:3}):</span>${(q.t==="SR"?[0,1,2]:[0,1,2,3]).map(p=>`<button class="${st.g[k]===p?"pri":""}" onclick="grade(${i},${k},${p})">${p}</button>`).join("")}</div></div>`}
-    h+=`</div>`});
-  const sc=score(i);h+=`<div class="card"><div class="small">Your score so far (MC auto, others self-graded)</div><div class="score">${sc}/34</div><button onclick="resetExam(${i})">Reset this variant</button></div>`;
-  return h
-}
-function score(i){const E=EX()[i],st=S.exam[i]||{a:{},g:{}};let s=0;E.q.forEach((q,k)=>{if(q.t==="MC"){if(st.a[k]===q.a)s++}else s+=st.g[k]||0});return s}
-function pick(i,k,j){const st=S.exam[i]=S.exam[i]||{a:{},g:{}};if(st.a[k]!==undefined)return;const q=EX()[i].q[k];rec(q.tag,`e:${i}:${k}`,"MC",j===q.a,lapse());Q0=Date.now();st.a[k]=j;st.best=Math.max(st.best||0,score(i));save();keep(()=>render())}
-function grade(i,k,p){const st=S.exam[i]=S.exam[i]||{a:{},g:{}};const q=EX()[i].q[k],pid="e"+i+"_"+k;rec(q.tag,`e:${i}:${k}`,q.t,p===(q.t==="SR"?2:3),PEND[pid]!==undefined?PEND[pid]:lapse());Q0=Date.now();st.g[k]=p;st.best=Math.max(st.best||0,score(i));save();keep(()=>render())}
-function resetExam(i){S.exam[i]={a:{},g:{},best:(S.exam[i]||{}).best};save();render()}
-function keep(fn){const y=window.scrollY,open=[...document.querySelectorAll(".sol.open")].map(e=>e.id);fn();open.forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add("open")});window.scrollTo(0,y)}
-function weakView(){
-  const w=TOPICS.filter(t=>!isReady(t.id)),r=TOPICS.filter(t=>isReady(t.id));
-  const row=t=>{const s=tstat(t.id);return `<div class="card"><div class="row"><b>${t.ic} ${esc(t.t)}</b><span style="margin-left:auto">${badge(t.id)}</span></div><div class="small">${s.n?`Last ${s.n} answers: ${s.right} right, ${s.slow} slow`:"No answers yet, so it counts as weak"}</div><div class="row" style="margin-top:6px"><button onclick="go('#/t/${t.id}')">Open</button><button class="pri" onclick="drillStart(['${t.id}'])">Drill this</button></div></div>`};
-  return `<h2>🎯 Weak topics <span class="small">(Zəif mövzular)</span></h2><p class="small">Your answers are tracked quietly (how right and how fast; no timer is shown). A topic is <b style="color:#52e0a0">Ready</b> only after at least 4 answers that are 80%+ right and not slow. If unsure, or no data yet, it stays <b style="color:#ff6b81">Weak</b>. There is no in-between.</p>
-  <div class="card"><b>${w.length} weak · ${r.length} ready</b><div class="bar" style="margin:8px 0"><i style="width:${Math.round(100*r.length/TOPICS.length)}%"></i></div><button class="pri" onclick="drillStart()" ${w.length?"":"disabled"}>▶ Practice all weak topics</button></div>`+w.map(row).join("")+(r.length?`<div class="sec">Ready</div>`+r.map(row).join(""):"")
-}
-let DR=null;
-function buildPool(tids){const p=[];tids.forEach(t=>{const T=TOPICS.find(x=>x.id===t);(T.check||[]).forEach((c,j)=>p.push({t,id:`c:${t}:${j}`,k:"check",q:c.q,a:c.a,steps:c.s?[c.s]:[]}));(T.hw||[]).forEach((e,j)=>p.push({t,id:`h:${t}:${j}`,k:"hw",q:e.q,a:e.a,steps:e.s}))});
-  EX().forEach((E,ei)=>E.q.forEach((q,k)=>{if(tids.includes(q.tag))p.push({t:q.tag,id:`e:${ei}:${k}`,k:q.t,q:q.q,o:q.o,ai:q.a,a:q.t==="MC"?null:q.a,w:q.w,steps:q.s})}));return p}
-function drillStart(tids){const t=tids||weakIds();if(!t.length){DR={ph:"none"};go("#/drill");render();return}const pool=buildPool(t).sort(()=>Math.random()-.5).slice(0,15);DR={list:pool,i:0,ph:"q",t0:0,ok:0,seen:{}};go("#/drill");render()}
-function drillView(){
-  if(!DR)return `<h2>🎯 Practice</h2><button class="pri" onclick="drillStart()">▶ Practice weak topics</button>`;
-  if(DR.ph==="none")return `<h2>🎯 Nothing weak</h2><p>All topics are Ready. Nice.</p><a class="back" href="#/topics">← topics</a>`;
-  if(DR.ph==="end"){const ids=[...new Set(DR.list.map(x=>x.t))];return `<h2>Done: ${DR.ok} / ${DR.list.length}</h2>`+ids.map(t=>`<div class="card"><div class="row"><b>${esc((TOPICS.find(x=>x.id===t)||{}).t||t)}</b><span style="margin-left:auto">${badge(t)}</span></div></div>`).join("")+`<div class="row"><button class="pri" onclick="drillStart()">Practice again</button><button onclick="go('#/weak')">Weak list</button></div>`}
-  const x=DR.list[DR.i],T=TOPICS.find(y=>y.id===x.t);if(DR.ph==="q"&&!DR.t0)DR.t0=Date.now();
-  let h=`<a class="back" href="#/weak">← weak topics</a><div class="small">Question ${DR.i+1} / ${DR.list.length} · ${T.ic} ${esc(T.t)}</div><div class="card"><div style="font-weight:600;margin-bottom:8px">${M(x.q)}</div>`;
-  if(x.k==="MC"){h+=x.o.map((o,j)=>{const c=DR.ph==="q"?"":(j===x.ai?"ok":DR.pick===j?"bad":"");return `<button class="mc ${c}" onclick="drillPick(${j})">${"ABCD"[j]}. ${M(o)}</button>`}).join("");if(DR.ph==="a")h+=`<div class="small" style="margin-top:6px">${DR.pick===x.ai?"✓ Correct. ":"✗ Answer: "+"ABCD"[x.ai]+". "}${M(x.w||"")}</div><button class="pri" style="margin-top:8px" onclick="drillNext()">Next →</button>`}
-  else if(DR.ph==="q")h+=`<button class="pri" onclick="drillReveal()">Show answer</button><p class="small">Work it out on paper first.</p>`;
-  else h+=`<div class="sol open">${(x.steps||[]).map(s=>`<p>${M(s)}</p>`).join("")}<span class="ans">${M(x.a)}</span></div><div class="row" style="margin-top:8px"><button class="g" onclick="drillMark(1)">I got it fully</button><button class="r" onclick="drillMark(0)">Missed / unsure</button></div>`;
-  return h+"</div>"}
-function drillPick(j){if(DR.ph!=="q")return;const x=DR.list[DR.i],ok=j===x.ai;rec(x.t,x.id,"MC",ok,Math.min(Date.now()-DR.t0,6e5));if(ok)DR.ok++;DR.pick=j;DR.ph="a";render()}
-function drillReveal(){DR.ms=Math.min(Date.now()-DR.t0,6e5);DR.ph="a";render()}
-function drillMark(v){const x=DR.list[DR.i];rec(x.t,x.id,x.k,v===1,DR.ms||0);if(v)DR.ok++;drillNext()}
-function drillNext(){DR.i++;DR.t0=0;DR.pick=undefined;DR.ms=0;DR.ph=DR.i>=DR.list.length?"end":"q";render()}
 </script>
 <script src="bank.js"></script>
+<script src="practice.js"></script>
 <script src="check.js"></script>
+<script src="labs.js"></script>
 <script>
 render();
 if(!S.user)obOpen(false);

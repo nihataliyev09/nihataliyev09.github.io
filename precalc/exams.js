@@ -93,22 +93,18 @@ window.EXAMS=[
 ];
 
 window.PLAN=[
-{t:"Tonight (about 3–4 hours): the toolbox and the first half",items:[
-"Open the app and use the Listen button on each topic while you do the examples with a pencil.",
-"Algebra toolbox → Functions → Linear (15 min each): you probably know most of it, so just do the 'Check yourself' cards.",
-"Quadratics and complex numbers → Polynomials & division → Zeros → Rational functions (25 min each): do every homework card.",
-"Exponentials, equations and models → Logarithms → Log equations (30 min each): these have the most unique homework. Always check domains."]},
-{t:"Tomorrow morning (before the exam on Dec 23): the second half",items:[
-"Trigonometry I and II (45 min): memorise the special-angle table and the signs (ASTC).",
-"Systems → Linear programming (45 min): practise solving a 3×3 system and testing the corners.",
-"Partial fractions → Sequences → Sigma → Sets → Counting (20 min each).",
-"Open Formulas and read it out loud once."]},
-{t:"Last session: practise the real format",items:[
-"Do Final Variant 1 with the 80-minute timer, no calculator, on paper.",
-"Mark it. For each mistake open the linked topic and redo that card.",
-"If there is time, do Variant 2 and 3. Keep Variant 4 for the night before."]},
-{t:"Exam-day rules of thumb",items:[
-"Structure: 9 multiple choice (1 pt), 8 solution-required (2 pts), 3 applications (3 pts), 34 points in 80 minutes. Spend about 15 minutes on the MC, 40 on SR, 20 on applications.",
-"Show every step in the SR and application questions. Partial credit is real.",
-"Check domains for log equations and division. Check the signs for trig and inequalities."]}
+{t:"Tonight: the biggest points first",items:[
+"Take the level check on the home page if you have not (about 5 minutes).",
+"Work down your list above. For each topic: big idea, try it, traps, then drill until it is green. About 20 minutes each.",
+"Do one final in exam mode: 80 minutes, on paper, no calculator. Then press 'Drill what I lost'.",
+"Stop at a normal hour. Sleep is worth more than one more small topic."]},
+{t:"Tomorrow before the exam: light review only",items:[
+"Formulas → Memory test, two rounds.",
+"Special-angle table and signs (ASTC), log laws, P versus C.",
+"Weak tab → Redo my mistakes. No new topics."]},
+{t:"In the exam",items:[
+"9 multiple choice (1 pt), 8 solution-required (2 pts), 3 applications (3 pts): 34 points in 80 minutes. Aim for about 15 minutes, 40 minutes and 20 minutes, with 5 to check.",
+"Parts B and C are 25 of the 34 points. Write every step.",
+"Log equation: check that every inside is positive. Rational function: factor first. Word problem: name your variables.",
+"Stuck for 3 minutes? Mark it, move on, come back."]}
 ];

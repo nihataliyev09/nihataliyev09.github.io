@@ -1,6 +1,6 @@
 "use strict";
 /* Welcome screen + adaptive level check. Uses the helpers from index.html (S, save, rec, M, esc, TOPICS, EX, go, render, drillStart). */
-const VERS=3,OBMIN=8,OBMAX=10;
+const VERS=4,OBMIN=8,OBMAX=10;
 const LV=[null,
   {n:"Warm-up",name:"Starter",c:"#ff6b81",msg:"Start with the basics. They are the fastest points to win."},
   {n:"Basic",name:"Building",c:"#ff9e5e",msg:"The basics are coming together. Close the gaps below first."},
@@ -8,7 +8,7 @@ const LV=[null,
   {n:"Hard",name:"Strong",c:"#4cc9f0",msg:"Hard questions are within reach. Polish the topics below."},
   {n:"Final-level",name:"Final-ready",c:"#52e0a0",msg:"You handle final-level questions. Keep it sharp with a timed final."}];
 let OB=null;
-const topic=id=>TOPICS.find(x=>x.id===id)||{id,t:id,ic:"•"};
+const topic=T$;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const slowQ=r=>r.ok&&r.ms>LIM.MC;
 /* average points a topic is worth in the 4 practice finals (out of 34) */
@@ -124,6 +124,6 @@ document.addEventListener("keydown",ev=>{
 let obHid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)obHid=Date.now();else if(OB&&obHid){OB.t0+=Date.now()-obHid;obHid=0}});
 
 /* ---------- home cards ---------- */
-function whatsNew(){if(S.seenVer===VERS||!S.user)return "";return `<div class="card" style="border-left:5px solid var(--g)"><div class="row"><b>✨ What changed (v${VERS})</b><button style="margin-left:auto" onclick="S.seenVer=${VERS};save();render()">Got it</button></div><ul style="margin:6px 0 0;padding-left:18px" class="small"><li>Level check that adapts to your answers and explains your mistakes</li><li>Your own list of what to work on, in order</li><li>Weak tab: drill only the topics you have not proven yet</li></ul></div>`}
+function whatsNew(){if(S.seenVer===VERS||!S.user)return "";return `<div class="card" style="border-left:5px solid var(--g)"><div class="row"><b>✨ What changed (v${VERS})</b><button style="margin-left:auto" onclick="S.seenVer=${VERS};save();render()">Got it</button></div><ul style="margin:6px 0 0;padding-left:18px" class="small"><li>Every topic has a picture you can move: sliders show what each symbol does</li><li>Finals have a real exam mode: 80 minutes, answers hidden until you finish</li><li>Drill brings back what you missed, plus 75 new questions that explain your mistake</li><li>Formula memory test, step-by-step solutions, and a plan ordered by points</li></ul></div>`}
 function whoCard(){if(!S.user)return "";const c=S.check&&S.check.lv?S.check:null,w=c?(c.weak.length?c.weak:c.next).filter(t=>!isReady(t)):[];
   return `<div class="card"><div class="row"><b>Hi, ${esc(S.user)} 👋</b><span class="small" style="margin-left:auto">${c?`Level: <b style="color:${LV[c.lv].c}">${c.lvl}</b>`:"No level check yet"}</span></div>${w.length?`<div class="small" style="margin-top:8px">Your points to work on:</div><div class="obchips">${w.map(t=>`<button onclick="go('#/t/${t}')">${topic(t).ic} ${esc(topic(t).t)}</button>`).join("")}</div>`:""}<div class="row" style="margin-top:8px">${w.length?`<button class="pri" onclick="drillStart(${esc(JSON.stringify(w))})">▶ Drill them</button>`:""}<button class="${w.length?"":"pri"}" onclick="obOpen(true)">${c?"Retake level check":"Take the level check"}</button></div></div>`}
