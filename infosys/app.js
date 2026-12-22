@@ -1,0 +1,115 @@
+"use strict";
+/* State, helpers, pages */
+const KEY="infosysGuideV1",VERS=2,EXAM=new Date(2026,11,26,10,0),SLOW=75e3,NOTES="https://ada-site.github.io/SITE-1101/notes/";
+const RM=matchMedia("(prefers-reduced-motion:reduce)").matches,$=i=>document.getElementById(i);
+let S={user:"",seenVer:0,stat:{},check:null,ex:{},run:null};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const md=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\^\{([^}]*)\}/g,"<sup>$1</sup>").replace(/_\{([^}]*)\}/g,"<sub>$1</sub>");
+const shuf=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const TP=Object.fromEntries(TOPICS.map(t=>[t.id,t])),post=t=>t.w>7;
+const WK={8:"Telecom and networks",9:"The Internet",10:"Web and cloud",11:"Databases",12:"SQL and transactions",13:"AI and machine learning",14:"System development",15:"Ethics and security",1:"Before the midterm (weeks 1–7)"};
+/* the deeper the circle, the hotter the fire: ember red to blue */
+const WC={1:"#5b4438",8:"#8a3412",9:"#9a2a10",10:"#a31f1c",11:"#a11a3c",12:"#8f1a5c",13:"#76247e",14:"#542f96",15:"#2f45a6"};
+const wk=t=>post(t)?t.w:1;
+
+/* ---------- items ---------- */
+const IT={};
+TOPICS.forEach(t=>{
+  t.q.forEach((q,i)=>{const id=t.id+":"+i,x={id,t:t.id,l:q[0],q:q[1]};if(q.h)x.h=1;
+    if(Array.isArray(q[2])){x.k="mc";x.o=q[2].map(o=>o.replace(/^\*/,""));x.a=q[2].map((o,j)=>o[0]==="*"?j:-1).filter(j=>j>=0);x.e=q[3]}
+    else{x.k="fill";x.f=q[2].slice(1).split("|");if(q[3][0]==="!"){x.no=q[3].slice(1).split("|");x.e=q[4]}else x.e=q[3]}
+    IT[id]=x});
+  t.terms.forEach((m,i)=>{const id="t:"+t.id+":"+i;IT[id]={id,t:t.id,l:2,k:"fill",term:1,q:"Which term is this? "+m[1][0].toUpperCase()+m[1].slice(1)+".",f:m[0].split("|"),e:"For example: "+m[2]}})});
+const QS=Object.values(IT).filter(x=>!x.term);
+
+/* ---------- typed answers ---------- */
+const nrm=s=>String(s).toLowerCase().replace(/(\d),(\d)/g,"$1.$2").replace(/^\s*(a|an|the)\s+/,"").replace(/[^\p{L}\p{N}.\-−]/gu,"").replace(/(\D)[\-−]|^[\-−](?=\D)/gu,"$1").replace(/\.$/,"");
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]!==b[j-1]));p=t}}return d[b.length]}
+const NAMES=new Set();TOPICS.forEach(t=>t.terms.forEach(m=>m[0].split("|").forEach(n=>NAMES.add(nrm(n)))));["eight","mean","model"].forEach(w=>NAMES.add(w));
+/* 2 = right, 1 = right with a typing mistake, 0 = wrong */
+function match(txt,it){const u=nrm(txt);if(!u)return 0;const F=it.f.map(nrm);
+  if(F.includes(u))return 2;if(it.no&&it.no.some(n=>nrm(n)===u))return 0;
+  if(F.some(f=>/^[\d.\-−]+$/.test(f))&&/^[\-−]?[\d.]+$/.test(u))return F.some(f=>parseFloat(f)===parseFloat(u))?2:0;
+  if(NAMES.has(u)||/\d/.test(u))return 0;
+  return F.some(f=>f.length>=5&&lev(u,f)<=(f.length>=10?2:1))?1:0}
+const okMC=(it,sel)=>sel.length===it.a.length&&it.a.every(i=>sel.includes(i));
+const offBy=(it,sel)=>it.o.filter((o,i)=>it.a.includes(i)!==sel.includes(i)).length;
+
+/* ---------- finals: 25 questions like the midterm announcement (18 multiple choice, 7 fill-in), 20 after the midterm, 5 before ---------- */
+const NF=3,DUR=50*60e3;
+const FIN=(()=>{let s=1101;const r=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const used=new Set(),hot=new Set(),cnt={},out=[],free=(t,k,h)=>QS.filter(x=>x.t===t&&x.k===k&&!used.has(x.id)&&x.l>1&&(h?x.h&&!hot.has(t):!x.h));
+  const pickT=(ts,n)=>{const c=[];for(let i=0;i<n;i++){const o=shuf(ts,r).sort((a,b)=>(cnt[a.id]||0)-(cnt[b.id]||0));const t=o.find(x=>!c.includes(x.id))||o[0];cnt[t.id]=(cnt[t.id]||0)+1;c.push(t.id)}return c};
+  for(let v=0;v<NF;v++){let sl=[];[8,9,10,11,12,13,14,15].forEach((w,i)=>sl.push(...pickT(TOPICS.filter(t=>t.w===w),(i+v)%2?2:3)));sl.push(...pickT(TOPICS.filter(t=>!post(t)),5));sl=shuf(sl,r);
+    const ids=[];let f=7,hq=8;sl.forEach((t,i)=>{const F=free(t,"fill"),C=free(t,"mc");const left=sl.length-i;let k=(f>0&&F.length>1&&(r()<.45||left<=f))||C.length<3&&F.length?"fill":"mc";if(k==="fill"&&f<=0)k="mc";const hl=hq&&r()<.62?free(t,k,1):[];const x=shuf(hl.length?hl:k==="fill"?F:C,r)[0]||F[0]||C[0];if(x.h){hot.add(t);hq--}if(x.k==="fill")f--;used.add(x.id);ids.push(x.id)});
+    out.push(ids)}
+  return out})();
+const locked=()=>{const l=new Set();FIN.forEach((f,v)=>{if(!S.ex[v])f.forEach(i=>l.add(i))});return l};
+const pool=()=>{const l=locked();return QS.filter(x=>!l.has(x.id))};
+
+/* ---------- tracking: a topic is Weak until proven ---------- */
+function rec(id,ok,ms){const t=IT[id].t,was=isReady(t),st=S.stat[t]=S.stat[t]||{r:[]};st.r=st.r.filter(r=>r.id!==id);st.r.push({id,ok:ok?1:0,s:ok&&ms>SLOW?1:0,t:Math.round(ms/1000)});st.r=st.r.slice(-14);save();if(!was&&isReady(t)){toast("✓ "+TP[t].t+": Ready");party()}}
+function tstat(t){const r=((S.stat[t]||{}).r||[]).slice(-8),good=r.filter(x=>x.ok&&!x.s).length;return{n:r.length,good,ok:r.filter(x=>x.ok).length,slow:r.filter(x=>x.s).length,ex:r.filter(x=>x.id.slice(0,2)!=="t:").length}}
+/* Ready also needs one hell question right, so easy points alone never count */
+const hellOk=t=>((S.stat[t]||{}).r||[]).some(x=>x.ok&&IT[x.id]&&IT[x.id].h);
+const isReady=t=>{const s=tstat(t);return s.n>=5&&s.ex>=3&&s.good/s.n>=.8&&hellOk(t)};
+const need=t=>{const s=tstat(t);return!s.n?"not tested yet":s.good/s.n>=.8?(s.n<5?`${s.good} of ${s.n} right, ${5-s.n} more to go`:s.ex<3?"a few exam-style questions to go":"one hell question to go"):s.slow>s.n-s.ok?`${s.ok} of last ${s.n} right, but slow`:`${s.good} of last ${s.n} right`};
+/* exam weight estimate: 20 questions spread evenly over weeks 8-15, 5 over weeks 1-7 */
+const wt=t=>post(t)?2.5/TOPICS.filter(x=>x.w===t.w).length:5/TOPICS.filter(x=>!post(x)).length;
+const weak=()=>TOPICS.filter(t=>!isReady(t.id)).sort((a,b)=>rank(b)-rank(a));
+const inCheck=id=>S.check&&S.check.weak.includes(id)?1:0;
+function rank(t){const s=tstat(t.id);return wt(t)*(s.n?1.9-s.good/s.n:1.15)+inCheck(t.id)*.5}
+const missed=()=>Object.values(S.stat).flatMap(s=>s.r).filter(r=>!r.ok&&IT[r.id]).map(r=>IT[r.id]);
+const bdg=id=>isReady(id)?'<span class="bdg ok">● Ready</span>':'<span class="bdg no">● Weak</span>';
+
+/* ---------- small effects ---------- */
+function toast(t){let e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.setAttribute("role","status");document.body.append(e)}e.textContent=t;e.className="";void e.offsetWidth;e.className="on"}
+function party(){if(RM)return;const p=document.createElement("div");p.className="party";p.innerHTML=[...Array(36)].map((_,i)=>`<i style="left:${Math.random()*100}%;background:${["#ff5a1f","#ffb020","#ffe08a","#ff3b2f","#5cc8ff"][i%5]};--x:${Math.random()*160-80}px;--r:${Math.random()*900-450}deg;animation-delay:${Math.random()*.4}s"></i>`).join("");document.body.append(p);setTimeout(()=>p.remove(),3200)}
+function arm(b,fn,txt){if(b.dataset.a){fn();return}b.dataset.a=1;const o=b.innerHTML;b.innerHTML=txt;setTimeout(()=>{if(b.isConnected){b.innerHTML=o;delete b.dataset.a}},3000)}
+let SPK=0;
+function speak(id,b){if(!("speechSynthesis"in window)){toast("This browser cannot read aloud");return}if(SPK){speechSynthesis.cancel();SPK=0;b.textContent="🎧 Listen";return}
+  const t=TP[id],L=[t.t+".",t.big,...t.terms.map(m=>m[0].split("|")[0]+": "+m[1]+"."),t.hook];SPK=1;b.textContent="⏹ Stop";L.forEach((s,i)=>{const u=new SpeechSynthesisUtterance(s.replace(/[`*_^{}]/g,""));u.lang="en-US";u.rate=.95;if(i===L.length-1)u.onend=()=>{SPK=0;if(b.isConnected)b.textContent="🎧 Listen"};speechSynthesis.speak(u)})}
+
+/* ---------- pages ---------- */
+const go=h=>{if(location.hash===h)render();else location.hash=h};
+function left(){const m=EXAM-new Date();if(m<=-4*36e5)return["Done","The final was on Dec 26"];if(m<=0)return["Now","Good luck!"];const d=Math.floor(m/864e5),h=Math.floor(m%864e5/36e5);return[d?`${d} day${d>1?"s":""} ${h} h`:`${h} h ${Math.floor(m%36e5/6e4)} min`,"until the final"]}
+const tile=t=>`<a class="tile" href="#/t/${t.id}" style="--c:${WC[wk(t)]}"><span class="ic">${t.e}</span><b>${esc(t.t)}</b><small>${isReady(t.id)?'<i class="ok">✓ Ready</i>':`<i>Weak</i> ${need(t.id)}`}</small></a>`;
+function home(){const L=left(),w=weak(),rd=TOPICS.length-w.length,n=w[0],m=missed().length,run=S.run;
+  return`<div class="hero"><canvas id="hc"></canvas><div class="hin"><small>SITE 1101 · Principles of Information Systems</small><h1>Inferno</h1><p class="ln">The way through the final exam goes down.</p><div class="big">${L[0]}</div><div>${L[1]} · <b>Sat, Dec 26</b></div></div></div>
+${S.seenVer<VERS?`<div class="card note"><div class="row"><b>🔥 What is new</b><button class="mini push" onclick="S.seenVer=VERS;save();render()">Got it</button></div><ul><li><b>${QS.filter(x=>x.h).length} hell questions</b>, harder than the exam should be. ${QS.length} questions in total</li><li><b>Nine circles</b>: one per week. Pass the trial of a circle and its fire turns blue</li><li><b>Inferno final</b>: 25 of the hardest questions in 40 minutes</li><li>A topic is Ready only after you get a hell question right</li></ul></div>`:""}
+${run?`<div class="card nxt"><b class="nx">⏱ A final is running</b><button class="pri w" onclick="go('#/x')">Continue</button></div>`:""}
+<div class="card"><div class="row"><b>Hi, ${esc(S.user||"friend")} 👋</b>${S.check?`<span class="push">Level: <b style="color:${LV[S.check.lvl].c}">${LV[S.check.lvl].name}</b></span>`:'<span class="push small">No level check yet</span>'}</div>${S.check&&S.check.weak.filter(i=>!isReady(i)).length?`<p class="small">Your points to work on:</p><div class="chips">${S.check.weak.filter(i=>!isReady(i)).slice(0,5).map(i=>`<a href="#/t/${i}">${TP[i].e} ${esc(TP[i].t)}</a>`).join("")}</div>`:""}<button class="${S.check?"":"pri "}w" onclick="obStart()">${S.check?"Check my level again":"Take the level check (about 5 minutes)"}</button></div>
+${n?`<div class="card nxt"><small>Best next step</small><b class="nx">${n.e} ${esc(n.t)}</b><small>Week ${n.w} · ${need(n.id)}</small><div class="two"><button onclick="go('#/t/${n.id}')">Learn it</button><button class="pri" onclick="drill(['${n.id}'])">▶ Practice</button></div></div>`:`<div class="card nxt"><b class="nx">🏆 All ${TOPICS.length} topics are Ready</b><small>Keep it fresh with a full final.</small></div>`}
+${coneCard(rd)}
+<div class="grid"><a class="tile" href="#/topics" style="--c:#8a3412"><span class="ic">📚</span><b>All topics</b><small>weeks 8–15 first</small></a><a class="tile" href="#/exams" style="--c:#a31f1c"><span class="ic">⏱</span><b>Practice finals</b><small>and the Inferno final</small></a><a class="tile" href="#/terms" style="--c:#76247e"><span class="ic">⌨️</span><b>Type the terms</b><small>training for fill-in-the-blank</small></a><button class="tile" style="--c:#542f96" onclick="${m?"drillMissed()":"go('#/weak')"}"><span class="ic">🔁</span><b>${m?"Redo my mistakes":"Weak list"}</b><small>${m?m+" waiting":w.length+" topics"}</small></button></div>
+${fmtCard()}`}
+const fmtCard=()=>`<div class="card"><b>What the exam looks like</b><table class="t"><tr><td>18 questions</td><td>Multiple choice. One or <b>more</b> right answers. Miss one and you get 0 points.</td></tr><tr><td>7 questions</td><td>Fill in the blank. Small typing mistakes are forgiven.</td></tr><tr><td>50 minutes</td><td>One question at a time, random order, no going back. A calculator is on the screen.</td></tr><tr><td>About 80%</td><td>Topics after the midterm (weeks 8–15)</td></tr></table><p class="small">The numbers come from the midterm announcement. The instructor says the final will be very close in style, but its exact numbers were not announced by Dec 22.</p></div>`;
+const topicsV=()=>`<h1>📚 Topics</h1><p class="small">About 80% of the final comes from weeks 8–15, so they come first.</p>`+[8,9,10,11,12,13,14,15,1].map(k=>`<h2 class="sec"><a href="#/c/${k}">Circle ${RN[CIR.indexOf(k)]}</a> · ${k===1?"":"Week "+k+" · "}${WK[k]}</h2><div class="grid">${TOPICS.filter(t=>wk(t)===k).map(tile).join("")}</div>`).join("");
+const termRow=m=>{const n=m[0].split("|");return`<div class="tm"><b>${esc(n[0])}${n[1]&&n[1].length<8?` <em>${esc(n[1])}</em>`:""}</b><span>${md(m[1])}</span><small>${md(m[2])}</small></div>`};
+function topicV(id){const t=TP[id];if(!t)return topicsV();const i=TOPICS.indexOf(t),p=TOPICS[i-1],n=TOPICS[i+1];
+  return`<a class="back" href="#/topics">← all topics</a><div class="th" style="--c:${WC[wk(t)]}"><span class="ic">${t.e}</span><h1>${esc(t.t)}</h1><div>${bdg(id)}<a class="pill" href="#/c/${wk(t)}">Circle ${RN[CIR.indexOf(wk(t))]} · Week ${t.w}</a><span class="pill">${need(id)}</span></div><div class="row"><button class="pri" onclick="drill(['${id}'])">▶ Practice</button><button onclick="speak('${id}',this)">🎧 Listen</button></div></div>
+<div class="card idea"><b>🎯 Big idea</b><p>${md(t.big)}</p>${t.x?'<p class="small">The learning outcomes ask for this, but the lecture notes cover it only partly. The missing parts use standard textbook definitions, so check the course videos too.</p>':""}</div>
+${labCard(id)}
+<h2 class="sec">Key terms</h2><div class="card tms">${t.terms.map(termRow).join("")}<button class="w" onclick="drillTerms(['${id}'])">⌨️ Type these terms from memory</button></div>
+<h2 class="sec">Do not mix up</h2>${t.mix.map(m=>`<div class="vs"><div><b>${md(m[0])}</b>${md(m[1])}</div><i>≠</i><div><b>${md(m[2])}</b>${md(m[3])}</div></div>`).join("")}
+${t.tbl?`<h2 class="sec">In one table</h2><div class="card tw"><table class="t">${t.tbl.map((r,j)=>`<tr>${r.map((c,k)=>j&&k?`<td>${md(c)}</td>`:`<th>${md(c)}</th>`).join("")}</tr>`).join("")}</table></div>`:""}
+<div class="card hook"><b>🧷 Remember</b><p>${md(t.hook)}</p></div>
+<div class="card"><b>Now prove it</b><p class="small">Ready = at least 5 of your last 8 answers counted, 80% right, not slow, and at least one 🔥 hell question right.</p><button class="pri w" onclick="drill(['${id}'])">▶ Practice this topic</button><p class="small">The instructor says the notes alone are not enough, so watch the videos too: <a href="${NOTES}${t.n}/#additional-material" target="_blank" rel="noopener">course videos</a> · <a href="${NOTES}${t.n}/" target="_blank" rel="noopener">original notes</a></p></div>
+<div class="two">${p?`<button onclick="go('#/t/${p.id}')">← ${esc(p.t)}</button>`:"<span></span>"}${n?`<button onclick="go('#/t/${n.id}')">${esc(n.t)} →</button>`:""}</div>`}
+function weakV(){const w=weak(),c=w.filter(t=>tstat(t.id).n),u=w.filter(t=>!tstat(t.id).n),m=missed().length;const row=t=>`<div class="card slim"><div class="row"><b>${t.e} ${esc(t.t)}</b><span class="push bdg no">● Weak</span></div><small>Week ${t.w} · ${need(t.id)}</small><div class="two"><button onclick="go('#/t/${t.id}')">Learn</button><button class="pri" onclick="drill(['${t.id}'])">Practice</button></div></div>`;
+  return`<h1>🎯 Weak</h1><div class="card"><b>${w.length} weak · ${TOPICS.length-w.length} ready</b><div class="bar"><i style="width:${100-100*w.length/TOPICS.length}%"></i></div><p class="small">Anything not proven counts as weak, also topics you have not tried.</p><div class="row">${w.length?`<button class="pri" onclick="drill(weak().slice(0,5).map(t=>t.id))">▶ Practice the top 5</button>`:""}${m?`<button onclick="drillMissed()">🔁 Redo my mistakes (${m})</button>`:""}</div></div>${c.length?`<h2 class="sec">Tried, still weak</h2>`+c.map(row).join(""):""}${u.length?`<h2 class="sec">Not tested yet</h2>`+u.map(row).join(""):""}`}
+const termsV=()=>`<h1>⌨️ Type the terms</h1><p class="small">7 questions in the exam format ask you to type the answer. You see the meaning and type the term. Small typing mistakes are fine.</p><button class="pri w" onclick="drillTerms(weak().filter(post).slice(0,6).map(t=>t.id))">▶ Mix from my weak topics</button>`+[8,9,10,11,12,13,14,15,1].map(k=>`<h2 class="sec">${k===1?"":"Week "+k+" · "}${WK[k]}</h2><div class="card tl">${TOPICS.filter(t=>wk(t)===k).map(t=>{const kn=((S.stat[t.id]||{}).r||[]).filter(r=>r.id.slice(0,2)==="t:"&&r.ok).length;return`<button onclick="drillTerms(['${t.id}'])"><span>${t.e} ${esc(t.t)}</span><small>${kn?kn+" recent right · ":""}${t.terms.length} terms</small></button>`}).join("")}</div>`).join("");
+function planV(){const w=weak(),D=[["Wed 23",`Pre-Calculus final first. After it: level check here, then week 8 and its trial`,[8]],["Thu 24","Weeks 9, 10, 11, 12 with their trials. In the evening: Final 1",[9,10,11,12]],["Fri 25","Weeks 13, 14, 15, then a quick look at weeks 1–7. Final 2, mistakes, Final 3. If you feel strong: the Inferno final",[13,14,15,1]],["Sat 26","Only light review: your weak terms and the hooks. Student ID with you, Blackboard password in your head",[]]];
+  return`<h1>🗓️ Plan</h1><div class="card"><b>Four days</b>${D.map(d=>{const T=TOPICS.filter(t=>d[2].includes(wk(t))),r=T.filter(t=>isReady(t.id)).length;return`<div class="day"><b>${d[0]}</b><div>${d[1]}${T.length?`<div class="bar"><i style="width:${100*r/T.length}%"></i></div><small>${r} of ${T.length} topics ready</small>`:""}</div></div>`}).join("")}</div>
+<div class="card"><b>Your order</b><p class="small">Weak topics, the ones likely to bring more points first. This assumes that weeks 8–15 get an equal share.</p><ol class="ord">${w.slice(0,12).map(t=>`<li><a href="#/t/${t.id}"><span>${t.e} ${esc(t.t)}</span><small>${need(t.id)}</small></a></li>`).join("")||"<li>Nothing weak left. Do a full final.</li>"}</ol></div>
+<div class="card"><b>In the exam</b><ul><li>For every multiple choice question, judge <b>each option alone</b>: true or false? Do not stop after the first right one.</li><li>50 minutes for 25 questions = 2 minutes each. You cannot return, so decide and move on.</li><li>Never leave a blank empty. A partly right answer can still get points there.</li><li>Phone off and on the proctor's desk. A watch or a phone on you counts as a violation.</li></ul></div>`}
+
+/* ---------- router ---------- */
+function render(){const h=location.hash||"#/",[,p,a]=h.split("/");AQ=null;if(SPK){speechSynthesis.cancel();SPK=0}
+  const V={"":home,topics:topicsV,t:()=>topicV(a),c:()=>circleV(+a),weak:weakV,terms:termsV,plan:planV,exams:examsV,x:examV,r:()=>reportV(a),d:drillV};
+  $("app").innerHTML=(V[p]||home)();document.body.classList.toggle("focus",p==="x"&&!!S.run);
+  const on={"":"",topics:"topics",t:"topics",c:"topics",exams:"exams",x:"exams",r:"exams",terms:"terms",weak:"weak",d:"weak",plan:"plan"}[p]||"";
+  $("nav").innerHTML=[["","🏠","Home"],["topics","📚","Topics"],["exams","⏱","Finals"],["terms","⌨️","Terms"],["weak","🎯","Weak"],["plan","🗓️","Plan"]].map(n=>`<a href="#/${n[0]}" class="${n[0]===on?"on":""}" ${n[0]===on?'aria-current="page"':""}><b>${n[1]}</b>${n[2]}</a>`).join("");
+  scrollTo(0,0);if(p==="t")labInit(a);if(!p)fire($("hc"),{h:.95,k:1.05-.45*(TOPICS.length-weak().length)/TOPICS.length});if(!p)fire($("pc"),{h:.8,k:.95});if(p==="c"&&$("cc"))fire($("cc"),{h:.9,k:1,m:won(+a)?1:0});if(p==="x")exTick();if(AQ)qFocus()}

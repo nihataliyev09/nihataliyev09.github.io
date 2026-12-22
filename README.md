@@ -81,3 +81,16 @@ python -m http.server 8000
 ```
 
 Then visit http://localhost:8000.
+
+## Other pages on this site
+
+Each project has its own folder. To update one, change the source on the laptop, copy it into its folder here, and leave the other folders alone.
+
+| Address | Folder here | Source folder on the laptop |
+| --- | --- | --- |
+| `/` | root, `css/`, `js/`, `images/` | this repository |
+| `/precalc/` | `precalc/` | `ADA uni/Precalc/StudyGuide` |
+| `/musiqi/` | `musiqi/` | `ADA uni/Music A/Musiqi game live copy` |
+| `/infosys/` | `infosys/` | `ADA uni/Principles of Infosystems/StudyGuide` |
+
+Rules for a new page: use a new folder, never reuse a folder name from this list, use only relative links inside it, give its saved data and offline cache their own names, and add it to this table. Keep big videos and copies of files out: GitHub Pages allows about 1 GB for the whole site and 100 MB per file.
