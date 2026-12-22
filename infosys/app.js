@@ -1,6 +1,6 @@
 "use strict";
 /* State, helpers, pages */
-const KEY="infosysGuideV1",VERS=4,EXAM=new Date(2026,11,26,10,0),SLOW=75e3,NOTES="https://ada-site.github.io/SITE-1101/notes/";
+const KEY="infosysGuideV1",VERS=5,EXAM=new Date(2026,11,26,10,0),SLOW=75e3,NOTES="https://ada-site.github.io/SITE-1101/notes/";
 const RM=matchMedia("(prefers-reduced-motion:reduce)").matches,$=i=>document.getElementById(i);
 let S={user:"",seenVer:0,stat:{},check:null,ex:{},run:null};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
@@ -17,7 +17,7 @@ const wk=t=>post(t)?t.w:1;
 /* ---------- items ---------- */
 const IT={};
 TOPICS.forEach(t=>{
-  t.q.forEach((q,i)=>{const id=t.id+":"+i,x={id,t:t.id,l:q[0],q:q[1]};if(q.h)x.h=1;if(q.v)x.v=1;if(q.n)x.n=1;if(q.s)x.s=1;if(q.r)x.r=1;
+  t.q.forEach((q,i)=>{const id=t.id+":"+i,x={id,t:t.id,l:q[0],q:q[1]};if(q.h)x.h=1;if(q.v)x.v=1;if(q.n)x.n=1;if(q.s)x.s=1;if(q.xw)x.xw=1;if(q.r)x.r=1;
     if(Array.isArray(q[2])){x.k="mc";x.o=q[2].map(o=>o.replace(/^\*/,""));x.a=q[2].map((o,j)=>o[0]==="*"?j:-1).filter(j=>j>=0);x.e=q[3]}
     else{x.k="fill";x.f=q[2].slice(1).split("|");if(q[3][0]==="!"){x.no=q[3].slice(1).split("|");x.e=q[4]}else x.e=q[3]}
     IT[id]=x});
@@ -82,7 +82,7 @@ function left(){const m=EXAM-new Date();if(m<=-4*36e5)return["Done","The final w
 const tile=t=>`<a class="tile" href="#/t/${t.id}" style="--c:${WC[wk(t)]}"><span class="ic">${t.e}</span><b>${esc(t.t)}</b><small>${isReady(t.id)?'<i class="ok">✓ Ready</i>':`<i>Weak</i> ${need(t.id)}`}</small></a>`;
 function home(){const L=left(),w=weak(),rd=TOPICS.length-w.length,n=w[0],m=missed().length,run=S.run;
   return`<div class="hero"><canvas id="hc"></canvas><div class="hin"><small>SITE 1101 · Principles of Information Systems</small><h1>Inferno</h1><p class="ln">The way through the final exam goes down.</p><div class="big">${L[0]}</div><div>${L[1]} · <b>Sat, Dec 26</b></div></div></div>
-${S.seenVer<VERS?`<div class="card note"><div class="row"><b>🔥 What is new</b><button class="mini push" onclick="S.seenVer=VERS;save();render()">Got it</button></div><ul><li><b>🎓 Exam wording</b>: ${QS.filter(x=>x.s).length} new questions written the way the exam asks, and Finals 4 and 5 made only of them. Read <a href="#/exams">how to decode them</a> first</li><li><b>🎬 The course videos are in</b>: ${QS.filter(x=>x.v).length} new questions, and each topic shows its videos with the main point</li><li><b>Topics that the notes only touch</b>: types of DBMS, tools of each SDLC phase, why projects fail, Prolog, open-source software, statistics, the ACM Code, two-factor login</li><li><b>${QS.filter(x=>x.h).length} hell questions</b>, harder than the exam should be. ${QS.length} questions in total</li><li><b>Nine circles</b>: one per week. Pass the trial of a circle and its fire turns blue</li><li><b>Inferno final</b>: 25 of the hardest questions in 40 minutes</li><li>A topic is Ready only after you get a hell question right</li></ul></div>`:""}
+${S.seenVer<VERS?`<div class="card note"><div class="row"><b>🔥 What is new</b><button class="mini push" onclick="S.seenVer=VERS;save();render()">Got it</button></div><ul><li><b>🎓 ${QS.filter(x=>x.xw).length} more questions in exam wording</b>, after reading the lecture notes again line by line: small facts, the exercises of the notes, and trick details</li><li><b>📖 Stiff words in simple English</b>: ${WORDS.length} words that make questions hard to read. Find them under <a href="#/exams">Finals</a></li><li><b>🎬 Late videos</b>: how to estimate a project, the CAP theorem with two cash machines, queens on a board, early return, Ariane 5</li><li>New terms: accountability, circular reasoning, verification and validation, story points, firmware and more</li><li>Your progress and all five finals stay as they were. ${QS.length} questions in total</li></ul></div>`:""}
 ${run?`<div class="card nxt"><b class="nx">⏱ A final is running</b><button class="pri w" onclick="go('#/x')">Continue</button></div>`:""}
 <div class="card"><div class="row"><b>Hi, ${esc(S.user||"friend")} 👋</b>${S.check?`<span class="push">Level: <b style="color:${LV[S.check.lvl].c}">${LV[S.check.lvl].name}</b></span>`:'<span class="push small">No level check yet</span>'}</div>${S.check&&S.check.weak.filter(i=>!isReady(i)).length?`<p class="small">Your points to work on:</p><div class="chips">${S.check.weak.filter(i=>!isReady(i)).slice(0,5).map(i=>`<a href="#/t/${i}">${TP[i].e} ${esc(TP[i].t)}</a>`).join("")}</div>`:""}<button class="${S.check?"":"pri "}w" onclick="obStart()">${S.check?"Check my level again":"Take the level check (about 5 minutes)"}</button></div>
 ${n?`<div class="card nxt"><small>Best next step</small><b class="nx">${n.e} ${esc(n.t)}</b><small>Week ${n.w} · ${need(n.id)}</small><div class="two"><button onclick="go('#/t/${n.id}')">Learn it</button><button class="pri" onclick="drill(['${n.id}'])">▶ Practice</button></div></div>`:`<div class="card nxt"><b class="nx">🏆 All ${TOPICS.length} topics are Ready</b><small>Keep it fresh with a full final.</small></div>`}
