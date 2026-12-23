@@ -14,7 +14,7 @@ function becameReady(t){toast(`✓ ${T$(t).t}: Ready`);party()}
 /* ---------- papers: finals and question sets. Nothing is marked before Submit ---------- */
 const EX=()=>window.EXAMS||[];
 const MAXP=q=>q.t==="MC"?1:q.t==="SR"?2:3;
-const fixSt=s=>{["a","g","w","f","ms","am","bl","un"].forEach(k=>s[k]=s[k]||{});return s};
+const fixSt=s=>{["a","g","w","f","ms","am","bl","un","ov"].forEach(k=>s[k]=s[k]||{});return s};
 const exSt=i=>fixSt(S.exam[i]=S.exam[i]||{});
 const live=st=>st.m==="x"&&!st.end; /* the clock is running */
 const begun=st=>!st.end&&(live(st)||["a","w"].some(k=>Object.values(st[k]).some(v=>v!==""&&v!==undefined)));
@@ -62,10 +62,13 @@ function askCard(i,x,k,st){const fl=st.fl&&st.fl[k];
 const UNS=v=>v?"🤔 ✓ Answered, but not sure":"🤔 Answered, but not sure";
 function pUns(i,k,b){const {st}=P(i);if(st.end)return;st.un[k]=st.un[k]?0:1;save();b.textContent=UNS(st.un[k]);b.setAttribute("aria-pressed",!!st.un[k])}
 function doneCard(i,x,k,st){const m=mark(x,k,st),un=m===1&&st.un[k],auto=x.k==="MC"||st.am[k],lost=x.max-gotP(x,k,st);
-  const r={pick:st.a[k]===undefined?-1:st.a[k],typed:(st.w[k]||"").trim(),blank:st.bl[k]},body=rvBody(x,r,m===1?true:m===null?null:false);
+  const r={pick:st.a[k]===undefined?-1:st.a[k],typed:(st.w[k]||"").trim(),blank:st.bl[k]},idk=same.idk(r.typed),ov=st.ov[k];
+  /* the page can be wrong about a typed answer: the person decides, and can take it back */
+  const mine=x.k!=="MC"&&r.typed&&!idk&&(ov||m===0),own=!mine?"":ov?`<div class="own on"><b>✓ You marked it as correct</b><button onclick="pOwn(${i},${k})">↩ Undo</button></div>`:`<div class="own"><button class="g" onclick="pOwn(${i},${k})">✓ My answer was correct</button><span class="small">Same value, written differently? Check it and press this.</span></div>`;
+  const body=rvBody(x,r,m===1?true:m===null?null:false,own);
   const learn=`<a class="rvl" href="#/t/${x.t}">Learn: ${esc(T$(x.t).t)} →</a>`;
   if(m===1&&auto&&!un)return `<details class="rvd" id="xq${k}"><summary><span class="rvt ok">✓</span><span class="small">${k+1}</span><span class="rvq">${M(x.q)}</span></summary><div class="in">${body}${learn}</div></details>`;
-  const mk=x.k==="MC"?"":`<div class="rvg">${m===null?`<p><b>Compare it yourself.</b> ${r.typed?"What you typed does not match letter by letter. The same value in another form is right.":"Check your paper against the steps."}</p>`:""}<div class="row">${[["Got it",x.max,0],["Made it, but not sure",x.max,1],["Missed",0,0]].map(([t,p,u])=>{const on=st.g[k]===p&&!!(p&&st.un[k])===!!u;return `<button class="${on?"pri":""}" aria-pressed="${on}" onclick="pGrade(${i},${k},${p},${u})">${t}</button>`}).join("")}</div>${x.max>1?`<div class="row" style="margin-top:8px"><span class="small">Only a part of it:</span>${Array.from({length:x.max-1},(_,p)=>`<button class="${st.g[k]===p+1?"pri":""}" aria-pressed="${st.g[k]===p+1}" onclick="pGrade(${i},${k},${p+1},0)">${p+1} pt${p?"s":""}</button>`).join("")}</div>`:""}${m===null?`<p class="small">Not sure keeps the points, but the topic stays on your Weak list.</p>`:m===0&&r.typed&&!same.idk(r.typed)?`<p class="small">${i<0?"Only a small slip in typing? You can change it.":"Right method, small slip? You can give yourself part of the points."}</p>`:""}</div>`;
+  const mk=x.k==="MC"||(idk&&m===0)?"":`<div class="rvg">${m===null?`<p><b>Compare it yourself.</b> ${r.typed?"What you typed does not match letter by letter. The same value in another form is right.":"Check your paper against the steps."}</p>`:""}<div class="row">${[["Got it",x.max,0],["Made it, but not sure",x.max,1],["Missed",0,0]].filter(z=>!mine||z[2]).map(([t,p,u])=>{const on=st.g[k]===p&&!!(p&&st.un[k])===!!u;return `<button class="${on?"pri":""}" aria-pressed="${on}" onclick="pGrade(${i},${k},${p},${u})">${t}</button>`}).join("")}</div>${x.max>1?`<div class="row" style="margin-top:8px"><span class="small">Only a part of it:</span>${Array.from({length:x.max-1},(_,p)=>`<button class="${st.g[k]===p+1?"pri":""}" aria-pressed="${st.g[k]===p+1}" onclick="pGrade(${i},${k},${p+1},0)">${p+1} pt${p?"s":""}</button>`).join("")}</div>`:""}${m===null?`<p class="small">Not sure keeps the points, but the topic stays on your Weak list.</p>`:""}</div>`;
   return `<div class="card rv ${un?"uok":m===1?"ok":m===null?"mid":"no"}" id="xq${k}"><div class="row small"><span class="rvt ${un?"mid":m===1?"ok":m===null?"mid":"no"}">${un?"✓ Right, but not sure":m===1?"✓ Right":m===null?"Compare":m===0&&same.idk(r.typed)?"I don't know":r.blank||(x.k==="MC"&&r.pick<0)?"Not answered":gotP(x,k,st)?"Partly right":"✗ Wrong"}</span><span>Question ${k+1}</span>${i>=0&&lost&&m!==null?`<span style="margin-left:auto">−${lost} pt${lost>1?"s":""}</span>`:""}</div><div class="pq">${M(x.q)}</div>${body}${mk}${learn}</div>`}
 /* small updates while working: no redraw, so the keyboard and the scroll position stay */
 function pSync(i,k){const {x:L,st}=P(i),n=L.filter((x,k)=>hasAns(x,k,st)).length,b=document.getElementById("qn"+k),c=document.getElementById("pcount"),l=document.getElementById("pleft");if(b)b.className=navCls(L[k],k,st);if(c)c.textContent=`${n} of ${L.length} answered`;if(l)l.textContent=leftTxt(L.length-n)}
@@ -89,7 +92,11 @@ function pSubmit(i){const {x:L,st}=P(i);if(st.end)return;clearInterval(XIV);
   if(location.hash===(i<0?"#/drill":"#/e/"+i)){render();if(i>=0?total(i)>=27:L.every((x,k)=>sure(x,k,st)))party()}}
 /* papers submitted before the page could check these answers: check the ones that still wait */
 function reJudge(i){const {x:L,st}=P(i);if(!st.end||st.jv===10)return;st.jv=10;L.forEach((x,k)=>{const w=(st.w[k]||"").trim();if(x.k==="MC"||!w||st.g[k]!==undefined)return;const j=same.judge(w,x);if(j===null)return;st.g[k]=j?x.max:0;if(j)st.am[k]=1;pRec(x,k,st,sure(x,k,st))});if(i>=0)st.best=Math.max(st.best||0,total(i));save()}
-function pGrade(i,k,p,u){const {x:L,st}=P(i),x=L[k];if(!st.end)return;st.g[k]=p;st.un[k]=u?1:0;pRec(x,k,st,sure(x,k,st));if(i>=0)st.best=Math.max(st.best||0,total(i));save();keep(render)}
+function pOwn(i,k){const {x:L,st}=P(i),x=L[k];if(!st.end)return;const o=st.ov[k];
+  if(o){st.g[k]=o[0];st.un[k]=o[1];delete st.ov[k];if(i>=0)st.best=Math.max(o[2],total(i))}
+  else{st.ov[k]=[st.g[k]||0,st.un[k]||0,st.best||0];st.g[k]=x.max;if(i>=0)st.best=Math.max(st.best||0,total(i))}
+  pRec(x,k,st,sure(x,k,st));save();keep(render)}
+function pGrade(i,k,p,u){const {x:L,st}=P(i),x=L[k];if(!st.end)return;if(p!==x.max)delete st.ov[k];st.g[k]=p;st.un[k]=u?1:0;pRec(x,k,st,sure(x,k,st));if(i>=0)st.best=Math.max(st.best||0,total(i));save();keep(render)}
 function reportTop(L,st){const c=[0,0,0,0];L.forEach((x,k)=>{const m=mark(x,k,st);c[m===1?(st.un[k]?3:0):m===0?1:2]++});const f=L.findIndex((x,k)=>!sure(x,k,st));
   return {c,html:`<div class="rvn"><span class="ok">✓ ${c[0]} right</span>${c[3]?`<span class="uns">🤔 ${c[3]} right, but not sure</span>`:""}<span class="no">✗ ${c[1]} wrong</span>${c[2]?`<span class="mid">${c[2]} to compare</span>`:""}</div>${f>=0?`<button class="pri" onclick="qJump(${f})">${c[1]+c[2]?"Go to the first mistake":"Go to the first unsure one"} ↓</button>`:""}`}}
 function examReport(i){const {x:L,st}=P(i),R=reportTop(L,st),mc=L.filter((x,k)=>x.k==="MC"&&st.a[k]===x.ai).length,used=st.t0?Math.max(1,Math.round((st.end-st.t0)/6e4)):0;

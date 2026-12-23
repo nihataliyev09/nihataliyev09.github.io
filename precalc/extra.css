@@ -60,3 +60,4 @@ details{scroll-margin-top:60px}
 .obcard .card.rv{background:var(--card2)}.obcard .pq{text-align:left}
 .uns{margin-top:10px}.mini.uns{min-height:42px;color:var(--dim)}.mini.uns[aria-pressed=true]{background:#6b5315;color:#fff}
 .qnav .ru{background:#16684a;box-shadow:inset 0 -5px 0 var(--a)}.card.rv.uok{border-left-color:var(--a)}.rvn .uns{background:#6b5315;margin:0}
+.own{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;margin:10px 0}.own button{min-height:46px;font-weight:700}.own .g{background:#12774c;color:#fff}.own span{flex:1 1 180px}.own.on b{color:var(--g)}
