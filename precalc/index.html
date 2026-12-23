@@ -71,17 +71,17 @@ svg{max-width:100%;height:auto;display:block;margin:8px auto;background:#0e0c24;
 table.t{border-collapse:collapse;width:100%;font-size:14px}table.t td,table.t th{border:1px solid var(--line);padding:5px 6px;text-align:center}table.t th{background:var(--card2)}
 .small{font-size:13px;color:var(--dim)}
 </style>
-<link rel="stylesheet" href="check.css?v=8">
-<link rel="stylesheet" href="extra.css?v=8">
+<link rel="stylesheet" href="check.css?v=9">
+<link rel="stylesheet" href="extra.css?v=9">
 </head>
 <body>
 <div id="app"></div>
 <div class="play" id="play"><button onclick="Sp.toggle()" id="ppb">⏸ Pause</button><button onclick="Sp.stop()">⏹ Stop</button></div>
 <nav id="nav"></nav>
-<script src="data1.js?v=8"></script>
-<script src="data2.js?v=8"></script>
-<script src="data3.js?v=8"></script><script src="data4.js?v=8"></script><script src="data5.js?v=8"></script>
-<script src="exams.js?v=8"></script>
+<script src="data1.js?v=9"></script>
+<script src="data2.js?v=9"></script>
+<script src="data3.js?v=9"></script><script src="data4.js?v=9"></script><script src="data5.js?v=9"></script>
+<script src="exams.js?v=9"></script>
 <script>
 "use strict";
 /* ---------- helpers ---------- */
@@ -281,7 +281,7 @@ function topicView(id){
   if(T.steps&&T.steps.length)h+=sec("🪜","How to solve it, step by step",`<ol style="padding-left:20px;margin:6px 0">${T.steps.map(s=>`<li style="margin:6px 0">${M(s)}</li>`).join("")}</ol>`,true,"ss");
   if(T.ex&&T.ex.length)h+=sec("✍️","Worked examples (tap to see the solution)",T.ex.map(e=>{const k=sid();return `<div class="ex"><div class="q">${M(e.q)}</div><div style="margin-top:6px">${solBtns(k)}</div>${solBlock(k,e.s,e.a)}</div>`}).join(""),false,"sx");
   if(T.traps&&T.traps.length)h+=sec("⚠️","Traps people fall into",T.traps.map(x=>`<div class="trap">${M(x)}</div>`).join(""),true,"st");
-  if(T.hw&&T.hw.length)h+=sec("📚","From your homework (medium / hard)",`<p class="small">Try each one on paper first, then open the solution. Easy repeats are skipped on purpose.</p><button style="margin-bottom:6px" onclick="hwStart('${T.id}')">▶ Answer some as a set, one Submit at the end</button>`+T.hw.map((e,j)=>{const k=sid(),H=(S.hw[T.id]||{})[j];return `<div class="ex hw"><div class="q">${M(e.q)}${e.n?`<span class="tag">${esc(e.n)}</span>`:""}</div><div style="margin-top:6px">${solBtns(k)}</div>${solBlock(k,e.s,e.a,`<div class="row" style="margin-top:8px"><button class="g" onclick="hmark('${T.id}',${j},1,this,'${k}')">I solved it</button><button class="r" onclick="hmark('${T.id}',${j},0,this,'${k}')">Missed / unsure</button> <span class="small">${H===1?"✓ solved":H===0?"✗ review":""}</span></div>`)}</div>`}).join(""),false,"sh");
+  if(T.hw&&T.hw.length)h+=sec("📚","From your homework (medium / hard)",`<p class="small">Try each one on paper first, then open the solution. Easy repeats are skipped on purpose.</p><button style="margin-bottom:6px" onclick="hwStart('${T.id}')">▶ Answer some as a set, one Submit at the end</button>`+T.hw.map((e,j)=>{const k=sid(),H=(S.hw[T.id]||{})[j];return `<div class="ex hw"><div class="q">${M(e.q)}${e.n?`<span class="tag">${esc(e.n)}</span>`:""}</div><div style="margin-top:6px">${solBtns(k)}</div>${solBlock(k,e.s,e.a,`<div class="row" style="margin-top:8px"><button class="g" onclick="hmark('${T.id}',${j},1,this,'${k}')">I solved it</button><button onclick="hmark('${T.id}',${j},2,this,'${k}')">Solved, but not sure</button><button class="r" onclick="hmark('${T.id}',${j},0,this,'${k}')">Missed</button> <span class="small">${H===1?"✓ solved":H===2?"🤔 not sure yet":H===0?"✗ review":""}</span></div>`)}</div>`}).join(""),false,"sh");
   if(T.check&&T.check.length){const Q=S.quiz[T.id]||{},v=T.check.map((c,j)=>Q[j]).filter(x=>x!==undefined);h+=sec("✅","Quick check",`<p class="small">${T.check.length} short questions on one page. Answer all, press Submit, then see every mistake with the steps.${v.length?` Last time: <b>${v.filter(x=>x===1).length} of ${v.length} right</b>.`:""}</p><button class="pri wide" onclick="checkStart('${T.id}')">▶ Start the quick check</button>`,true,"sc")}
   h+=`<div class="card next"><b>Ready to prove it?</b><div class="small">4 good answers turn this topic green.</div><button class="pri wide" onclick="drillStart(['${T.id}'])">▶ Drill this topic</button></div>`;
   const nx=TOPICS[i+1],pv=TOPICS[i-1];
@@ -289,7 +289,7 @@ function topicView(id){
   return h
 }
 function markDone(id){S.done[id]=!S.done[id];save();render()}
-function hmark(id,j,v,b,k){(S.hw[id]=S.hw[id]||{})[j]=v;rec(id,`h:${id}:${j}`,"hw",v===1,PEND[k]!==undefined?PEND[k]:lapse());Q0=Date.now();save();b.parentNode.querySelector("span").textContent=v?"✓ solved":"✗ review"}
+function hmark(id,j,v,b,k){(S.hw[id]=S.hw[id]||{})[j]=v;rec(id,`h:${id}:${j}`,"hw",v===1,PEND[k]!==undefined?PEND[k]:lapse());Q0=Date.now();save();b.parentNode.querySelector("span").textContent=v===1?"✓ solved":v===2?"🤔 not sure yet":"✗ review"}
 function listenTopic(id){
   const T=TOPICS.find(x=>x.id===id),L=[];
   L.push(T.t+".","The big idea. "+T.idea);
@@ -300,12 +300,12 @@ function listenTopic(id){
   L.push("End of topic. Great job.");Sp.say(L)
 }
 </script>
-<script src="bank.js?v=8"></script>
-<script src="explain.js?v=8"></script>
-<script src="review.js?v=8"></script>
-<script src="practice.js?v=8"></script>
-<script src="check.js?v=8"></script>
-<script src="labs.js?v=8"></script>
+<script src="bank.js?v=9"></script>
+<script src="explain.js?v=9"></script>
+<script src="review.js?v=9"></script>
+<script src="practice.js?v=9"></script>
+<script src="check.js?v=9"></script>
+<script src="labs.js?v=9"></script>
 <script>
 render();
 if(!S.user)obOpen(false);

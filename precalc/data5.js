@@ -60,7 +60,7 @@ P("sys",{hw:[
 
 P("lp",{hw:[
 {n:L,q:"Corners of the region: (0, 0), (0, 8), (3, 9), (5, 4). Find the maximum and the minimum of z = 3x − y.",s:["0, −8, 0, 11.","The minimum is not at (0, 0), because y has a minus."],a:"Maximum 11 at (5, 4), minimum −8 at (0, 8)"},
-{n:L,q:"Sam works at most 18 hours a week: x hours in a shop for $12 and y hours as a tutor for $9. Between 2 and 7 hours in the shop, and never more hours in the shop than as a tutor. Best plan?",s:["x + y ≤ 18, 2 ≤ x ≤ 7, x ≤ y.","Corners: (2, 2), (7, 7), (7, 11), (2, 16).","12x + 9y: 42, 147, 183, 168."],a:"7 hours in the shop, 11 as a tutor, $183"}]});
+{n:L,q:"Sam can work at most 18 hours a week. The shop pays $12 an hour and tutoring pays $9 an hour. The shop wants Sam for at least 2 and at most 7 hours, and Sam never wants more hours in the shop than as a tutor. Which plan pays the most, and how much?",s:["x = hours in the shop, y = hours as a tutor. At most 18 together: x + y ≤ 18. The shop: 2 ≤ x ≤ 7. Not more in the shop: x ≤ y. Pay: 12x + 9y.","Corners: (2, 2), (7, 7), (7, 11), (2, 16).","12x + 9y: 42, 147, 183, 168."],a:"7 hours in the shop, 11 as a tutor, $183"}]});
 
 P("arith",{formulas:[
 {f:"From a pattern to a_n",say:"Find the rule",parts:["Look at top, bottom and sign one by one","Even numbers 2n.  Odd numbers 2n − 1.  Squares n^2.  Powers 2^n","Signs − + − + → (−1)^n.   Signs + − + − → (−1)^{n+1}"]},

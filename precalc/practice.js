@@ -14,7 +14,7 @@ function becameReady(t){toast(`✓ ${T$(t).t}: Ready`);party()}
 /* ---------- papers: finals and question sets. Nothing is marked before Submit ---------- */
 const EX=()=>window.EXAMS||[];
 const MAXP=q=>q.t==="MC"?1:q.t==="SR"?2:3;
-const fixSt=s=>{["a","g","w","f","ms","am","bl"].forEach(k=>s[k]=s[k]||{});return s};
+const fixSt=s=>{["a","g","w","f","ms","am","bl","un"].forEach(k=>s[k]=s[k]||{});return s};
 const exSt=i=>fixSt(S.exam[i]=S.exam[i]||{});
 const live=st=>st.m==="x"&&!st.end; /* the clock is running */
 const begun=st=>!st.end&&(live(st)||["a","w"].some(k=>Object.values(st[k]).some(v=>v!==""&&v!==undefined)));
@@ -27,6 +27,8 @@ function setItems(){if(!S.set)return [];if(SETC&&SETC.s===S.set)return SETC.x;co
 const P=i=>i<0?{x:setItems(),st:fixSt(S.set)}:{x:exItems(i),st:exSt(i)};
 /* 1 = right, 0 = wrong or blank, null = the person has to compare it */
 function mark(x,k,st){if(x.k==="MC")return st.a[k]===x.ai?1:0;const g=st.g[k];return g===undefined?null:g===x.max?1:0}
+/* right, but the person was not sure: the points count, the topic does not */
+const sure=(x,k,st)=>mark(x,k,st)===1&&!st.un[k];
 const gotP=(x,k,st)=>x.k==="MC"?(st.a[k]===x.ai?x.max:0):st.g[k]||0;
 const total=i=>{const {x,st}=P(i);return x.reduce((s,q,k)=>s+gotP(q,k,st),0)};
 const score=i=>total(i);
@@ -40,8 +42,8 @@ let XIV=0;
 function examTick(i){clearInterval(XIV);const st=exSt(i);if(!live(st))return;const f=()=>{const el=document.getElementById("tm");if(!el){clearInterval(XIV);return}const l=Math.max(0,Math.ceil((st.t0+EXMS-Date.now())/1000));el.textContent=`${String(Math.floor(l/60)).padStart(2,"0")}:${String(l%60).padStart(2,"0")}`;el.classList.toggle("late5",l<300);if(!l){clearInterval(XIV);pSubmit(i)}};f();if(live(st))XIV=setInterval(f,500)}
 function partOf(q){return q.k==="MC"?["Part A: multiple choice (1 pt each)","#4cc9f0"]:q.k==="SR"?["Part B: solution required (2 pts each)","#ffb703"]:["Part C: application and modelling (3 pts each)","#ff6b81"]}
 function examView(i){const E=EX()[i];return E?paperView(i,E.name,`<a class="back" href="#/exams">← all finals</a>`):"<p>Not found</p>"}
-const navCls=(x,k,st)=>{if(!st.end)return st.f[k]===1||st.fl&&st.fl[k]?"fl":hasAns(x,k,st)?"dn":"";const m=mark(x,k,st);return m===1?"r1":m===0?"r0":"rq"};
-function paperView(i,name,back){
+const navCls=(x,k,st)=>{if(!st.end)return st.f[k]===1||st.fl&&st.fl[k]?"fl":hasAns(x,k,st)?"dn":"";const m=mark(x,k,st);return m===1?(st.un[k]?"ru":"r1"):m===0?"r0":"rq"};
+function paperView(i,name,back){reJudge(i);
   const {x:L,st}=P(i),n=L.filter((x,k)=>hasAns(x,k,st)).length,all=L.reduce((s,x)=>s+x.max,0);
   let h=`${back}<div class="sticky"><div class="row"><h2 style="margin:0;font-size:20px">${name}</h2>${live(st)?`<span class="pill clock" id="tm">80:00</span>`:`<span class="pill" id="pcount" style="background:var(--card2);margin-left:auto">${st.end?`${total(i)} / ${all}`:`${n} of ${L.length} answered`}</span>`}</div>
   <div class="qnav">${L.map((x,k)=>`<button class="${navCls(x,k,st)}" id="qn${k}" onclick="qJump(${k})" aria-label="Question ${k+1}">${k+1}</button>`).join("")}</div></div>`;
@@ -56,13 +58,15 @@ const leftTxt=n=>n?`${n} not answered yet`:"All answered";
 function askCard(i,x,k,st){const fl=st.fl&&st.fl[k];
   return `<div class="card" id="xq${k}"><div class="row small"><span>Question ${k+1}${i<0?` · ${esc(T$(x.t).t)}`:""}</span><button class="mini" style="margin-left:auto" aria-pressed="${!!fl}" onclick="pFlag(${i},${k})">🚩 ${fl?"Come back":"Flag"}</button></div><div class="pq">${M(x.q)}</div>`+
    (x.k==="MC"?x.o.map((o,j)=>`<button class="mc ${st.a[k]===j?"sel":""}" aria-pressed="${st.a[k]===j}" onclick="pPick(${i},${k},${j})">${AZ[j]}. ${M(o)}</button>`).join("")
-   :`<div class="pw"><input class="pin" aria-label="Your answer to question ${k+1}" placeholder="Your answer" maxlength="160" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" value="${esc(st.w[k]||"")}" oninput="pType(${i},${k},this)" onkeydown="if(event.key==='Enter')this.blur()"><button class="mini ${st.f[k]===2?"g":""}" aria-pressed="${st.f[k]===2}" onclick="pPaper(${i},${k})">${st.f[k]===2?"✓ On paper":"It is on paper"}</button></div>`)+`</div>`}
-function doneCard(i,x,k,st){const m=mark(x,k,st),auto=x.k==="MC"||st.am[k],lost=x.max-gotP(x,k,st);
+   :`<div class="pw"><input class="pin" aria-label="Your answer to question ${k+1}" placeholder="${ACC[x.id]&&!ACC[x.id].soft?"Answer, auto-checked":"Your answer"}" maxlength="160" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" value="${esc(st.w[k]||"")}" oninput="pType(${i},${k},this)" onkeydown="if(event.key==='Enter')this.blur()"><button class="mini ${st.f[k]===2?"g":""}" aria-pressed="${st.f[k]===2}" onclick="pPaper(${i},${k})">${st.f[k]===2?"✓ On paper":"It is on paper"}</button></div>`)+`<button class="mini uns" aria-pressed="${!!st.un[k]}" onclick="pUns(${i},${k},this)">${UNS(st.un[k])}</button></div>`}
+const UNS=v=>v?"🤔 ✓ Answered, but not sure":"🤔 Answered, but not sure";
+function pUns(i,k,b){const {st}=P(i);if(st.end)return;st.un[k]=st.un[k]?0:1;save();b.textContent=UNS(st.un[k]);b.setAttribute("aria-pressed",!!st.un[k])}
+function doneCard(i,x,k,st){const m=mark(x,k,st),un=m===1&&st.un[k],auto=x.k==="MC"||st.am[k],lost=x.max-gotP(x,k,st);
   const r={pick:st.a[k]===undefined?-1:st.a[k],typed:(st.w[k]||"").trim(),blank:st.bl[k]},body=rvBody(x,r,m===1?true:m===null?null:false);
   const learn=`<a class="rvl" href="#/t/${x.t}">Learn: ${esc(T$(x.t).t)} →</a>`;
-  if(m===1&&auto)return `<details class="rvd" id="xq${k}"><summary><span class="rvt ok">✓</span><span class="small">${k+1}</span><span class="rvq">${M(x.q)}</span></summary><div class="in">${body}${learn}</div></details>`;
-  const mk=x.k==="MC"?"":`<div class="rvg">${m===null?`<p><b>Compare it yourself.</b> ${r.typed?"What you typed does not match letter by letter. The same value in another form is right.":"Check your paper against the steps."}</p>`:""}<div class="row"><span class="small">${i<0?"Mark it:":"Your points:"}</span>${i<0?[[0,"Missed / unsure"],[1,"I got it"]].map(([p,t])=>`<button class="${st.g[k]===p?"pri":""}" aria-pressed="${st.g[k]===p}" onclick="pGrade(${i},${k},${p})">${t}</button>`).join(""):Array.from({length:x.max+1},(_,p)=>`<button class="${st.g[k]===p?"pri":""}" aria-pressed="${st.g[k]===p}" onclick="pGrade(${i},${k},${p})">${p}</button>`).join("")}</div>${i>=0&&m===null?`<p class="small">Not sure? Take the lower one.</p>`:m===0&&r.typed?`<p class="small">${i<0?"Only a small slip in typing? You can change it.":"Right method, small slip? You can give yourself part of the points."}</p>`:""}</div>`;
-  return `<div class="card rv ${m===1?"ok":m===null?"mid":"no"}" id="xq${k}"><div class="row small"><span class="rvt ${m===1?"ok":m===null?"mid":"no"}">${m===1?"✓ Right":m===null?"Compare":r.blank||(x.k==="MC"&&r.pick<0)?"Not answered":gotP(x,k,st)?"Partly right":"✗ Wrong"}</span><span>Question ${k+1}</span>${i>=0&&lost&&m!==null?`<span style="margin-left:auto">−${lost} pt${lost>1?"s":""}</span>`:""}</div><div class="pq">${M(x.q)}</div>${body}${mk}${learn}</div>`}
+  if(m===1&&auto&&!un)return `<details class="rvd" id="xq${k}"><summary><span class="rvt ok">✓</span><span class="small">${k+1}</span><span class="rvq">${M(x.q)}</span></summary><div class="in">${body}${learn}</div></details>`;
+  const mk=x.k==="MC"?"":`<div class="rvg">${m===null?`<p><b>Compare it yourself.</b> ${r.typed?"What you typed does not match letter by letter. The same value in another form is right.":"Check your paper against the steps."}</p>`:""}<div class="row">${[["Got it",x.max,0],["Made it, but not sure",x.max,1],["Missed",0,0]].map(([t,p,u])=>{const on=st.g[k]===p&&!!(p&&st.un[k])===!!u;return `<button class="${on?"pri":""}" aria-pressed="${on}" onclick="pGrade(${i},${k},${p},${u})">${t}</button>`}).join("")}</div>${x.max>1?`<div class="row" style="margin-top:8px"><span class="small">Only a part of it:</span>${Array.from({length:x.max-1},(_,p)=>`<button class="${st.g[k]===p+1?"pri":""}" aria-pressed="${st.g[k]===p+1}" onclick="pGrade(${i},${k},${p+1},0)">${p+1} pt${p?"s":""}</button>`).join("")}</div>`:""}${m===null?`<p class="small">Not sure keeps the points, but the topic stays on your Weak list.</p>`:m===0&&r.typed?`<p class="small">${i<0?"Only a small slip in typing? You can change it.":"Right method, small slip? You can give yourself part of the points."}</p>`:""}</div>`;
+  return `<div class="card rv ${un?"uok":m===1?"ok":m===null?"mid":"no"}" id="xq${k}"><div class="row small"><span class="rvt ${un?"mid":m===1?"ok":m===null?"mid":"no"}">${un?"✓ Right, but not sure":m===1?"✓ Right":m===null?"Compare":r.blank||(x.k==="MC"&&r.pick<0)?"Not answered":gotP(x,k,st)?"Partly right":"✗ Wrong"}</span><span>Question ${k+1}</span>${i>=0&&lost&&m!==null?`<span style="margin-left:auto">−${lost} pt${lost>1?"s":""}</span>`:""}</div><div class="pq">${M(x.q)}</div>${body}${mk}${learn}</div>`}
 /* small updates while working: no redraw, so the keyboard and the scroll position stay */
 function pSync(i,k){const {x:L,st}=P(i),n=L.filter((x,k)=>hasAns(x,k,st)).length,b=document.getElementById("qn"+k),c=document.getElementById("pcount"),l=document.getElementById("pleft");if(b)b.className=navCls(L[k],k,st);if(c)c.textContent=`${n} of ${L.length} answered`;if(l)l.textContent=leftTxt(L.length-n)}
 function pTime(st,k){st.ms[k]=Math.min((st.ms[k]||0)+lapse(),6e5);Q0=Date.now()}
@@ -75,20 +79,23 @@ function pRec(x,k,st,ok){if(x.again)return;const [kind,t,j]=x.id.split(":");if(k
 function pSubmit(i){const {x:L,st}=P(i);if(st.end)return;clearInterval(XIV);
   if(i<0)st.rd=TOPICS.filter(t=>isReady(t.id)).map(t=>t.id);
   L.forEach((x,k)=>{if(x.k!=="MC"){const w=(st.w[k]||"").trim();
-      if(w&&same(w,x.a)){st.g[k]=x.max;st.am[k]=1}
-      else if(w&&same.known(w,x.a))st.g[k]=0;
+      const j=w?same.judge(w,x):null;
+      if(j===1){st.g[k]=x.max;st.am[k]=1}
+      else if(j===0)st.g[k]=0;
       else if(!w&&st.f[k]!==2&&st.g[k]===undefined){st.g[k]=0;st.bl[k]=1}}});
-  st.end=live(st)?Math.min(Date.now(),st.t0+EXMS):Date.now();
-  L.forEach((x,k)=>pRec(x,k,st,mark(x,k,st)===1)); /* not compared yet counts as not known */
+  st.jv=9;st.end=live(st)?Math.min(Date.now(),st.t0+EXMS):Date.now();
+  L.forEach((x,k)=>pRec(x,k,st,sure(x,k,st))); /* not compared yet counts as not known */
   if(i>=0)st.best=Math.max(st.best||0,total(i));save();
-  if(location.hash===(i<0?"#/drill":"#/e/"+i)){render();if(i>=0?total(i)>=27:L.every((x,k)=>mark(x,k,st)===1))party()}}
-function pGrade(i,k,p){const {x:L,st}=P(i),x=L[k];if(!st.end)return;st.g[k]=p;pRec(x,k,st,p===x.max);if(i>=0)st.best=Math.max(st.best||0,total(i));save();keep(render)}
-function reportTop(L,st){const c=[0,0,0];L.forEach((x,k)=>{const m=mark(x,k,st);c[m===1?0:m===0?1:2]++});const f=L.findIndex((x,k)=>mark(x,k,st)!==1);
-  return {c,html:`<div class="rvn"><span class="ok">✓ ${c[0]} right</span><span class="no">✗ ${c[1]} wrong</span>${c[2]?`<span class="mid">${c[2]} to compare</span>`:""}</div>${f>=0?`<button class="pri" onclick="qJump(${f})">Go to the first mistake ↓</button>`:""}`}}
+  if(location.hash===(i<0?"#/drill":"#/e/"+i)){render();if(i>=0?total(i)>=27:L.every((x,k)=>sure(x,k,st)))party()}}
+/* papers submitted before the page could check these answers: check the ones that still wait */
+function reJudge(i){const {x:L,st}=P(i);if(!st.end||st.jv===9)return;st.jv=9;L.forEach((x,k)=>{const w=(st.w[k]||"").trim();if(x.k==="MC"||!w||st.g[k]!==undefined)return;const j=same.judge(w,x);if(j===null)return;st.g[k]=j?x.max:0;if(j)st.am[k]=1;pRec(x,k,st,sure(x,k,st))});if(i>=0)st.best=Math.max(st.best||0,total(i));save()}
+function pGrade(i,k,p,u){const {x:L,st}=P(i),x=L[k];if(!st.end)return;st.g[k]=p;st.un[k]=u?1:0;pRec(x,k,st,sure(x,k,st));if(i>=0)st.best=Math.max(st.best||0,total(i));save();keep(render)}
+function reportTop(L,st){const c=[0,0,0,0];L.forEach((x,k)=>{const m=mark(x,k,st);c[m===1?(st.un[k]?3:0):m===0?1:2]++});const f=L.findIndex((x,k)=>!sure(x,k,st));
+  return {c,html:`<div class="rvn"><span class="ok">✓ ${c[0]} right</span>${c[3]?`<span class="uns">🤔 ${c[3]} right, but not sure</span>`:""}<span class="no">✗ ${c[1]} wrong</span>${c[2]?`<span class="mid">${c[2]} to compare</span>`:""}</div>${f>=0?`<button class="pri" onclick="qJump(${f})">${c[1]+c[2]?"Go to the first mistake":"Go to the first unsure one"} ↓</button>`:""}`}}
 function examReport(i){const {x:L,st}=P(i),R=reportTop(L,st),mc=L.filter((x,k)=>x.k==="MC"&&st.a[k]===x.ai).length,used=st.t0?Math.max(1,Math.round((st.end-st.t0)/6e4)):0;
-  const lost={};L.forEach((x,k)=>{if(mark(x,k,st)===null)return;const d=x.max-gotP(x,k,st);if(d)lost[x.t]=(lost[x.t]||0)+d});const Z=Object.entries(lost).sort((a,b)=>b[1]-a[1]);
+  const lost={};L.forEach((x,k)=>{if(mark(x,k,st)===null)return;const d=x.max-gotP(x,k,st);if(d)lost[x.t]=(lost[x.t]||0)+d});const Z=Object.entries(lost).sort((a,b)=>b[1]-a[1]),Y=[...new Set(L.filter((x,k)=>mark(x,k,st)===1&&st.un[k]).map(x=>x.t))].filter(t=>!lost[t]);
   return `<div class="card" style="border-left:5px solid var(--a)"><b>Your result</b><div class="score">${total(i)}/34${R.c[2]?` <span class="small">so far</span>`:""}</div><div class="small">Multiple choice ${mc}/9${used?` · ${used} min of 80`:""}</div>${R.html}
-  ${R.c[2]?`<p class="small">Yellow questions: compare your answer with the steps and give yourself the points.</p>`:""}${Z.length?`<div class="sec">Points you lost</div><div class="obchips">${Z.map(([t,p])=>`<button onclick="go('#/t/${t}')">${T$(t).ic} ${esc(T$(t).t)} −${p}</button>`).join("")}</div><button style="margin-top:10px" onclick="drillStart(${esc(JSON.stringify(Z.map(x=>x[0])))})">▶ Drill what I lost</button>`:""}</div>`}
+  ${R.c[2]?`<p class="small">Yellow questions: compare your answer with the steps and mark it.</p>`:""}${Z.length?`<div class="sec">Points you lost</div><div class="obchips">${Z.map(([t,p])=>`<button onclick="go('#/t/${t}')">${T$(t).ic} ${esc(T$(t).t)} −${p}</button>`).join("")}</div>`:""}${Y.length?`<div class="sec">Right, but not sure</div><div class="obchips">${Y.map(t=>`<button onclick="go('#/t/${t}')">${T$(t).ic} ${esc(T$(t).t)}</button>`).join("")}</div>`:""}${Z.length+Y.length?`<button style="margin-top:10px" onclick="drillStart(${esc(JSON.stringify(Z.map(x=>x[0]).concat(Y)))})">▶ Drill these topics</button>`:""}</div>`}
 function qJump(k){const e=document.getElementById("xq"+k);if(!e)return;if(e.tagName==="DETAILS")e.open=true;window.scrollTo({top:e.getBoundingClientRect().top+scrollY-(document.querySelector(".sticky").offsetHeight+8),behavior:"smooth"})}
 function resetExam(i){S.exam[i]={best:exSt(i).best};save();render()}
 function keep(fn){const y=scrollY,open=[...document.querySelectorAll(".sol.open,.rvd[open]")].map(e=>e.id);fn();open.forEach(id=>{const e=document.getElementById(id);if(e){if(e.tagName==="DETAILS")e.open=true;else e.classList.add("open")}});window.scrollTo(0,y)}
@@ -117,14 +124,14 @@ function drillMistakes(){const m=mistakes();drillGo(shuf(allItems().filter(x=>m.
 function checkStart(t){drillGo(buildPool([t]).filter(x=>x.k==="check"),"Quick check")}
 function hwStart(t){drillGo(drillPick15(buildPool([t]).filter(x=>x.k==="hw"),6),"Homework set")}
 /* the same questions again: practice only, a second try does not hide the miss */
-function redoMissed(){const {x:L,st}=P(-1);drillGo(shuf(L.filter((x,k)=>mark(x,k,st)!==1)),"Second try",1)}
+function redoMissed(){const {x:L,st}=P(-1);drillGo(shuf(L.filter((x,k)=>!sure(x,k,st))),"Second try",1)}
 function drillView(){const back=`<a class="back" href="#/weak">← weak topics</a>`;
   if(!S.set)return `<h2>🎯 Drill</h2><button class="pri" onclick="drillStart()">▶ Drill weak topics</button>`;
   if(!setItems().length)return `<h2>🎯 Nothing to drill here</h2><p>All clear. Try a final in exam mode.</p><a class="back" href="#/exams">Go to the finals →</a>`;
   return paperView(-1,esc(S.set.n),back)}
-function setReport(){const {x:L,st}=P(-1),R=reportTop(L,st),ids=[...new Set(L.map(x=>x.t))],nw=ids.filter(t=>isReady(t)&&!(st.rd||[]).includes(t)),weak=ids.filter(t=>!isReady(t)),miss=R.c[1]+R.c[2];
-  return `<div class="card" style="border-left:5px solid var(--a)"><b>${miss?"Your result":"Perfect round"}</b><div class="score">${R.c[0]}/${L.length}</div>${R.html}${R.c[2]?`<p class="small">Yellow questions: compare your answer with the steps, then mark them. Until then they count as not known.</p>`:""}${nw.length?`<p style="color:var(--g)"><b>New green topics: ${nw.map(t=>esc(T$(t).t)).join(", ")}</b></p>`:""}
-  <div class="row" style="margin-top:10px">${miss?`<button onclick="redoMissed()">🔁 Try the ${miss} missed again</button>`:""}${weak.length?`<button onclick="drillStart(${esc(JSON.stringify(weak))})">▶ Next round</button>`:""}<button onclick="go('#/weak')">Weak list</button></div></div>`}
+function setReport(){const {x:L,st}=P(-1),R=reportTop(L,st),ids=[...new Set(L.map(x=>x.t))],nw=ids.filter(t=>isReady(t)&&!(st.rd||[]).includes(t)),weak=ids.filter(t=>!isReady(t)),miss=R.c[1]+R.c[2]+R.c[3];
+  return `<div class="card" style="border-left:5px solid var(--a)"><b>${miss?"Your result":"Perfect round"}</b><div class="score">${R.c[0]+R.c[3]}/${L.length}</div>${R.html}${R.c[2]?`<p class="small">Yellow questions: compare your answer with the steps, then mark them. Until then they count as not known.</p>`:""}${nw.length?`<p style="color:var(--g)"><b>New green topics: ${nw.map(t=>esc(T$(t).t)).join(", ")}</b></p>`:""}
+  <div class="row" style="margin-top:10px">${miss?`<button onclick="redoMissed()">🔁 Try the ${miss} missed or unsure again</button>`:""}${weak.length?`<button onclick="drillStart(${esc(JSON.stringify(weak))})">▶ Next round</button>`:""}<button onclick="go('#/weak')">Weak list</button></div></div>`}
 document.addEventListener("keydown",ev=>{if(OB||ev.ctrlKey||ev.metaKey||ev.altKey||ev.repeat)return;const k=ev.key.toLowerCase(),h=location.hash,f=document.activeElement;
   if(h==="#/fm"&&FT&&FT.i<FT.q.length&&k==="enter"&&!(f&&f.tagName==="BUTTON")){ev.preventDefault();fmStep()}});
 
