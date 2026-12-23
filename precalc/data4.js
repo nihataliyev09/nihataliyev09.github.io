@@ -28,7 +28,7 @@ traps:["f(f(x)) = x for 1/x, but its domain is still x ≠ 0. The first step dec
 check:[{q:"f(x) = 7 − 2x. f⁻¹(1) = ?",a:"3 (solve 7 − 2x = 1)"},{q:"Is x^2 − 4x one-to-one?",a:"No: 0 and 4 both give 0"}]});
 
 P("zeros",{hw:[
-{n:"Practice",q:"Find all zeros of 2x^3 − 3x^2 − 8x − 3.",s:["Candidates: ±1, ±3, ±1/2, ±3/2.","f(3) = 54 − 27 − 24 − 3 = 0.","Divide by x − 3: 2x^2 + 3x + 1 = (2x + 1)(x + 1)."],a:"3, −1/2, −1"},
+{n:"Practice",q:"Find all zeros of 2x^3 − 3x^2 − 8x − 3. Use synthetic division when you divide.",s:["Candidates: ±1, ±3, ±1/2, ±3/2.","f(3) = 54 − 27 − 24 − 3 = 0.","Divide by x − 3: 2x^2 + 3x + 1 = (2x + 1)(x + 1)."],a:"3, −1/2, −1"},
 {n:"Practice",q:"Real coefficients, degree 4, zero 3 with multiplicity 2 and zero 2i. Write the polynomial.",s:["2i brings −2i with it: (x − 2i)(x + 2i) = x^2 + 4.","(x − 3)^2 = x^2 − 6x + 9. Multiply."],a:"x^4 − 6x^3 + 13x^2 − 24x + 36"},
 {n:"Practice",q:"x^3 + kx^2 − x + 2 divided by x − 1 leaves remainder 5. Find k.",s:["Remainder = f(1) = 1 + k − 1 + 2 = k + 2 = 5."],a:"k = 3"}]});
 

@@ -200,7 +200,7 @@ formulas:[
 ],
 steps:["Long division: divide leading terms → multiply back → subtract (all signs flip!) → bring down → repeat until the remainder has lower degree.","Write missing powers as 0: x^3 − 2 = x^3 + 0x^2 + 0x − 2.","Answer in the form quotient + {{remainder|divisor}}."],
 ex:[
-{q:"Divide (4x^3 + 2x^2 − 2x − 3) by (2x + 1).",s:["4x^3 ÷ 2x = 2x^2. 2x^2(2x+1) = 4x^3 + 2x^2. Subtract: −2x − 3.","−2x ÷ 2x = −1. −1(2x+1) = −2x − 1. Subtract: −2.","Quotient 2x^2 − 1, remainder −2."],a:"2x^2 − 1 remainder −2"},
+{q:"Long division: (4x^3 + 2x^2 − 2x − 3) ÷ (2x + 1).",s:["4x^3 ÷ 2x = 2x^2. 2x^2(2x+1) = 4x^3 + 2x^2. Subtract: −2x − 3.","−2x ÷ 2x = −1. −1(2x+1) = −2x − 1. Subtract: −2.","Quotient 2x^2 − 1, remainder −2."],a:"2x^2 − 1 remainder −2"},
 {q:"Synthetic division: (x^3 − 8x + 2) ÷ (x + 3).",s:["c = −3, coefficients 1, 0, −8, 2.","Bring down 1. 1·(−3) = −3 → 0 + (−3) = −3. (−3)(−3) = 9 → −8 + 9 = 1. 1·(−3) = −3 → 2 − 3 = −1."],a:"x^2 − 3x + 1 remainder −1"},
 {q:"Describe the end behavior of f(x) = −2x^4 + x^2 − 5.",s:["Even degree, negative leading coefficient."],a:"Both ends go down"}
 ],
@@ -208,9 +208,9 @@ traps:["For divisor x + 3 use c = −3.","Missing powers MUST be filled with zer
 hw:[
 {n:"Homework #19",q:"Long division: (x^3 + 6x + 3) ÷ (x^2 − 2x + 2)",s:["x^3 ÷ x^2 = x. x(x^2 − 2x + 2) = x^3 − 2x^2 + 2x. Subtract: 2x^2 + 4x + 3.","2x^2 ÷ x^2 = 2. 2(x^2 − 2x + 2) = 2x^2 − 4x + 4. Subtract: 8x − 1."],a:"x + 2 remainder 8x − 1"},
 {n:"Homework #20",q:"Long division: (3x^4 − 5x^3 − 20x − 5) ÷ (x^2 + x + 3)",s:["3x^2: 3x^4 + 3x^3 + 9x^2. Subtract: −8x^3 − 9x^2 − 20x − 5.","−8x: −8x^3 − 8x^2 − 24x. Subtract: −x^2 + 4x − 5.","−1: −x^2 − x − 3. Subtract: 5x − 2."],a:"3x^2 − 8x − 1 remainder 5x − 2"},
-{n:"Homework #17",q:"(4x^3 + 2x^2 − 2x − 3) ÷ (2x + 1)",s:["Quotient 2x^2 − 1, remainder −2 (worked above)."],a:"2x^2 − 1 remainder −2"},
+{n:"Homework #17",q:"Long division: (4x^3 + 2x^2 − 2x − 3) ÷ (2x + 1)",s:["Quotient 2x^2 − 1, remainder −2 (worked above)."],a:"2x^2 − 1 remainder −2"},
 {n:"Homework #39–42",q:"Use synthetic division and the Remainder Theorem to evaluate P(c): P(x) = x^3 + 3x^2 − 7x + 6, c = 2.",s:["Coefficients 1, 3, −7, 6 with c = 2: bring 1; 2 → 3 + 2 = 5; 10 → −7 + 10 = 3; 6 → 6 + 6 = 12."],a:"P(2) = 12"},
-{n:"Homework #40",q:"P(x) = 2x^2 + 9x + 1, c = 1/2",s:["Plug in: 2·(1/4) + 9/2 + 1 = 1/2 + 9/2 + 1 = 6."],a:"P(1/2) = 6"}
+{n:"Homework #40",q:"Use synthetic division and the Remainder Theorem to evaluate P(c): P(x) = 2x^2 + 9x + 1, c = 1/2.",s:["Plug in: 2·(1/4) + 9/2 + 1 = 1/2 + 9/2 + 1 = 6."],a:"P(1/2) = 6"}
 ],
 check:[{q:"Degree and leading coefficient of 3x^2 − 5x^5 + 1",a:"Degree 5, leading coefficient −5"},{q:"Remainder when x^2 + 3x + 1 is divided by x − 2",a:"f(2) = 4 + 6 + 1 = 11"},{q:"Synthetic division needs c = ? for x + 4",a:"c = −4"}]
 },

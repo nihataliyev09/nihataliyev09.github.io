@@ -70,7 +70,7 @@ const same=(()=>{
   /* 1 right, 0 wrong, null = a person has to compare */
   /* only a dash = "I don't know". -5 is still a number. */
   eq.idk=t=>/^\s*[-−–—](\s*[-−–—])*\s*$/.test(t||"");
-  eq.judge=(typed,x)=>{if(eq.idk(typed))return 0;const A=(window.ACC||{})[x.id];if(!A)return eq(typed,x.a)?1:known(typed,x.a)?0:null;
+  eq.judge=(typed,x)=>{if(eq.idk(typed))return 0;const A=(window.ACC||{})[x.id];if(A&&A.div)typed=String(typed).replace(/(^|[^a-z])(?:remainder|rem|r)\.?(?:\s*\(x\))?\s*(?:is|[:=])?\s*(?=[-−–+\d(x{.])/gi,"$1, ").replace(/^\s*(?:quotient|q)(?:\s*\(x\))?\s*(?:is|[:=])?\s*/i,"").replace(/[,;]\s*,/g,",");if(!A)return eq(typed,x.a)?1:known(typed,x.a)?0:null;
     if(A.has&&A.has.test(typed))return 1;
     try{const p=plain(typed),alts=[x.a].concat(A.any||[]);
       if(alts.some(a=>eq(typed,a)||(p.trim()&&eq(p,a))))return A.form&&!A.form.test(flat(tidy(typed)).replace(/^[^=]*=/,""))?null:1;
@@ -91,7 +91,7 @@ const stepsOf=x=>(DET[x.id]&&DET[x.id].s)||(x.steps&&x.steps.length?x.steps:x.w?
 function rvBody(x,r,ok,extra){const D=DET[x.id]||{},mc=x.k==="MC",why=mc&&!ok&&r.pick>=0?((D.n||[])[r.pick]||(x.n||[])[r.pick]||""):"";
   const you=mc?(r.pick>=0?`${AZ[r.pick]}. ${M(x.o[r.pick])}`:"left blank"):same.idk(r.typed)?"I don't know":r.typed?esc(r.typed):r.blank?"left blank":"on your paper";
   return `<div class="rvy ${ok?"ok":ok===null?"mid":"no"}"><small>Your answer</small><b>${you}</b>${why?`<p>${M(why)}</p>`:""}</div>${ok&&mc?"":`<div class="rvc"><small>Correct answer</small><b>${mc?`${AZ[x.ai]}. ${M(x.o[x.ai])}`:M(x.a)}</b></div>`}${extra||""}
-  <div class="rvh">Step by step</div><ol class="rvs">${stepsOf(x).map(s=>`<li class="${/^Trap:/.test(s)?"trp":""}">${M(s)}</li>`).join("")}</ol>`}
+  <div class="rvh">Step by step</div>${DIV.html(x.id)}<ol class="rvs">${stepsOf(x).map(s=>`<li class="${/^Trap:/.test(s)?"trp":""}">${M(s)}</li>`).join("")}</ol>`}
 
 /* other right ways to write the answers of the finals.
    any = texts, list = numbers in this order, form = how it has to look, soft = never called wrong by the page */
