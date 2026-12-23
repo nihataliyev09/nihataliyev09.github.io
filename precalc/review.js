@@ -68,7 +68,9 @@ const same=(()=>{
   const nums=p=>parts(p).flatMap(q=>{const u=/[<>]/.test(q.e)?null:tup(q.e);return u&&u.b==="()"?u.q:[q.e]}).map(e=>comp(e.replace(UNIT,"$1"))(none));
   const near=(u,v)=>Math.abs(u-v)<=1e-9*Math.max(1,Math.abs(v));
   /* 1 right, 0 wrong, null = a person has to compare */
-  eq.judge=(typed,x)=>{const A=(window.ACC||{})[x.id];if(!A)return eq(typed,x.a)?1:known(typed,x.a)?0:null;
+  /* only a dash = "I don't know". -5 is still a number. */
+  eq.idk=t=>/^\s*[-−–—](\s*[-−–—])*\s*$/.test(t||"");
+  eq.judge=(typed,x)=>{if(eq.idk(typed))return 0;const A=(window.ACC||{})[x.id];if(!A)return eq(typed,x.a)?1:known(typed,x.a)?0:null;
     if(A.has&&A.has.test(typed))return 1;
     try{const p=plain(typed),alts=[x.a].concat(A.any||[]);
       if(alts.some(a=>eq(typed,a)||(p.trim()&&eq(p,a))))return A.form&&!A.form.test(flat(tidy(typed)).replace(/^[^=]*=/,""))?null:1;
@@ -87,7 +89,7 @@ const AZ="ABCDE";
 const stepsOf=x=>(DET[x.id]&&DET[x.id].s)||(x.steps&&x.steps.length?x.steps:x.w?[x.w]:[]);
 /* r: {pick} for multiple choice, {typed, blank, paper} for written ones */
 function rvBody(x,r,ok){const D=DET[x.id]||{},mc=x.k==="MC",why=mc&&!ok&&r.pick>=0?((D.n||[])[r.pick]||(x.n||[])[r.pick]||""):"";
-  const you=mc?(r.pick>=0?`${AZ[r.pick]}. ${M(x.o[r.pick])}`:"left blank"):r.typed?esc(r.typed):r.blank?"left blank":"on your paper";
+  const you=mc?(r.pick>=0?`${AZ[r.pick]}. ${M(x.o[r.pick])}`:"left blank"):same.idk(r.typed)?"I don't know":r.typed?esc(r.typed):r.blank?"left blank":"on your paper";
   return `<div class="rvy ${ok?"ok":ok===null?"mid":"no"}"><small>Your answer</small><b>${you}</b>${why?`<p>${M(why)}</p>`:""}</div>${ok&&mc?"":`<div class="rvc"><small>Correct answer</small><b>${mc?`${AZ[x.ai]}. ${M(x.o[x.ai])}`:M(x.a)}</b></div>`}
   <div class="rvh">Step by step</div><ol class="rvs">${stepsOf(x).map(s=>`<li class="${/^Trap:/.test(s)?"trp":""}">${M(s)}</li>`).join("")}</ol>`}
 
