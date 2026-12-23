@@ -1,5 +1,5 @@
 "use strict";
-/* Finals (practice + real exam mode), weak list, drill, formula trainer, plan. Uses the helpers from index.html. */
+/* Finals and question sets (answers first, one Submit at the end), weak list, formula trainer, plan. Uses the helpers from index.html. */
 const T$=id=>TOPICS.find(x=>x.id===id)||{id,t:id,ic:"•"};
 const ptsOf=ids=>Math.round(ids.reduce((s,t)=>s+(WT[t]||0),0));
 const byPts=a=>a.slice().sort((x,y)=>(WT[y]||0)-(WT[x]||0));
@@ -11,56 +11,87 @@ function toast(t){let e=document.getElementById("toast");if(!e){e=document.creat
 function party(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const b=document.createElement("div");b.className="party";b.innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${Math.random()*100}%;background:${["#ffb703","#4cc9f0","#52e0a0","#e0409a","#b388ff"][i%5]};animation-delay:${(Math.random()*.5).toFixed(2)}s;--r:${Math.round(Math.random()*720-360)}deg;--x:${Math.round(Math.random()*160-80)}px"></i>`).join("");document.body.appendChild(b);setTimeout(()=>b.remove(),3200)}
 function becameReady(t){toast(`✓ ${T$(t).t}: Ready`);party()}
 
-/* ---------- finals ---------- */
+/* ---------- papers: finals and question sets. Nothing is marked before Submit ---------- */
 const EX=()=>window.EXAMS||[];
 const MAXP=q=>q.t==="MC"?1:q.t==="SR"?2:3;
-const exSt=i=>{const s=S.exam[i]=S.exam[i]||{a:{},g:{}};s.a=s.a||{};s.g=s.g||{};return s};
-const live=st=>st.m==="x"&&!st.end;
+const fixSt=s=>{["a","g","w","f","ms","am","bl"].forEach(k=>s[k]=s[k]||{});return s};
+const exSt=i=>fixSt(S.exam[i]=S.exam[i]||{});
+const live=st=>st.m==="x"&&!st.end; /* the clock is running */
+const begun=st=>!st.end&&(live(st)||["a","w"].some(k=>Object.values(st[k]).some(v=>v!==""&&v!==undefined)));
 const EXMS=80*60e3;
-function score(i){const E=EX()[i],st=exSt(i);let s=0;E.q.forEach((q,k)=>{if(q.t==="MC"){if(st.a[k]===q.a)s++}else s+=st.g[k]||0});return s}
+/* i = number of the final, or -1 for the question set */
+const exItems=i=>EX()[i].q.map((q,k)=>({t:q.tag,id:`e:${i}:${k}`,k:q.t,q:q.q,o:q.o,ai:q.a,a:q.t==="MC"?null:q.a,w:q.w,steps:q.s,max:MAXP(q)}));
+let SETC=null;
+function setItems(){if(!S.set)return [];if(SETC&&SETC.s===S.set)return SETC.x;const m={};buildPool(TOPICS.map(t=>t.id),1).forEach(x=>m[x.id]=x);
+  const x=S.set.q.map(([id,ord,again])=>{const y=m[id];if(!y)return null;const z=Object.assign({},y,{max:1,again});if(ord&&y.src){z.o=ord.map(i=>y.src.o[i]);z.n=ord.map(i=>y.src.n[i]);z.ai=ord.indexOf(0)}return z}).filter(Boolean);SETC={s:S.set,x};return x}
+const P=i=>i<0?{x:setItems(),st:fixSt(S.set)}:{x:exItems(i),st:exSt(i)};
+/* 1 = right, 0 = wrong or blank, null = the person has to compare it */
+function mark(x,k,st){if(x.k==="MC")return st.a[k]===x.ai?1:0;const g=st.g[k];return g===undefined?null:g===x.max?1:0}
+const gotP=(x,k,st)=>x.k==="MC"?(st.a[k]===x.ai?x.max:0):st.g[k]||0;
+const total=i=>{const {x,st}=P(i);return x.reduce((s,q,k)=>s+gotP(q,k,st),0)};
+const score=i=>total(i);
+const hasAns=(x,k,st)=>x.k==="MC"?st.a[k]!==undefined:!!(st.w[k]||"").trim()||st.f[k]===2||st.g[k]!==undefined;
 function examsView(){
   return `<h2>📝 Practice finals</h2><p class="small">Same structure as the real final: 9 multiple choice (1 pt), 8 solution-required (2 pts), 3 applications (3 pts). 34 points, no calculator.</p>
-  <div class="card"><b>Two ways to use them</b><p class="small" style="margin:.4em 0 0"><b>Exam mode</b>: 80 minutes, no answers until you finish, like the real one. The clock keeps running if you close the page.<br><b>Practice mode</b>: check each answer straight away, no clock.</p></div>`+
-  EX().map((e,i)=>{const r=exSt(i),used=Object.keys(r.a).length+Object.keys(r.g).length,lv=live(r);return `<div class="card"><div class="row"><b style="font-size:18px">${e.name}</b><span class="small" style="margin-left:auto">${r.best!==undefined?"best "+r.best+"/34":"not tried"}</span></div>${lv?`<p class="small" style="color:var(--a)">Exam in progress</p>`:""}<div class="row" style="margin-top:8px">${lv?`<button class="pri" onclick="go('#/e/${i}')">Continue the exam</button>`:`<button class="pri" onclick="startExam(${i},this)">⏱ Exam mode</button><button onclick="go('#/e/${i}')">${used?(r.end?"Review answers":"Continue practice"):"Practice mode"}</button>`}</div></div>`}).join("")}
-function startExam(i,b){const st=exSt(i);if(Object.keys(st.a).length+Object.keys(st.g).length&&!arm(b,"Clears your old answers. Start?"))return;S.exam[i]={a:{},g:{},best:st.best,m:"x",t0:Date.now(),ms:{},f:{}};save();if(location.hash==="#/e/"+i)render();else go("#/e/"+i)}
+  <div class="card"><b>How it works</b><p class="small" style="margin:.4em 0 0">Answer everything, then press <b>Submit</b> at the end. Only then you see your score, every mistake and how to solve it step by step.<br><b>Exam mode</b> has the 80-minute clock. It keeps running if you close the page.<br><b>No clock</b> is the same paper in your own time.</p></div>`+
+  EX().map((e,i)=>{const r=exSt(i),used=begun(r),lv=live(r);return `<div class="card"><div class="row"><b style="font-size:18px">${e.name}</b><span class="small" style="margin-left:auto">${r.best!==undefined?"best "+r.best+"/34":"not tried"}</span></div>${lv?`<p class="small" style="color:var(--a)">Exam in progress</p>`:""}<div class="row" style="margin-top:8px">${lv?`<button class="pri" onclick="go('#/e/${i}')">Continue the exam</button>`:`<button class="pri" onclick="startExam(${i},this)">⏱ Exam mode</button><button onclick="go('#/e/${i}')">${r.end?"See results":used?"Continue, no clock":"No clock"}</button>`}</div></div>`}).join("")}
+function startExam(i,b){const st=exSt(i);if((st.end||begun(st))&&!arm(b,"Clears your old answers. Start?"))return;S.exam[i]={best:st.best,m:"x",t0:Date.now()};save();if(location.hash==="#/e/"+i)render();else go("#/e/"+i)}
 let XIV=0;
-function examTick(i){clearInterval(XIV);const st=exSt(i);if(!live(st))return;const f=()=>{const el=document.getElementById("tm");if(!el){clearInterval(XIV);return}const l=Math.max(0,Math.ceil((st.t0+EXMS-Date.now())/1000));el.textContent=`${String(Math.floor(l/60)).padStart(2,"0")}:${String(l%60).padStart(2,"0")}`;el.classList.toggle("late5",l<300);if(!l){clearInterval(XIV);finishExam(i)}};f();if(live(st))XIV=setInterval(f,500)}
-function partOf(q){return q.t==="MC"?["Part A: multiple choice (1 pt each)","#4cc9f0"]:q.t==="SR"?["Part B: solution required (2 pts each)","#ffb703"]:["Part C: application and modelling (3 pts each)","#ff6b81"]}
-function examView(i){
-  const E=EX()[i];if(!E)return "<p>Not found</p>";const st=exSt(i),X=live(st);st.f=st.f||{};
-  const isDone=(q,k)=>q.t==="MC"?st.a[k]!==undefined:X?st.f[k]===2:st.g[k]!==undefined,n=E.q.filter(isDone).length;
-  let h=`<a class="back" href="#/exams">← all finals</a><div class="sticky"><div class="row"><h2 style="margin:0;font-size:20px">${E.name}</h2>${X?`<span class="pill clock" id="tm">80:00</span>`:`<span class="pill" style="background:var(--card2);margin-left:auto">${score(i)} / 34</span>`}</div>
-  <div class="qnav">${E.q.map((q,k)=>`<button class="${st.f[k]===1&&X?"fl":X?(isDone(q,k)?"dn":""):q.t==="MC"?(st.a[k]===undefined?(st.end?"r0":""):st.a[k]===q.a?"r1":"r0"):st.g[k]===undefined?"":st.g[k]===MAXP(q)?"r1":"r0"}" onclick="qJump(${k})" aria-label="Question ${k+1}">${k+1}</button>`).join("")}</div></div>`;
-  if(X)h+=`<p class="small">Work on paper. Answers stay hidden until you finish. Tap 🚩 to come back to a question later.</p>`;
-  if(st.end)h+=examReport(i);
+function examTick(i){clearInterval(XIV);const st=exSt(i);if(!live(st))return;const f=()=>{const el=document.getElementById("tm");if(!el){clearInterval(XIV);return}const l=Math.max(0,Math.ceil((st.t0+EXMS-Date.now())/1000));el.textContent=`${String(Math.floor(l/60)).padStart(2,"0")}:${String(l%60).padStart(2,"0")}`;el.classList.toggle("late5",l<300);if(!l){clearInterval(XIV);pSubmit(i)}};f();if(live(st))XIV=setInterval(f,500)}
+function partOf(q){return q.k==="MC"?["Part A: multiple choice (1 pt each)","#4cc9f0"]:q.k==="SR"?["Part B: solution required (2 pts each)","#ffb703"]:["Part C: application and modelling (3 pts each)","#ff6b81"]}
+function examView(i){const E=EX()[i];return E?paperView(i,E.name,`<a class="back" href="#/exams">← all finals</a>`):"<p>Not found</p>"}
+const navCls=(x,k,st)=>{if(!st.end)return st.f[k]===1||st.fl&&st.fl[k]?"fl":hasAns(x,k,st)?"dn":"";const m=mark(x,k,st);return m===1?"r1":m===0?"r0":"rq"};
+function paperView(i,name,back){
+  const {x:L,st}=P(i),n=L.filter((x,k)=>hasAns(x,k,st)).length,all=L.reduce((s,x)=>s+x.max,0);
+  let h=`${back}<div class="sticky"><div class="row"><h2 style="margin:0;font-size:20px">${name}</h2>${live(st)?`<span class="pill clock" id="tm">80:00</span>`:`<span class="pill" id="pcount" style="background:var(--card2);margin-left:auto">${st.end?`${total(i)} / ${all}`:`${n} of ${L.length} answered`}</span>`}</div>
+  <div class="qnav">${L.map((x,k)=>`<button class="${navCls(x,k,st)}" id="qn${k}" onclick="qJump(${k})" aria-label="Question ${k+1}">${k+1}</button>`).join("")}</div></div>`;
+  if(st.end)h+=i<0?setReport():examReport(i);
+  else h+=`<p class="small">Nothing is marked until you press <b>Submit</b> at the end. Work on paper, then type your answer. You can write 3/4, sqrt(2), pi/3, x^2, or two answers like 2, −5.</p>`;
   let part="";
-  E.q.forEach((q,k)=>{const [lab,c]=partOf(q);
-    if(lab!==part){part=lab;h+=`<div class="sec" style="color:${c}">${lab}</div>`}
-    h+=`<div class="card" id="xq${k}"><div class="row small"><span>Question ${k+1}</span>${X?`<button class="mini" style="margin-left:auto" aria-pressed="${st.f[k]===1}" onclick="flag(${i},${k},1)">🚩 ${st.f[k]===1?"Come back":"Flag"}</button>`:q.tag?`<a href="#/t/${q.tag}" style="color:var(--a);margin-left:auto">${esc(T$(q.tag).t)}</a>`:""}</div><div style="margin:6px 0 10px;font-weight:600">${M(q.q)}</div>`;
-    if(q.t==="MC"){const ch=st.a[k],show=!X&&(ch!==undefined||st.end);
-      h+=q.o.map((o,j)=>`<button class="mc ${show?(j===q.a?"ok":ch===j?"bad":""):ch===j?"sel":""}" onclick="pick(${i},${k},${j})">${"ABCD"[j]}. ${M(o)}</button>`).join("");
-      if(show)h+=`<div class="small" style="margin-top:6px">${ch===q.a?"✓ Correct. ":ch===undefined?"Not answered. Answer: "+"ABCD"[q.a]+". ":"✗ Answer: "+"ABCD"[q.a]+". "}${M(q.w||"")}</div>`}
-    else if(X)h+=`<button class="${st.f[k]===2?"g":""}" onclick="flag(${i},${k},2)">${st.f[k]===2?"✓ Done on paper":"Mark as done on paper"}</button>`;
-    else{const id="e"+i+"_"+k;h+=solBtns(id)+solBlock(id,q.s,q.a,`<div class="row" style="margin-top:8px"><span class="small">Your score:</span>${Array.from({length:MAXP(q)+1},(_,p)=>`<button class="${st.g[k]===p?"pri":""}" onclick="grade(${i},${k},${p})">${p}</button>`).join("")}<span class="small">Not sure? Give yourself the lower one.</span></div>`)}
-    h+=`</div>`});
-  h+=X?`<div class="card"><b>${n} of 20 done</b><p class="small">When you finish you see every solution and score Part B and C yourself.</p><button class="pri" onclick="if(arm(this,'${n<20?`${20-n} not done. Finish anyway?`:"Tap again to finish"}'))finishExam(${i})">Finish the exam</button></div>`
-    :`<div class="card"><div class="small">Your score (multiple choice is automatic, the rest you grade)</div><div class="score">${score(i)}/34</div><button onclick="if(arm(this,'Tap again to clear all answers'))resetExam(${i})">Start this variant over</button></div>`;
+  L.forEach((x,k)=>{if(i>=0){const [lab,c]=partOf(x);if(lab!==part){part=lab;h+=`<div class="sec" style="color:${c}">${lab}</div>`}}h+=st.end?doneCard(i,x,k,st):askCard(i,x,k,st)});
+  if(!st.end)h+=`<div class="card next"><b id="pleft">${leftTxt(L.length-n)}</b><p class="small" style="margin:.3em 0 .6em">After Submit you see the right answer and every step for each mistake.</p><button class="pri wide" id="psub" onclick="pTry(${i},this)">Submit</button></div>`;
+  else if(i>=0)h+=`<div class="card"><button onclick="if(arm(this,'Tap again to clear all answers'))resetExam(${i})">Start this variant over</button></div>`;
   return h}
-function examReport(i){const E=EX()[i],st=exSt(i),mc=E.q.filter((q,k)=>q.t==="MC"&&st.a[k]===q.a).length,left=E.q.filter((q,k)=>q.t!=="MC"&&st.g[k]===undefined).length,used=Math.max(1,Math.round((st.end-st.t0)/6e4));
-  const lost={};E.q.forEach((q,k)=>{const got=q.t==="MC"?+(st.a[k]===q.a):st.g[k];if(got===undefined)return;const d=MAXP(q)-got;if(d)lost[q.tag]=(lost[q.tag]||0)+d});const L=Object.entries(lost).sort((a,b)=>b[1]-a[1]);
-  return `<div class="card" style="border-left:5px solid var(--a)"><b>${left?"Finished. Now score Part B and C":"Your result"}</b><div class="score">${score(i)}/34${left?` <span class="small">so far</span>`:""}</div><div class="small">Multiple choice ${mc}/9 · ${used} min of 80${left?` · ${left} left to score`:""}</div>
-  ${L.length?`<div class="sec">Points you lost</div><div class="obchips">${L.map(([t,p])=>`<button onclick="go('#/t/${t}')">${T$(t).ic} ${esc(T$(t).t)} −${p}</button>`).join("")}</div><button class="pri" style="margin-top:10px" onclick="drillStart(${esc(JSON.stringify(L.map(x=>x[0])))})">▶ Drill what I lost</button>`:""}</div>`}
-function qJump(k){const e=document.getElementById("xq"+k);if(e)window.scrollTo({top:e.getBoundingClientRect().top+scrollY-(document.querySelector(".sticky").offsetHeight+8),behavior:"smooth"})}
-function flag(i,k,v){const st=exSt(i);if(!live(st))return;if(v===2)st.ms[k]=(st.ms[k]||0)+lapse();st.f[k]=st.f[k]===v?0:v;save();keep(render)}
-function pick(i,k,j){const st=exSt(i),q=EX()[i].q[k];
-  if(live(st)){st.ms[k]=(st.ms[k]||0)+lapse();st.a[k]=j;save();keep(render);return}
-  if(st.a[k]!==undefined||st.end)return;rec(q.tag,`e:${i}:${k}`,"MC",j===q.a,lapse());st.a[k]=j;st.best=Math.max(st.best||0,score(i));save();keep(render)}
-function finishExam(i){const st=exSt(i);if(!live(st))return;clearInterval(XIV);st.end=Math.min(Date.now(),st.t0+EXMS);
-  EX()[i].q.forEach((q,k)=>{if(q.t==="MC")rec(q.tag,`e:${i}:${k}`,"MC",st.a[k]===q.a,st.ms[k]||0)});st.best=Math.max(st.best||0,score(i));save();if(location.hash==="#/e/"+i)render()}
-function grade(i,k,p){const st=exSt(i),q=EX()[i].q[k],id="e"+i+"_"+k,ms=st.end&&st.ms?st.ms[k]||0:PEND[id]!==undefined?PEND[id]:lapse();rec(q.tag,`e:${i}:${k}`,q.t,p===MAXP(q),ms);st.g[k]=p;st.best=Math.max(st.best||0,score(i));save();
-  const all=st.end&&EX()[i].q.every((q,k)=>q.t==="MC"||st.g[k]!==undefined);keep(render);if(all){window.scrollTo({top:0,behavior:"smooth"});if(score(i)>=27)party()}}
-function resetExam(i){S.exam[i]={a:{},g:{},best:exSt(i).best};save();render()}
-function keep(fn){const y=scrollY,open=[...document.querySelectorAll(".sol.open")].map(e=>[e.id,[...e.querySelectorAll(".hid")].length]);fn();open.forEach(([id,h])=>{const e=document.getElementById(id);if(e)e.classList.add("open")});window.scrollTo(0,y)}
+const leftTxt=n=>n?`${n} not answered yet`:"All answered";
+function askCard(i,x,k,st){const fl=st.fl&&st.fl[k];
+  return `<div class="card" id="xq${k}"><div class="row small"><span>Question ${k+1}${i<0?` · ${esc(T$(x.t).t)}`:""}</span><button class="mini" style="margin-left:auto" aria-pressed="${!!fl}" onclick="pFlag(${i},${k})">🚩 ${fl?"Come back":"Flag"}</button></div><div class="pq">${M(x.q)}</div>`+
+   (x.k==="MC"?x.o.map((o,j)=>`<button class="mc ${st.a[k]===j?"sel":""}" aria-pressed="${st.a[k]===j}" onclick="pPick(${i},${k},${j})">${AZ[j]}. ${M(o)}</button>`).join("")
+   :`<div class="pw"><input class="pin" aria-label="Your answer to question ${k+1}" placeholder="Your answer" maxlength="160" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" value="${esc(st.w[k]||"")}" oninput="pType(${i},${k},this)" onkeydown="if(event.key==='Enter')this.blur()"><button class="mini ${st.f[k]===2?"g":""}" aria-pressed="${st.f[k]===2}" onclick="pPaper(${i},${k})">${st.f[k]===2?"✓ On paper":"It is on paper"}</button></div>`)+`</div>`}
+function doneCard(i,x,k,st){const m=mark(x,k,st),auto=x.k==="MC"||st.am[k],lost=x.max-gotP(x,k,st);
+  const r={pick:st.a[k]===undefined?-1:st.a[k],typed:(st.w[k]||"").trim(),blank:st.bl[k]},body=rvBody(x,r,m===1?true:m===null?null:false);
+  const learn=`<a class="rvl" href="#/t/${x.t}">Learn: ${esc(T$(x.t).t)} →</a>`;
+  if(m===1&&auto)return `<details class="rvd" id="xq${k}"><summary><span class="rvt ok">✓</span><span class="small">${k+1}</span><span class="rvq">${M(x.q)}</span></summary><div class="in">${body}${learn}</div></details>`;
+  const mk=x.k==="MC"?"":`<div class="rvg">${m===null?`<p><b>Compare it yourself.</b> ${r.typed?"What you typed does not match letter by letter. The same value in another form is right.":"Check your paper against the steps."}</p>`:""}<div class="row"><span class="small">${i<0?"Mark it:":"Your points:"}</span>${i<0?[[0,"Missed / unsure"],[1,"I got it"]].map(([p,t])=>`<button class="${st.g[k]===p?"pri":""}" aria-pressed="${st.g[k]===p}" onclick="pGrade(${i},${k},${p})">${t}</button>`).join(""):Array.from({length:x.max+1},(_,p)=>`<button class="${st.g[k]===p?"pri":""}" aria-pressed="${st.g[k]===p}" onclick="pGrade(${i},${k},${p})">${p}</button>`).join("")}</div>${i>=0&&m===null?`<p class="small">Not sure? Take the lower one.</p>`:m===0&&r.typed?`<p class="small">${i<0?"Only a small slip in typing? You can change it.":"Right method, small slip? You can give yourself part of the points."}</p>`:""}</div>`;
+  return `<div class="card rv ${m===1?"ok":m===null?"mid":"no"}" id="xq${k}"><div class="row small"><span class="rvt ${m===1?"ok":m===null?"mid":"no"}">${m===1?"✓ Right":m===null?"Compare":r.blank||(x.k==="MC"&&r.pick<0)?"Not answered":gotP(x,k,st)?"Partly right":"✗ Wrong"}</span><span>Question ${k+1}</span>${i>=0&&lost&&m!==null?`<span style="margin-left:auto">−${lost} pt${lost>1?"s":""}</span>`:""}</div><div class="pq">${M(x.q)}</div>${body}${mk}${learn}</div>`}
+/* small updates while working: no redraw, so the keyboard and the scroll position stay */
+function pSync(i,k){const {x:L,st}=P(i),n=L.filter((x,k)=>hasAns(x,k,st)).length,b=document.getElementById("qn"+k),c=document.getElementById("pcount"),l=document.getElementById("pleft");if(b)b.className=navCls(L[k],k,st);if(c)c.textContent=`${n} of ${L.length} answered`;if(l)l.textContent=leftTxt(L.length-n)}
+function pTime(st,k){st.ms[k]=Math.min((st.ms[k]||0)+lapse(),6e5);Q0=Date.now()}
+function pPick(i,k,j){const {st}=P(i);if(st.end)return;pTime(st,k);if(st.a[k]===j)delete st.a[k];else st.a[k]=j;save();[...document.querySelectorAll(`#xq${k} .mc`)].forEach((b,q)=>{b.classList.toggle("sel",st.a[k]===q);b.setAttribute("aria-pressed",st.a[k]===q)});pSync(i,k)}
+function pType(i,k,el){const {st}=P(i);if(st.end)return;if(st.ms[k]===undefined)pTime(st,k);else Q0=Date.now();st.w[k]=el.value;delete st.g[k];save();pSync(i,k)}
+function pFlag(i,k){const {st}=P(i);if(st.end)return;st.fl=st.fl||{};st.fl[k]=st.fl[k]?0:1;if(st.f[k]===1)st.f[k]=0;save();const b=document.querySelector(`#xq${k} .mini`);b.textContent="🚩 "+(st.fl[k]?"Come back":"Flag");b.setAttribute("aria-pressed",!!st.fl[k]);pSync(i,k)}
+function pPaper(i,k){const {st}=P(i);if(st.end)return;if(st.f[k]!==2)pTime(st,k);st.f[k]=st.f[k]===2?0:2;save();const b=document.querySelector(`#xq${k} .pw .mini`);b.textContent=st.f[k]===2?"✓ On paper":"It is on paper";b.classList.toggle("g",st.f[k]===2);b.setAttribute("aria-pressed",st.f[k]===2);pSync(i,k)}
+function pTry(i,b){const {x:L,st}=P(i),n=L.filter((x,k)=>!hasAns(x,k,st)).length;if(n&&!arm(b,`${n} not answered. Submit anyway?`))return;pSubmit(i)}
+function pRec(x,k,st,ok){if(x.again)return;const [kind,t,j]=x.id.split(":");if(kind==="c")(S.quiz[t]=S.quiz[t]||{})[j]=ok?1:0;if(kind==="h")(S.hw[t]=S.hw[t]||{})[j]=ok?1:0;rec(x.t,x.id,x.k,!!ok,st.ms[k]||0)}
+function pSubmit(i){const {x:L,st}=P(i);if(st.end)return;clearInterval(XIV);
+  if(i<0)st.rd=TOPICS.filter(t=>isReady(t.id)).map(t=>t.id);
+  L.forEach((x,k)=>{if(x.k!=="MC"){const w=(st.w[k]||"").trim();
+      if(w&&same(w,x.a)){st.g[k]=x.max;st.am[k]=1}
+      else if(w&&same.known(w,x.a))st.g[k]=0;
+      else if(!w&&st.f[k]!==2&&st.g[k]===undefined){st.g[k]=0;st.bl[k]=1}}});
+  st.end=live(st)?Math.min(Date.now(),st.t0+EXMS):Date.now();
+  L.forEach((x,k)=>pRec(x,k,st,mark(x,k,st)===1)); /* not compared yet counts as not known */
+  if(i>=0)st.best=Math.max(st.best||0,total(i));save();
+  if(location.hash===(i<0?"#/drill":"#/e/"+i)){render();if(i>=0?total(i)>=27:L.every((x,k)=>mark(x,k,st)===1))party()}}
+function pGrade(i,k,p){const {x:L,st}=P(i),x=L[k];if(!st.end)return;st.g[k]=p;pRec(x,k,st,p===x.max);if(i>=0)st.best=Math.max(st.best||0,total(i));save();keep(render)}
+function reportTop(L,st){const c=[0,0,0];L.forEach((x,k)=>{const m=mark(x,k,st);c[m===1?0:m===0?1:2]++});const f=L.findIndex((x,k)=>mark(x,k,st)!==1);
+  return {c,html:`<div class="rvn"><span class="ok">✓ ${c[0]} right</span><span class="no">✗ ${c[1]} wrong</span>${c[2]?`<span class="mid">${c[2]} to compare</span>`:""}</div>${f>=0?`<button class="pri" onclick="qJump(${f})">Go to the first mistake ↓</button>`:""}`}}
+function examReport(i){const {x:L,st}=P(i),R=reportTop(L,st),mc=L.filter((x,k)=>x.k==="MC"&&st.a[k]===x.ai).length,used=st.t0?Math.max(1,Math.round((st.end-st.t0)/6e4)):0;
+  const lost={};L.forEach((x,k)=>{if(mark(x,k,st)===null)return;const d=x.max-gotP(x,k,st);if(d)lost[x.t]=(lost[x.t]||0)+d});const Z=Object.entries(lost).sort((a,b)=>b[1]-a[1]);
+  return `<div class="card" style="border-left:5px solid var(--a)"><b>Your result</b><div class="score">${total(i)}/34${R.c[2]?` <span class="small">so far</span>`:""}</div><div class="small">Multiple choice ${mc}/9${used?` · ${used} min of 80`:""}</div>${R.html}
+  ${R.c[2]?`<p class="small">Yellow questions: compare your answer with the steps and give yourself the points.</p>`:""}${Z.length?`<div class="sec">Points you lost</div><div class="obchips">${Z.map(([t,p])=>`<button onclick="go('#/t/${t}')">${T$(t).ic} ${esc(T$(t).t)} −${p}</button>`).join("")}</div><button style="margin-top:10px" onclick="drillStart(${esc(JSON.stringify(Z.map(x=>x[0])))})">▶ Drill what I lost</button>`:""}</div>`}
+function qJump(k){const e=document.getElementById("xq"+k);if(!e)return;if(e.tagName==="DETAILS")e.open=true;window.scrollTo({top:e.getBoundingClientRect().top+scrollY-(document.querySelector(".sticky").offsetHeight+8),behavior:"smooth"})}
+function resetExam(i){S.exam[i]={best:exSt(i).best};save();render()}
+function keep(fn){const y=scrollY,open=[...document.querySelectorAll(".sol.open,.rvd[open]")].map(e=>e.id);fn();open.forEach(id=>{const e=document.getElementById(id);if(e){if(e.tagName==="DETAILS")e.open=true;else e.classList.add("open")}});window.scrollTo(0,y)}
 
 /* ---------- weak list ---------- */
 const allItems=()=>buildPool(TOPICS.map(t=>t.id));
@@ -70,44 +101,32 @@ function weakView(){
   const w=byPts(weakIds()),r=byPts(TOPICS.filter(t=>isReady(t.id)).map(t=>t.id)),m=mistakes().size;
   const row=id=>{const s=tstat(id),t=T$(id),p=Math.round(WT[id]||0);return `<div class="card slim"><div class="row"><b>${t.ic} ${esc(t.t)}</b><span style="margin-left:auto">${badge(id)}</span></div><div class="small">${p?`about ${p} of 34 points · `:""}${s.n?`${s.right} of last ${s.n} right${s.slow?`, ${s.slow} slow`:""}`:"no answers yet"}${isReady(id)?"":` · ${toGreen(s)}`}</div><div class="row" style="margin-top:8px"><button onclick="go('#/t/${id}')">Learn</button><button class="pri" onclick="drillStart(['${id}'])">Drill</button></div></div>`};
   return `<h2>🎯 Weak topics <span class="small">(Zəif mövzular)</span></h2><p class="small">Biggest points first. A topic turns <b style="color:#52e0a0">Ready</b> after at least 4 answers that are 80% right and not slow. Not sure or not tried yet means <b style="color:#ff6b81">Weak</b>.</p>
-  <div class="card"><b>${w.length} weak · ${r.length} ready</b><div class="bar" style="margin:8px 0"><i style="width:${Math.round(100*r.length/TOPICS.length)}%"></i></div><div class="row">${w.length?`<button class="pri" onclick="drillStart()">▶ Drill weak topics</button>`:""}${m?`<button onclick="drillMistakes()">🔁 Redo my mistakes (${m})</button>`:""}</div></div>`+w.map(row).join("")+(r.length?`<div class="sec">Ready</div>`+r.map(row).join(""):"")}
+  <div class="card"><b>${w.length} weak · ${r.length} ready</b><div class="bar" style="margin:8px 0"><i style="width:${Math.round(100*r.length/TOPICS.length)}%"></i></div><div class="row">${S.set&&begun(fixSt(S.set))?`<button class="pri" onclick="go('#/drill')">Continue: ${esc(S.set.n)}</button>`:""}${w.length?`<button class="pri" onclick="drillStart()">▶ Drill weak topics</button>`:""}${m?`<button onclick="drillMistakes()">🔁 Redo my mistakes (${m})</button>`:""}</div></div>`+w.map(row).join("")+(r.length?`<div class="sec">Ready</div>`+r.map(row).join(""):"")}
 
-/* ---------- drill ---------- */
-let DR=null;
-function buildPool(tids){const p=[];tids.forEach(t=>{const T=T$(t);(T.check||[]).forEach((c,j)=>p.push({t,id:`c:${t}:${j}`,k:"check",q:c.q,a:c.a,steps:c.s?[c.s]:[]}));(T.hw||[]).forEach((e,j)=>p.push({t,id:`h:${t}:${j}`,k:"hw",q:e.q,a:e.a,steps:e.s}))});
-  EX().forEach((E,ei)=>{if(live(exSt(ei)))return;E.q.forEach((q,k)=>{if(tids.includes(q.tag))p.push({t:q.tag,id:`e:${ei}:${k}`,k:q.t,q:q.q,o:q.o,ai:q.a,a:q.t==="MC"?null:q.a,w:q.w,steps:q.s})})});
-  BANK.forEach(q=>{if(!tids.includes(q.tag))return;const o=shuf([0,1,2,3]);p.push({t:q.tag,id:"p:"+q.id,k:"MC",q:q.q,o:o.map(i=>q.o[i]),n:o.map(i=>q.n[i]),ai:o.indexOf(0),w:q.w})});return p}
+/* ---------- question sets (drill, quick check, homework) ---------- */
+function buildPool(tids,every){const p=[];tids.forEach(t=>{const T=T$(t);(T.check||[]).forEach((c,j)=>p.push({t,id:`c:${t}:${j}`,k:"check",q:c.q,a:c.a,steps:c.s?[c.s]:[]}));(T.hw||[]).forEach((e,j)=>p.push({t,id:`h:${t}:${j}`,k:"hw",q:e.q,a:e.a,steps:e.s}))});
+  EX().forEach((E,ei)=>{if(!every&&begun(exSt(ei)))return;exItems(ei).forEach(x=>{if(tids.includes(x.t))p.push(x)})});
+  BANK.forEach(q=>{if(!tids.includes(q.tag))return;const o=shuf([0,1,2,3]);p.push({t:q.tag,id:"p:"+q.id,k:"MC",q:q.q,o:o.map(i=>q.o[i]),n:o.map(i=>q.n[i]),ai:o.indexOf(0),w:q.w,ord:o,src:q})});return p}
 /* missed before first, then new questions, then ones already answered right; topics take turns */
 function drillPick15(pool,n){const st={};TOPICS.forEach(t=>((S.stat[t.id]||{}).r||[]).forEach(x=>st[x.id]=x.ok&&!x.slow?1:-1));
   const g={};pool.map(x=>[st[x.id]===-1?0:st[x.id]===1?2:1,Math.random(),x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(([,,x])=>(g[x.t]=g[x.t]||[]).push(x));
   const ks=byPts(Object.keys(g)),out=[];while(out.length<n&&ks.some(k=>g[k].length))for(const k of ks)if(g[k].length&&out.length<n)out.push(g[k].shift());return out}
-function drillGo(list){DR=list.length?{list,i:0,ph:"q",t0:0,ok:0,n:0,rd:TOPICS.filter(t=>isReady(t.id)).map(t=>t.id)}:{ph:"none"};if(location.hash==="#/drill")render();else go("#/drill")}
+function drillGo(list,name,again){S.set={n:name||"Drill",q:list.map(x=>x.ord?[x.id,x.ord,again||0]:[x.id,0,again||0])};fixSt(S.set);save();if(location.hash==="#/drill")render();else go("#/drill")}
 function drillStart(tids){const t=tids&&tids.length?tids:weakIds();drillGo(drillPick15(buildPool(t),12))}
-function drillMistakes(){const m=mistakes();drillGo(shuf(allItems().filter(x=>m.has(x.id))).slice(0,12))}
-function drillView(){
-  if(!DR)return `<h2>🎯 Drill</h2><button class="pri" onclick="drillStart()">▶ Drill weak topics</button>`;
-  if(DR.ph==="none")return `<h2>🎯 Nothing to drill here</h2><p>All clear. Try a final in exam mode.</p><a class="back" href="#/exams">Go to the finals →</a>`;
-  if(DR.ph==="end"){const ids=[...new Set(DR.list.map(x=>x.t))],nw=ids.filter(t=>isReady(t)&&!DR.rd.includes(t));
-    return `<h2>${DR.ok===DR.n?"Perfect round":"Round done"}: ${DR.ok} of ${DR.n}</h2>${nw.length?`<p style="color:var(--g)"><b>New green topics: ${nw.map(t=>esc(T$(t).t)).join(", ")}</b></p>`:""}`+ids.map(t=>{const s=tstat(t);return `<div class="card slim"><div class="row"><b>${T$(t).ic} ${esc(T$(t).t)}</b><span style="margin-left:auto">${badge(t)}</span></div>${isReady(t)?"":`<div class="small">${toGreen(s)}</div>`}</div>`}).join("")+`<div class="row"><button class="pri" onclick="drillStart(${esc(JSON.stringify(ids.filter(t=>!isReady(t))))})">▶ Next round</button><button onclick="go('#/weak')">Weak list</button></div>`}
-  const x=DR.list[DR.i],T=T$(x.t);if(DR.ph==="q"&&!DR.t0)DR.t0=Date.now();
-  let h=`<div class="row"><a class="back" href="#/weak">← stop</a><span class="small" style="margin-left:auto">${DR.i+1} / ${DR.list.length}</span></div><div class="bar" style="height:6px;margin:8px 0 12px"><i style="width:${100*DR.i/DR.list.length}%"></i></div><div class="small">${T.ic} ${esc(T.t)}${x.again?" · second try":""}</div><div class="card drill"><div class="dq">${M(x.q)}</div>`;
-  if(x.k==="MC"){h+=x.o.map((o,j)=>{const c=DR.ph==="q"?"":(j===x.ai?"ok":DR.pick===j?"bad":"");return `<button class="mc ${c}" ${DR.ph==="q"?"":"disabled"} onclick="drillPick(${j})">${"ABCD"[j]}. ${M(o)}</button>`}).join("");
-    if(DR.ph==="a"){const ok=DR.pick===x.ai;h+=`<div class="obfb ${ok?"ok":"no"}"><b>${ok?"✓ Correct":DR.pick<0?"Here is how:":"✗ Not quite"}</b>${!ok&&x.n&&x.n[DR.pick]?`<div>${M(x.n[DR.pick])}</div>`:""}<div>${M(x.w||"")}</div></div><button class="pri wide" onclick="drillNext()">Next →</button>`}
-    else h+=`<button class="wide" onclick="drillPick(-1)">Not sure</button>`}
-  else if(DR.ph==="q")h+=`<p class="small">Work it out on paper first.</p><button class="pri wide" onclick="drillReveal()">Show answer</button>`;
-  else h+=`<div class="sol open">${(x.steps||[]).map(s=>`<p>${M(s)}</p>`).join("")}<span class="ans">${M(x.a)}</span></div><div class="two"><button class="g" onclick="drillMark(1)">Got it</button><button class="r" onclick="drillMark(0)">Missed / unsure</button></div>`;
-  return h+`</div><p class="small keys">${x.k==="MC"?"Keys: A–D answer, Enter next":"Keys: Enter shows the answer, then G = got it, M = missed"}</p>`}
-function drillRes(ok,ms){const x=DR.list[DR.i];if(!x.again){rec(x.t,x.id,x.k,ok,ms);DR.n++;if(ok)DR.ok++;
-  else DR.list.splice(Math.min(DR.i+4,DR.list.length),0,Object.assign({},x,{again:1}))}} /* a miss comes back once; the second try does not hide the miss */
-function drillPick(j){if(!DR||DR.ph!=="q")return;const x=DR.list[DR.i];DR.pick=j;DR.ph="a";drillRes(j===x.ai,Math.min(Date.now()-DR.t0,6e5));keep(render);const f=document.querySelector(".drill .pri");if(f)f.scrollIntoView({block:"nearest",behavior:"smooth"})}
-function drillReveal(){if(DR.ph!=="q")return;DR.ms=Math.min(Date.now()-DR.t0,6e5);DR.ph="a";keep(render)}
-function drillMark(v){if(DR.ph!=="a")return;drillRes(v===1,DR.ms||0);drillNext()}
-function drillNext(){DR.i++;DR.t0=0;DR.pick=undefined;DR.ms=0;DR.ph=DR.i>=DR.list.length?"end":"q";render()}
+function drillMistakes(){const m=mistakes();drillGo(shuf(allItems().filter(x=>m.has(x.id))).slice(0,12),"My mistakes")}
+function checkStart(t){drillGo(buildPool([t]).filter(x=>x.k==="check"),"Quick check")}
+function hwStart(t){drillGo(drillPick15(buildPool([t]).filter(x=>x.k==="hw"),6),"Homework set")}
+/* the same questions again: practice only, a second try does not hide the miss */
+function redoMissed(){const {x:L,st}=P(-1);drillGo(shuf(L.filter((x,k)=>mark(x,k,st)!==1)),"Second try",1)}
+function drillView(){const back=`<a class="back" href="#/weak">← weak topics</a>`;
+  if(!S.set)return `<h2>🎯 Drill</h2><button class="pri" onclick="drillStart()">▶ Drill weak topics</button>`;
+  if(!setItems().length)return `<h2>🎯 Nothing to drill here</h2><p>All clear. Try a final in exam mode.</p><a class="back" href="#/exams">Go to the finals →</a>`;
+  return paperView(-1,esc(S.set.n),back)}
+function setReport(){const {x:L,st}=P(-1),R=reportTop(L,st),ids=[...new Set(L.map(x=>x.t))],nw=ids.filter(t=>isReady(t)&&!(st.rd||[]).includes(t)),weak=ids.filter(t=>!isReady(t)),miss=R.c[1]+R.c[2];
+  return `<div class="card" style="border-left:5px solid var(--a)"><b>${miss?"Your result":"Perfect round"}</b><div class="score">${R.c[0]}/${L.length}</div>${R.html}${R.c[2]?`<p class="small">Yellow questions: compare your answer with the steps, then mark them. Until then they count as not known.</p>`:""}${nw.length?`<p style="color:var(--g)"><b>New green topics: ${nw.map(t=>esc(T$(t).t)).join(", ")}</b></p>`:""}
+  <div class="row" style="margin-top:10px">${miss?`<button onclick="redoMissed()">🔁 Try the ${miss} missed again</button>`:""}${weak.length?`<button onclick="drillStart(${esc(JSON.stringify(weak))})">▶ Next round</button>`:""}<button onclick="go('#/weak')">Weak list</button></div></div>`}
 document.addEventListener("keydown",ev=>{if(OB||ev.ctrlKey||ev.metaKey||ev.altKey||ev.repeat)return;const k=ev.key.toLowerCase(),h=location.hash,f=document.activeElement;
-  if(h==="#/drill"&&DR&&DR.list&&DR.ph!=="end"){const x=DR.list[DR.i],mc=x.k==="MC",m={a:0,b:1,c:2,d:3}[k];
-    if(DR.ph==="q"){if(mc&&m!==undefined)drillPick(m);else if(!mc&&k==="enter"){ev.preventDefault();drillReveal()}}
-    else if(mc&&(k==="enter"||k==="arrowright")){ev.preventDefault();drillNext()}else if(!mc&&(k==="g"||k==="m"))drillMark(k==="g"?1:0)}
-  else if(h==="#/fm"&&FT&&FT.i<FT.q.length&&k==="enter"&&!(f&&f.tagName==="BUTTON")){ev.preventDefault();fmStep()}});
+  if(h==="#/fm"&&FT&&FT.i<FT.q.length&&k==="enter"&&!(f&&f.tagName==="BUTTON")){ev.preventDefault();fmStep()}});
 
 /* ---------- formulas ---------- */
 const FLIST=()=>TOPICS.flatMap(T=>(T.formulas||[]).map((f,j)=>({t:T.id,id:T.id+":"+j,f})).filter(x=>/[=⟺⟹]/.test(x.f.f)&&!/theorem/i.test(x.f.f)));

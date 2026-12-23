@@ -71,17 +71,17 @@ svg{max-width:100%;height:auto;display:block;margin:8px auto;background:#0e0c24;
 table.t{border-collapse:collapse;width:100%;font-size:14px}table.t td,table.t th{border:1px solid var(--line);padding:5px 6px;text-align:center}table.t th{background:var(--card2)}
 .small{font-size:13px;color:var(--dim)}
 </style>
-<link rel="stylesheet" href="check.css?v=7">
-<link rel="stylesheet" href="extra.css?v=7">
+<link rel="stylesheet" href="check.css?v=8">
+<link rel="stylesheet" href="extra.css?v=8">
 </head>
 <body>
 <div id="app"></div>
 <div class="play" id="play"><button onclick="Sp.toggle()" id="ppb">⏸ Pause</button><button onclick="Sp.stop()">⏹ Stop</button></div>
 <nav id="nav"></nav>
-<script src="data1.js?v=7"></script>
-<script src="data2.js?v=7"></script>
-<script src="data3.js?v=7"></script><script src="data4.js?v=7"></script><script src="data5.js?v=7"></script>
-<script src="exams.js?v=7"></script>
+<script src="data1.js?v=8"></script>
+<script src="data2.js?v=8"></script>
+<script src="data3.js?v=8"></script><script src="data4.js?v=8"></script><script src="data5.js?v=8"></script>
+<script src="exams.js?v=8"></script>
 <script>
 "use strict";
 /* ---------- helpers ---------- */
@@ -94,7 +94,7 @@ function M(s){ /* mini math markup -> html */
     s=s.replace(/√\{([^{}]*)\}/g,'<span class="rt">√<span>$1</span></span>');
     s=s.replace(/\^\{([^{}]*)\}/g,'<sup>$1</sup>').replace(/_\{([^{}]*)\}/g,'<sub>$1</sub>');
   }
-  s=s.replace(/\^(-?[0-9a-zA-Z])/g,'<sup>$1</sup>').replace(/_([0-9a-zA-Z∞])/g,'<sub>$1</sub>');
+  s=s.replace(/\^(-?[0-9a-zA-Z])/g,'<sup>$1</sup>').replace(/_([0-9]+|[a-zA-Z∞])/g,'<sub>$1</sub>');
   return s.replace(/\n/g,"<br>");
 }
 function speakable(s){
@@ -117,7 +117,7 @@ S.stat=S.stat||{};S.hw=S.hw||{};
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 /* ---- hidden answer tracking: how fast and how right, per topic. No timer is ever shown while working. ----
    A topic is READY (green) only when its last 8 answers (at least 4) are 80%+ right AND not slow. Anything else, including no data or unsure, is WEAK (red). */
-const LIM={check:25e3,hw:15e4,MC:6e4,SR:2e5,AM:26e4};
+const LIM={check:6e4,hw:15e4,MC:6e4,SR:2e5,AM:26e4};
 let Q0=Date.now();const PEND={};
 const lapse=()=>Math.min(Date.now()-Q0,6e5);
 function rec(tid,id,kind,ok,ms){if(!tid)return;const was=isReady(tid);const st=S.stat[tid]=S.stat[tid]||{r:[]};st.r=st.r.filter(x=>x.id!==id);st.r.push({id,ok:ok?1:0,slow:ms>LIM[kind]?1:0,t:Math.round(ms/1000),k:kind});st.r=st.r.slice(-12);save();if(!was&&isReady(tid))becameReady(tid)}
@@ -229,7 +229,7 @@ function render(){
   else if(v==="plan")A.innerHTML=planView();
   else A.innerHTML=homeView();
   nav(v);window.scrollTo(0,0);
-  if(v==="e")examTick(+h[1]);
+  clearInterval(XIV);if(v==="e"&&EX()[+h[1]])examTick(+h[1]);
   if(v==="t")labDraw();
 }
 function nav(v){
@@ -281,15 +281,14 @@ function topicView(id){
   if(T.steps&&T.steps.length)h+=sec("🪜","How to solve it, step by step",`<ol style="padding-left:20px;margin:6px 0">${T.steps.map(s=>`<li style="margin:6px 0">${M(s)}</li>`).join("")}</ol>`,true,"ss");
   if(T.ex&&T.ex.length)h+=sec("✍️","Worked examples (tap to see the solution)",T.ex.map(e=>{const k=sid();return `<div class="ex"><div class="q">${M(e.q)}</div><div style="margin-top:6px">${solBtns(k)}</div>${solBlock(k,e.s,e.a)}</div>`}).join(""),false,"sx");
   if(T.traps&&T.traps.length)h+=sec("⚠️","Traps people fall into",T.traps.map(x=>`<div class="trap">${M(x)}</div>`).join(""),true,"st");
-  if(T.hw&&T.hw.length)h+=sec("📚","From your homework (medium / hard)",`<p class="small">Try each one on paper first, then open the solution. Easy repeats are skipped on purpose.</p>`+T.hw.map((e,j)=>{const k=sid(),H=(S.hw[T.id]||{})[j];return `<div class="ex hw"><div class="q">${M(e.q)}${e.n?`<span class="tag">${esc(e.n)}</span>`:""}</div><div style="margin-top:6px">${solBtns(k)}</div>${solBlock(k,e.s,e.a,`<div class="row" style="margin-top:8px"><button class="g" onclick="hmark('${T.id}',${j},1,this,'${k}')">I solved it</button><button class="r" onclick="hmark('${T.id}',${j},0,this,'${k}')">Missed / unsure</button> <span class="small">${H===1?"✓ solved":H===0?"✗ review":""}</span></div>`)}</div>`}).join(""),false,"sh");
-  if(T.check&&T.check.length){const Q=S.quiz[T.id]||{};h+=sec("✅","Quick check — answer in your head, then flip",T.check.map((c,j)=>{const k=sid();return `<div class="ex" style="border-left-color:var(--g)"><div class="q">${M(c.q)}</div><button style="margin-top:6px" onclick="tog('${k}')">Flip</button><div class="sol" id="${k}"><p><span class="ans">${M(c.a)}</span></p>${c.s?`<p class="small">${M(c.s)}</p>`:""}<div class="row"><button class="g" onclick="qmark('${T.id}',${j},1,this,'${k}')">I got it</button><button class="r" onclick="qmark('${T.id}',${j},0,this,'${k}')">Missed it</button> <span class="small">${Q[j]===1?"✓ got it":Q[j]===0?"✗ review":""}</span></div></div></div>`}).join(""),true,"sc")}
+  if(T.hw&&T.hw.length)h+=sec("📚","From your homework (medium / hard)",`<p class="small">Try each one on paper first, then open the solution. Easy repeats are skipped on purpose.</p><button style="margin-bottom:6px" onclick="hwStart('${T.id}')">▶ Answer some as a set, one Submit at the end</button>`+T.hw.map((e,j)=>{const k=sid(),H=(S.hw[T.id]||{})[j];return `<div class="ex hw"><div class="q">${M(e.q)}${e.n?`<span class="tag">${esc(e.n)}</span>`:""}</div><div style="margin-top:6px">${solBtns(k)}</div>${solBlock(k,e.s,e.a,`<div class="row" style="margin-top:8px"><button class="g" onclick="hmark('${T.id}',${j},1,this,'${k}')">I solved it</button><button class="r" onclick="hmark('${T.id}',${j},0,this,'${k}')">Missed / unsure</button> <span class="small">${H===1?"✓ solved":H===0?"✗ review":""}</span></div>`)}</div>`}).join(""),false,"sh");
+  if(T.check&&T.check.length){const Q=S.quiz[T.id]||{},v=T.check.map((c,j)=>Q[j]).filter(x=>x!==undefined);h+=sec("✅","Quick check",`<p class="small">${T.check.length} short questions on one page. Answer all, press Submit, then see every mistake with the steps.${v.length?` Last time: <b>${v.filter(x=>x===1).length} of ${v.length} right</b>.`:""}</p><button class="pri wide" onclick="checkStart('${T.id}')">▶ Start the quick check</button>`,true,"sc")}
   h+=`<div class="card next"><b>Ready to prove it?</b><div class="small">4 good answers turn this topic green.</div><button class="pri wide" onclick="drillStart(['${T.id}'])">▶ Drill this topic</button></div>`;
   const nx=TOPICS[i+1],pv=TOPICS[i-1];
   h+=`<div class="row" style="margin:16px 0;justify-content:space-between">${pv?`<button onclick="go('#/t/${pv.id}')">← ${esc(pv.t.slice(0,22))}</button>`:"<span></span>"}${nx?`<button class="pri" onclick="go('#/t/${nx.id}')">Next: ${esc(nx.t.slice(0,22))} →</button>`:""}</div>`;
   return h
 }
 function markDone(id){S.done[id]=!S.done[id];save();render()}
-function qmark(id,j,v,b,k){(S.quiz[id]=S.quiz[id]||{})[j]=v;rec(id,`c:${id}:${j}`,"check",v===1,PEND[k]!==undefined?PEND[k]:lapse());Q0=Date.now();save();b.parentNode.querySelector("span").textContent=v?"✓ got it":"✗ review"}
 function hmark(id,j,v,b,k){(S.hw[id]=S.hw[id]||{})[j]=v;rec(id,`h:${id}:${j}`,"hw",v===1,PEND[k]!==undefined?PEND[k]:lapse());Q0=Date.now();save();b.parentNode.querySelector("span").textContent=v?"✓ solved":"✗ review"}
 function listenTopic(id){
   const T=TOPICS.find(x=>x.id===id),L=[];
@@ -301,10 +300,12 @@ function listenTopic(id){
   L.push("End of topic. Great job.");Sp.say(L)
 }
 </script>
-<script src="bank.js?v=7"></script>
-<script src="practice.js?v=7"></script>
-<script src="check.js?v=7"></script>
-<script src="labs.js?v=7"></script>
+<script src="bank.js?v=8"></script>
+<script src="explain.js?v=8"></script>
+<script src="review.js?v=8"></script>
+<script src="practice.js?v=8"></script>
+<script src="check.js?v=8"></script>
+<script src="labs.js?v=8"></script>
 <script>
 render();
 if(!S.user)obOpen(false);

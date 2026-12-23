@@ -1,6 +1,6 @@
 "use strict";
 /* Welcome screen + adaptive level check. Uses the helpers from index.html (S, save, rec, M, esc, TOPICS, EX, go, render, drillStart). */
-const VERS=7,OBMIN=8,OBMAX=10;
+const VERS=8,OBMIN=8,OBMAX=10;
 const LV=[null,
   {n:"Warm-up",name:"Starter",c:"#ff6b81",msg:"Start with the basics. They are the fastest points to win."},
   {n:"Basic",name:"Building",c:"#ff9e5e",msg:"The basics are coming together. Close the gaps below first."},
@@ -39,43 +39,38 @@ function obOpen(retake){
   e.innerHTML=`<div class="obsym" aria-hidden="true">${OBSYM}</div><div class="obwrap" id="obw"></div>`;
   document.body.appendChild(e);document.documentElement.classList.add("obon");["app","nav"].forEach(i=>byId(i).inert=true);obDraw()}
 function obClose(then){
-  if(!OB)return;clearTimeout(OB.tm);OB=null;const e=byId("ob");document.documentElement.classList.remove("obon");["app","nav"].forEach(i=>byId(i).inert=false);
+  if(!OB)return;clearTimeout(OB.tm);obRec();OB=null;const e=byId("ob");document.documentElement.classList.remove("obon");["app","nav"].forEach(i=>byId(i).inert=false);
   if(e){e.id="obgone";e.inert=true;setTimeout(()=>e.remove(),240)}
   if(then)then();else render()}
 /* swap the card: short fade out, then the new one comes in. The background is never redrawn, so it keeps floating. */
 function obSwap(){if(!OB||OB.busy)return;const c=byId("obw").firstElementChild;if(!c)return obDraw();OB.busy=true;c.classList.add("out");setTimeout(()=>{if(OB){OB.busy=false;obDraw()}},150)}
 function obDraw(){
-  const w=byId("obw"),v={name:obNameView,intro:obIntroView,q:obQView,res:obResView}[OB.ph]();w.innerHTML=v;byId("ob").scrollTop=0;
+  const w=byId("obw"),v={name:obNameView,intro:obIntroView,q:obQView,sub:obSubView,res:obResView}[OB.ph]();w.innerHTML=v;byId("ob").scrollTop=0;
   const inp=byId("obname"),card=w.firstElementChild;
   if(inp&&matchMedia("(hover:hover)").matches){inp.focus();inp.select()}else{card.tabIndex=-1;card.focus({preventScroll:true})}
   if(OB.ph==="q")OB.t0=Date.now();
   if(OB.ph==="res")requestAnimationFrame(()=>requestAnimationFrame(()=>{const r=byId("obladder");if(r)r.classList.add("go")}))}
 function obNameView(){return `<div class="obcard hello"><div class="oblogo">π</div><h1><span>Pre-Calc</span> <span>Final</span> <span>Guide</span></h1><div class="late"><label for="obname" class="dim">Welcome! What should I call you?</label><input id="obname" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Your username" value="${esc(S.user||"")}"><button class="pri wide" data-main onclick="obName()">Continue →</button></div></div>`}
-function obIntroView(){return `<div class="obcard in"><div class="obhi">👋</div><h1>Hi, ${esc(S.user)}!</h1><p>Quick level check: <b>${OBMIN} to ${OBMAX} questions</b>, about 5 minutes. It starts ${startLevel()>1?"near your last level":"easy"} and follows you: right answers make it harder, wrong ones make it easier.</p><p class="dim">At the end you get your level and what to work on. If you don't know one, press <b>Not sure</b>. Guessing hides your weak spots.</p><button class="pri wide" data-main onclick="obStart()">Start →</button><button class="ghost wide" onclick="obClose()">Skip for now</button><p class="small keys"><kbd>A</kbd>–<kbd>D</kbd> or <kbd>↑</kbd><kbd>↓</kbd> choose · <kbd>Enter</kbd> check and next</p></div>`}
+function obIntroView(){return `<div class="obcard in"><div class="obhi">👋</div><h1>Hi, ${esc(S.user)}!</h1><p>Quick level check: <b>${OBMIN} to ${OBMAX} questions</b>, about 5 minutes. It starts ${startLevel()>1?"near your last level":"easy"} and follows your level.</p><p class="dim">Nothing is marked while you answer. After <b>Submit</b> you get your level, every mistake and how to solve it. If you don't know one, press <b>Not sure</b>. Guessing hides your weak spots.</p><button class="pri wide" data-main onclick="obStart()">Start →</button><button class="ghost wide" onclick="obClose()">Skip for now</button><p class="small keys"><kbd>A</kbd>–<kbd>D</kbd> or <kbd>↑</kbd><kbd>↓</kbd> choose · <kbd>Enter</kbd> next</p></div>`}
 function obName(){const i=byId("obname"),v=i.value.trim();if(!v){obShake();i.focus();return}S.user=v.slice(0,24);save();i.blur();OB.ph="intro";obSwap()}
 function obShake(){const c=byId("obw").firstElementChild;c.classList.remove("hello","in","shake");void c.offsetWidth;c.classList.add("shake")}
 const startLevel=()=>S.check&&S.check.lv?Math.max(1,Math.min(3,S.check.lv-1)):1;
 function obStart(){if(OB.busy)return;OB.res=[];OB.used=[];OB.start=startLevel();OB.ph="q";obLoad();obSwap()}
 function obLoad(){OB.q=pickQ(nextLevel(OB.res,OB.start),OB.used);OB.used.push(OB.q.tag);OB.sel=-1;OB.done=false;S.seenQ=(S.seenQ||[]).filter(x=>x!==OB.q.id).concat(OB.q.id).slice(-30);save()}
 function obQView(){const q=OB.q,i=OB.res.length,n=Math.max(OBMIN,i+1);
-  let d="";for(let k=0;k<n;k++)d+=`<i class="${k<i?(OB.res[k].ok?"g":"r"):k===i?"cur":""}"></i>`;
-  return `<div class="obcard in"><div class="obdots" aria-hidden="true">${d}</div><div class="row obtop"><span class="obm" aria-label="Difficulty ${q.l} of 5">${[1,2,3,4,5].map(k=>`<i class="${k<=q.l?"on":""}"></i>`).join("")}</span><span class="small">${LV[q.l].n}</span><span class="small obn">${i>=OBMIN?`Question ${i+1}, one more to be sure`:`Question ${i+1}`}</span></div><div class="obq">${M(q.q)}</div><div id="obopts">${q.o.map((o,j)=>`<button class="obopt" aria-pressed="false" onclick="obSel(${j})"><b>${"ABCD"[j]}</b><span>${M(o)}</span></button>`).join("")}</div><div id="obfb" aria-live="polite"></div><div class="obact"><button class="pri" id="obmain" data-main onclick="obEnter()">Check</button><button id="obuns" onclick="obUnsure()">Not sure</button><button class="ghost" id="obskip" onclick="obClose()">Exit</button></div></div>`}
+  let d="";for(let k=0;k<n;k++)d+=`<i class="${k<i?"did":k===i?"cur":""}"></i>`;
+  return `<div class="obcard in"><div class="obdots" aria-hidden="true">${d}</div><div class="row obtop"><span class="small obn">Question ${i+1}</span></div><div class="obq">${M(q.q)}</div><div id="obopts">${q.o.map((o,j)=>`<button class="obopt" aria-pressed="false" onclick="obSel(${j})"><b>${"ABCD"[j]}</b><span>${M(o)}</span></button>`).join("")}</div><div class="obact"><button class="pri" id="obmain" data-main onclick="obEnter()">Next →</button><button id="obuns" onclick="obUnsure()">Not sure</button><button class="ghost" id="obskip" onclick="obClose()">Exit</button></div></div>`}
 function obSel(j){if(!OB||OB.ph!=="q"||OB.done||OB.busy)return;OB.sel=j;[...byId("obopts").children].forEach((b,k)=>{b.classList.toggle("sel",k===j);b.setAttribute("aria-pressed",k===j)})}
 function obUnsure(){if(OB&&OB.ph==="q"&&!OB.done&&!OB.busy)obAnswer(false,true)}
+/* only stores the answer: right or wrong is shown after Submit */
 function obAnswer(ok,unsure){
-  const q=OB.q,ms=Math.min(Date.now()-OB.t0,6e5),n0=OB.res.length;OB.done=true;
-  const r={ok,unsure,ms,tag:q.tag,l:q.l,q:q.q,note:ok||unsure?"":q.n[OB.sel],pick:ok||unsure?"":q.o[OB.sel]};OB.res.push(r);rec(q.tag,"p:"+q.id,"MC",ok,ms);
-  [...byId("obopts").children].forEach((b,k)=>{b.disabled=true;b.classList.remove("sel");if(k===q.a)b.classList.add("ok");else if(k===OB.sel&&!unsure)b.classList.add("bad")});
-  const dot=document.querySelectorAll(".obdots i")[n0];dot.className=ok?"g":"r";
-  const end=finished(OB.res),nl=nextLevel(OB.res,1),step=end?"":nl>q.l?"Next one is harder ↑":nl<q.l?"Next one is easier ↓":"";
-  byId("obfb").innerHTML=ok?`<div class="obfb ok"><b>✓ Correct</b> <span class="small">${step}</span></div>`
-    :`<div class="obfb no"><b>${unsure?"No problem. Here is how:":"✗ Not quite"}</b>${r.note?`<div>${M(r.note)}</div>`:""}<div class="how">${M(q.w)}</div>${step?`<div class="small">${step}</div>`:""}</div>`;
-  byId("obmain").textContent=end?"See my result →":"Next →";byId("obuns").remove();
-  document.querySelector(".obact").scrollIntoView({block:"nearest",behavior:"smooth"});
-  if(ok)OB.tm=setTimeout(obNext,1000)}
-function obNext(){if(!OB||OB.ph!=="q"||!OB.done||OB.busy)return;clearTimeout(OB.tm);if(finished(OB.res))obEnd();else obLoad();obSwap()}
+  const q=OB.q,ms=Math.min(Date.now()-OB.t0,6e5);OB.done=true;
+  OB.res.push({ok,unsure,ms,id:"p:"+q.id,sel:unsure?-1:OB.sel,x:{id:"p:"+q.id,t:q.tag,k:"MC",q:q.q,o:q.o,n:q.n,ai:q.a,w:q.w},tag:q.tag,l:q.l,q:q.q,note:ok||unsure?"":q.n[OB.sel],pick:ok||unsure?"":q.o[OB.sel]});obNext()}
+function obRec(){if(!OB||OB.saved)return;OB.saved=1;OB.res.forEach(r=>rec(r.tag,r.id,"MC",r.ok,r.ms))}
+function obSubView(){const n=OB.res.length;return `<div class="obcard in obc"><div class="obhi">📨</div><h1>${n} questions answered</h1><p>Submit to see your level, your mistakes and the full solutions.</p><button class="pri wide" data-main onclick="obEnter()">Submit</button></div>`}
+function obNext(){if(!OB||OB.ph!=="q"||!OB.done||OB.busy)return;if(finished(OB.res))OB.ph="sub";else obLoad();obSwap()}
 function obEnter(){if(!OB||OB.busy)return;
-  if(OB.ph==="name")return obName();if(OB.ph==="intro")return obStart();if(OB.ph==="res")return obClose();
+  if(OB.ph==="name")return obName();if(OB.ph==="intro")return obStart();if(OB.ph==="res")return obClose();if(OB.ph==="sub"){obRec();obEnd();return obSwap()}
   if(OB.done)return obNext();if(OB.sel<0)return obShake();obAnswer(OB.sel===OB.q.a,false)}
 
 /* ---------- result ---------- */
@@ -104,6 +99,7 @@ function obResView(){const c=S.check,L=LV[c.lv],W=c.weak;
   const move=c.was&&c.was!==c.lv?(c.lv>c.was?`Up from ${LV[c.was].name} last time.`:`Last time you were ${LV[c.was].name}.`):"";
   return `<div class="obcard in" style="--c:${L.c}"><div class="small obc">${esc(S.user)}, your level is</div><h1 class="obc oblvl">${L.name}</h1><div id="obladder" class="obladder" aria-label="Level ${c.lv} of 5">${[1,2,3,4,5].map(k=>`<i class="${k<=c.lv?"on":""}" style="--k:${k}"></i>`).join("")}</div><p class="dim obc">${c.right} of ${c.n} right${c.top?` · hardest solved: ${LV[c.top].n}`:""}${move?`<br>${move}`:""}</p><p>${c.lv<3&&W.some(t=>!c.why[t].old&&c.why[t].k!=="slow"&&c.why[t].l<=2)?"":L.msg+" "}${obStory(c)}</p>${c.fixed.length?`<p class="obfix">✓ Better than last time: ${c.fixed.map(t=>esc(topic(t).t)).join(", ")}</p>`:""}
   ${W.length?`<div class="sec">Work on these, in this order</div>${W.map((t,i)=>obRow(t,obWhy(c.why[t]),i)).join("")}`:c.next.length?`<div class="sec">Not proven yet, try these next</div>${c.next.map((t,i)=>obRow(t,"Not in this check, so it still counts as weak.",i)).join("")}`:""}
+  ${(m=>m.length?`<div class="sec">Your mistakes, step by step</div>${m.map(r=>`<div class="card rv no"><div class="row small"><span class="rvt no">${r.unsure?"Not sure":"✗ Wrong"}</span><span>Question ${OB.res.indexOf(r)+1} · ${esc(topic(r.tag).t)}</span></div><div class="pq">${M(r.q)}</div>${rvBody(r.x,{pick:r.sel},false)}</div>`).join("")}`:"")(OB.res.filter(r=>!r.ok))}
   <div class="obact"><button class="pri" onclick="obDrill()">▶ Drill ${W.length===1?"this":"these"}</button><button data-main onclick="obClose()">Open the guide</button></div>
   <p class="small">A topic turns green after at least 4 answers that are mostly right and not slow. Topics that were not tested stay Weak.</p></div>`}
 function obGo(t){obClose(()=>{go("#/t/"+t);render()})}
@@ -121,9 +117,9 @@ document.addEventListener("keydown",ev=>{
   if(m!==undefined){ev.preventDefault();obSel(m)}
   else if(k==="ArrowDown"||k==="ArrowUp"){ev.preventDefault();obSel(OB.sel<0?(k==="ArrowDown"?0:3):(OB.sel+(k==="ArrowDown"?1:3))%4)}});
 /* time away from the tab does not count as slow */
-let obHid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)obHid=Date.now();else if(OB&&obHid){OB.t0+=Date.now()-obHid;obHid=0}});
+let obHid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)obHid=Date.now();else if(obHid){const d=Date.now()-obHid;Q0+=d;if(OB)OB.t0+=d;obHid=0}});
 
 /* ---------- home cards ---------- */
-function whatsNew(){if(S.seenVer===VERS||!S.user)return "";return `<div class="card" style="border-left:5px solid var(--g)"><div class="row"><b>✨ What changed (v${VERS})</b><button style="margin-left:auto" onclick="S.seenVer=${VERS};save();render()">Got it</button></div><ul style="margin:6px 0 0;padding-left:18px" class="small"><li><b>The gaps from the homework sheets are filled, up to sheet 24:</b> ${TOPICS.reduce((n,t)=>n+(t.hw||[]).length,0)} solved problems. Sets, counting, inverses, sequences, log laws and trig signs got the most</li><li><b>Quiz 2 style</b>: new problems built like the teacher's sample, with the same kind of traps</li><li><b>From the lecture slides</b>: piecewise graphs, earthquakes, pH and sound, repeating decimals, finding a rule, domains of the six trig functions, command words</li><li>New cards: number sets, De Morgan, three-set problems, factorial algebra, recursive rules, one-to-one</li><li>Your saved progress is kept</li></ul></div>`}
+function whatsNew(){if(S.seenVer===VERS||!S.user)return "";return `<div class="card" style="border-left:5px solid var(--g)"><div class="row"><b>✨ What changed (v${VERS})</b><button style="margin-left:auto" onclick="S.seenVer=${VERS};save();render()">Got it</button></div><ul style="margin:6px 0 0;padding-left:18px" class="small"><li><b>One Submit at the end.</b> Finals, drills, quick checks and the level check no longer show right or wrong after each question</li><li><b>Every mistake explained</b>: your answer, the correct one, why yours is wrong and all the steps</li><li>Written questions have an answer box. It accepts the same value in another form, like 3/4 and 0.75</li><li>Your saved progress is kept</li></ul></div>`}
 function whoCard(){if(!S.user)return "";const c=S.check&&S.check.lv?S.check:null,w=c?(c.weak.length?c.weak:c.next).filter(t=>!isReady(t)):[];
   return `<div class="card"><div class="row"><b>Hi, ${esc(S.user)} 👋</b><span class="small" style="margin-left:auto">${c?`Level: <b style="color:${LV[c.lv].c}">${c.lvl}</b>`:"No level check yet"}</span></div>${w.length?`<div class="small" style="margin-top:8px">Your points to work on:</div><div class="obchips">${w.map(t=>`<button onclick="go('#/t/${t}')">${topic(t).ic} ${esc(topic(t).t)}</button>`).join("")}</div>`:""}<div class="row" style="margin-top:8px">${w.length?`<button class="pri" onclick="drillStart(${esc(JSON.stringify(w))})">▶ Drill them</button>`:""}<button class="${w.length?"":"pri"}" onclick="obOpen(true)">${c?"Retake level check":"Take the level check"}</button></div></div>`}

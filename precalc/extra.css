@@ -42,3 +42,19 @@ details{scroll-margin-top:60px}
 @media (max-width:420px){.labs label{grid-template-columns:88px 1fr 40px}}
 @media (prefers-reduced-motion:reduce){#toast.on{animation:none;opacity:1}}
 .drill .pri{scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom))}
+/* papers: answer first, one Submit, then the review */
+.pq{margin:6px 0 10px;font-weight:600;overflow-wrap:anywhere}
+.pw{display:flex;gap:8px;flex-wrap:wrap}.pw .mini{min-height:46px}
+.pin{flex:1 1 180px;min-width:0;font:inherit;font-size:17px;min-height:46px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--tx)}.pin::placeholder{color:var(--dim)}
+.qnav .rq{background:var(--a);color:#241a00}.obdots i.did{background:#7d76d6}
+.card.rv{border-left:5px solid var(--r)}.card.rv.ok{border-left-color:var(--g)}.card.rv.mid{border-left-color:var(--a)}
+.rvt{border-radius:99px;padding:3px 11px;font-size:13px;font-weight:700;color:#fff;background:#b5304a;flex:none}.rvt.ok{background:#12774c}.rvt.mid{background:var(--a);color:#241a00}
+.rvy,.rvc{border-radius:12px;padding:9px 12px;margin:8px 0;overflow-wrap:anywhere;background:#7d243788}.rvy.ok,.rvc{background:#116a4999}.rvy.mid{background:#6b531599}
+.rvy small,.rvc small{display:block;color:#e6e3ff}.rvy p{margin:4px 0 0;font-size:15px}
+.rvh{font-weight:700;margin:12px 0 2px;color:var(--b)}.rvs{margin:0;padding-left:24px;font-size:16px;line-height:1.65;overflow-wrap:anywhere}.rvs li{margin:5px 0}.rvs li::marker{color:var(--b);font-weight:700}
+.rvs .trp{list-style:none;background:#3a1d2c;border-left:4px solid var(--r);border-radius:10px;padding:6px 10px;margin-left:-24px}
+.rvg{background:var(--card2);border-radius:12px;padding:10px 12px;margin-top:10px}.rvg p{margin:0 0 8px}.rvg .row+p{margin:8px 0 0}.rvg button{background:#0004;min-height:42px}.rvg button.pri{background:var(--a)}
+.rvl{display:inline-block;margin-top:10px;color:var(--a);font-size:14px}
+.rvd{margin:8px 0;border-left:5px solid var(--g)}.rvd>summary{font-weight:600;padding:10px 12px}.rvq{min-width:0;overflow-wrap:anywhere}
+.rvn{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.rvn span{border-radius:99px;padding:4px 12px;font-weight:700;font-size:14px;background:#116a49}.rvn .no{background:#7d2437}.rvn .mid{background:var(--a);color:#241a00}
+.obcard .card.rv{background:var(--card2)}.obcard .pq{text-align:left}
