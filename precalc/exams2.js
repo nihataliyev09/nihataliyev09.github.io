@@ -4,10 +4,10 @@
 (()=>{let L;const st=s=>s.split(" // ");
 const m=(tag,q,p,o,s,n)=>{o=o.slice();n=["",...n];const r=o.shift(),e=n.shift();o.splice(p,0,r);n.splice(p,0,e);L.push({t:"MC",q,o,a:p,w:st(s).join(" "),s:st(s),n,tag})};
 const w=t=>(tag,q,a,s,acc)=>L.push({t,q,a,s:st(s),tag,acc:acc||{}}),s=w("SR"),a=w("AM");
-const F=(lv,sub)=>EXAMS.push({name:`Final – Level ${lv}`,lv,sub,q:L=[]});
+const F=(lv,sub,x)=>EXAMS.push(x?{name:x,sub,hide:1,q:L=[]}:{name:`Final – Level ${lv}`,lv,sub,hide:1,q:L=[]});
 
 /* ================= LEVEL 3 ================= */
-F(3,"Two ideas in one question, and traps");
+F(3,"Long calculations, medium","Extra final C");
 m("func","Domain of f(x) = {{√{6 − x − x^2}|x + 1}}",2,["[−3, −1) ∪ (−1, 2]","[−3, 2]","(−∞, −3] ∪ [2, ∞)","(−3, −1) ∪ (−1, 2)"],"Root: 6 − x − x^2 ≥ 0. Multiply by −1 and turn the sign: x^2 + x − 6 ≤ 0. // (x + 3)(x − 2) ≤ 0 is true between the zeros: −3 ≤ x ≤ 2. // Bottom: x ≠ −1. // Together: [−3, −1) ∪ (−1, 2].",["You forgot the bottom: at x = −1 you divide by 0.","Test x = 3: 6 − 3 − 9 = −6, negative. The middle part works, not the outside.","√0 = 0 is allowed, so −3 and 2 belong to the domain."]);
 m("comp","f(x) = {{2x − 1|x + 3}}. Find f^{−1}(3).",1,["−10","{{5|6}}","{{6|5}}","10"],"f^{−1}(3) asks: for which x is f(x) = 3? // {{2x − 1|x + 3}} = 3, so 2x − 1 = 3x + 9. // −x = 10, x = −10. // Check: f(−10) = {{−21|−7}} = 3 ✓.",["That is f(3), not the inverse.","That is 1/f(3). An inverse is not one over f.","Sign slip: 2x − 3x = −x, so −x = 10."]);
 m("lin","Which line is perpendicular to 4x − 3y = 12 and crosses the x-axis at 8?",3,["3x + 4y = 24","4x − 3y = 32","3x − 4y = 24","3x + 4y = 8"],"4x − 3y = 12 gives y = {{4|3}}x − 4: slope 4/3. // Perpendicular slope: −3/4. // Through (8, 0): y = −{{3|4}}(x − 8). // Times 4: 4y = −3x + 24, so 3x + 4y = 24.",["This one is parallel: the same slope 4/3.","Its slope is +3/4. You flipped but did not change the sign.","The slope is right, but it crosses the x-axis at 8/3."]);

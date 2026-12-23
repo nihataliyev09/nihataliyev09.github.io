@@ -45,7 +45,7 @@ window.EXAMS=[
 {t:"AM",q:"A sample of 80 g decays with half-life 6 days. Write the amount A(t) and find when 5 g remain.",a:"A(t) = 80(1/2)^{t/6}; 24 days",s:["A(t) = 80(1/2)^{t/6}.","5/80 = 1/16 = (1/2)^4 → t/6 = 4 → t = 24."],tag:"expeq"}
 ]},
 
-{name:"Extra final A",sub:"The earlier Variant 3",blurb:"20 questions · 80 min · no calculator. Third mix.",q:[
+{name:"Extra final A",sub:"The earlier Variant 3, about level 2",blurb:"20 questions · 80 min · no calculator. Third mix.",q:[
 {t:"MC",q:"f(x) = x^2 − 3x. Find f(−2).",o:["−2","2","10","−10"],a:2,w:"(−2)^2 − 3(−2) = 4 + 6 = 10.",tag:"func"},
 {t:"MC",q:"The inverse of f(x) = 3x − 6 is",o:["{{x − 6|3}}","{{x + 6|3}}","{{1|3x − 6}}","3x + 6"],a:1,w:"y = 3x − 6; swap: x = 3y − 6 → y = (x + 6)/3.",tag:"comp"},
 {t:"MC",q:"Slope of the line through (1, 2) and (3, 8)",o:["2","3","6","1/3"],a:1,w:"(8 − 2)/(3 − 1) = 3.",tag:"lin"},
@@ -68,7 +68,7 @@ window.EXAMS=[
 {t:"AM",q:"A job pays $30,000 in year 1 and rises by $2,000 every year. How much is earned in total over 10 years?",a:"$390,000",s:["Arithmetic: a_1 = 30000, d = 2000.","S_10 = 10/2 (2·30000 + 9·2000) = 5 · 78000 = 390000."],tag:"arith"}
 ]},
 
-{name:"Extra final B",sub:"The earlier Variant 4",blurb:"20 questions · 80 min · no calculator. Fourth mix.",q:[
+{name:"Extra final B",sub:"The earlier Variant 4, about level 2",blurb:"20 questions · 80 min · no calculator. Fourth mix.",q:[
 {t:"MC",q:"Domain of f(x) = {{3|√{x − 4}}}",o:["[4, ∞)","(4, ∞)","(−∞, 4)","x ≠ 4"],a:1,w:"Root in the denominator: x − 4 > 0.",tag:"func"},
 {t:"MC",q:"Expand (x − 5)^2",o:["x^2 − 25","x^2 − 10x + 25","x^2 + 10x + 25","x^2 − 5x + 25"],a:1,w:"a^2 − 2ab + b^2 with a = x, b = 5.",tag:"alg"},
 {t:"MC",q:"Maximum value of y = −x^2 + 4x + 1",o:["1","4","5","−5"],a:2,w:"Vertex x = 2, y = −4 + 8 + 1 = 5.",tag:"types"},

@@ -64,7 +64,7 @@ const same=(()=>{
   eq.known=known;
   /* ---- short answers of the finals ---- */
   /* the maths in a sentence: "6 cakes and 4 pies: 46" -> 6;4;46 */
-  const plain=s=>tidy(s).replace(/(\d)\s*(?:cm|km|ft|m)\^\(?2\)?/g,"$1").replace(/ by /g,";").replace(/\b[xy]-?\s*intercepts?\b/g,";").replace(/\bv\s*(?=\()/g,";").replace(/\b(pies?|costs?|at|is|so|va|ha|ft|km|are|for|to|the|of|in)\b/g,";").replace(/[a-z]{2,}/g,w=>words(w)?";":w).replace(/:/g,";").replace(/(\d)\s+(?=[\d.]|[a-z]\s*=)/g,"$1;").replace(/\b([ab])\)\s*/g,";").replace(/\(([ab])\)\s*/g,";");
+  const plain=s=>tidy(s).replace(/(\d)\s*(?:cm|km|ft|m)\^\(?2\)?/g,"$1").replace(/ by /g,";").replace(/\b[xy]-?\s*intercepts?\b/g,";").replace(/\bv\s*(?=\()/g,";").replace(/\b(pies?|costs?|at|is|so|va|ha|ft|km|are|for|to|the|of|in)\b/g,";").replace(/[a-z]{2,}/g,w=>words(w)?";":w).replace(/:/g,";").replace(/(\d)\s+(?=[\d.]|[a-z]\s*=)/g,"$1;").replace(/\(([a-d])\)\s*/g,";").replace(/(^|[\s;,\d])([a-d])\)\s*/g,"$1;").replace(/(\d)\s*h(?=\s*(?:[;,]|$))/g,"$1").replace(/\((-?[\d.]+),\s*(-?[\d.]+)\)\s+(?=\d)/g,"$1;$2;");
   const nums=p=>parts(p).flatMap(q=>{const u=/[<>]/.test(q.e)?null:tup(q.e);return u&&u.b==="()"?u.q:[q.e]}).map(e=>comp(e.replace(UNIT,"$1"))(none));
   const near=(u,v)=>Math.abs(u-v)<=1e-9*Math.max(1,Math.abs(v));
   /* 1 right, 0 wrong, null = a person has to compare */
