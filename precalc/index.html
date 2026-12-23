@@ -71,17 +71,17 @@ svg{max-width:100%;height:auto;display:block;margin:8px auto;background:#0e0c24;
 table.t{border-collapse:collapse;width:100%;font-size:14px}table.t td,table.t th{border:1px solid var(--line);padding:5px 6px;text-align:center}table.t th{background:var(--card2)}
 .small{font-size:13px;color:var(--dim)}
 </style>
-<link rel="stylesheet" href="check.css?v=11">
-<link rel="stylesheet" href="extra.css?v=11">
+<link rel="stylesheet" href="check.css?v=12">
+<link rel="stylesheet" href="extra.css?v=12">
 </head>
 <body>
 <div id="app"></div>
 <div class="play" id="play"><button onclick="Sp.toggle()" id="ppb">⏸ Pause</button><button onclick="Sp.stop()">⏹ Stop</button></div>
 <nav id="nav"></nav>
-<script src="data1.js?v=11"></script>
-<script src="data2.js?v=11"></script>
-<script src="data3.js?v=11"></script><script src="data4.js?v=11"></script><script src="data5.js?v=11"></script>
-<script src="exams.js?v=11"></script>
+<script src="data1.js?v=12"></script>
+<script src="data2.js?v=12"></script>
+<script src="data3.js?v=12"></script><script src="data4.js?v=12"></script><script src="data5.js?v=12"></script>
+<script src="exams.js?v=12"></script>
 <script>
 "use strict";
 /* ---------- helpers ---------- */
@@ -116,15 +116,19 @@ try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
 S.stat=S.stat||{};S.hw=S.hw||{};
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 /* ---- hidden answer tracking: how fast and how right, per topic. No timer is ever shown while working. ----
-   A topic is READY (green) only when its last 8 answers (at least 4) are 80%+ right AND not slow. Anything else, including no data or unsure, is WEAK (red). */
+   "new" = never answered, "weak" = has a mistake that is still open (wrong, "-" or not sure),
+   "ready" = no open mistake, at least 4 answers, mostly quick, "ok" = right so far. */
 const LIM={check:6e4,hw:15e4,MC:6e4,SR:2e5,AM:26e4};
 let Q0=Date.now();const PEND={};
 const lapse=()=>Math.min(Date.now()-Q0,6e5);
-function rec(tid,id,kind,ok,ms){if(!tid)return;const was=isReady(tid);const st=S.stat[tid]=S.stat[tid]||{r:[]};st.r=st.r.filter(x=>x.id!==id);st.r.push({id,ok:ok?1:0,slow:ms>LIM[kind]?1:0,t:Math.round(ms/1000),k:kind});st.r=st.r.slice(-12);save();if(!was&&isReady(tid))becameReady(tid)}
-function tstat(tid){const r=((S.stat[tid]||{}).r||[]).slice(-8),n=r.length,good=r.filter(x=>x.ok&&!x.slow).length;return{n,good,right:r.filter(x=>x.ok).length,slow:r.filter(x=>x.slow).length,ready:n>=4&&good/n>=0.8}}
+function rec(tid,id,kind,ok,ms){if(!tid)return;const was=isReady(tid);const st=S.stat[tid]=S.stat[tid]||{r:[]};st.r=st.r.filter(x=>x.id!==id);st.r.push({id,ok:ok?1:0,slow:ms>LIM[kind]?1:0,t:Math.round(ms/1000),k:kind});st.r=st.r.filter((x,i,a)=>!x.ok||i>=a.length-12);save();if(!was&&isReady(tid))becameReady(tid)}
+function tstat(tid){const r=((S.stat[tid]||{}).r||[]).slice(-8),n=r.length,good=r.filter(x=>x.ok&&!x.slow).length;return{n,good,right:r.filter(x=>x.ok).length,slow:r.filter(x=>x.slow).length,miss:((S.stat[tid]||{}).r||[]).filter(x=>!x.ok).length,ready:n>=4&&good/n>=0.8&&!((S.stat[tid]||{}).r||[]).some(x=>!x.ok)}}
 const isReady=tid=>tstat(tid).ready;
-const weakIds=()=>TOPICS.filter(t=>!isReady(t.id)).map(t=>t.id);
-const badge=tid=>isReady(tid)?'<span class="bdg ok">● Ready</span>':'<span class="bdg no">● Weak</span>';
+const statusOf=tid=>{const s=tstat(tid);return s.miss?"weak":!s.n?"new":s.ready?"ready":"ok"};
+const STN={weak:"Weak",new:"Not tried",ok:"Right so far",ready:"Ready"};
+const byStatus=k=>TOPICS.filter(t=>statusOf(t.id)===k).map(t=>t.id);
+const weakIds=()=>byStatus("weak");
+const badge=tid=>{const k=statusOf(tid);return `<span class="bdg st-${k}">● ${STN[k]}${k==="weak"?` · ${tstat(tid).miss}`:""}</span>`};
 
 
 /* ---------- plotting ---------- */
@@ -250,7 +254,7 @@ function homeView(){
   <div class="grid"><div class="tile" style="background:linear-gradient(135deg,#5b2be0,#8e5cff)" onclick="go('#/topics')"><span class="ic">📚</span><b>Kitabxana</b><small>${TOPICS.length} topics, one by one</small></div>
   <div class="tile" style="background:linear-gradient(135deg,#e0409a,#ff7a59)" onclick="go('#/exams')"><span class="ic">📝</span><b>4 practice finals</b><small>exam mode with a real clock</small></div>
   <div class="tile" style="background:linear-gradient(135deg,#0ea5a5,#4cc9f0)" onclick="go('#/f')"><span class="ic">🧮</span><b>Formulas</b><small>sheet + memory test</small></div>
-  <div class="tile" style="background:linear-gradient(135deg,#d63f57,#ff7a59)" onclick="go('#/weak')"><span class="ic">🎯</span><b>Weak topics (${weakIds().length})</b><small>Zəif mövzular · drill them</small></div>
+  <div class="tile" style="background:linear-gradient(135deg,#d63f57,#ff7a59)" onclick="go('#/weak')"><span class="ic">🎯</span><b>My mistakes (${mistakes().size})</b><small>Zəif · find and learn them</small></div>
   <div class="tile" style="background:linear-gradient(135deg,#d98200,#ffb703)" onclick="go('#/plan')"><span class="ic">🗓️</span><b>Final plan</b><small>your order, biggest points first</small></div></div>
   <div class="card"><b>How the exam is built</b>
   <table class="t" style="margin-top:8px"><tr><th>Part</th><th>Qs</th><th>Pts each</th><th>Total</th></tr><tr><td>Multiple choice</td><td>9</td><td>1</td><td>9</td></tr><tr><td>Solution-required</td><td>8</td><td>2</td><td>16</td></tr><tr><td>Application / modelling</td><td>3</td><td>3</td><td>9</td></tr></table>
@@ -258,7 +262,7 @@ function homeView(){
   <div class="card"><b>🎧 Headphones mode</b><p class="small" style="margin:.3em 0 0">Open any topic and press <b>Listen</b>. It reads the idea, every formula and what each symbol means, one by one. Tap Pause / Stop at the bottom right.</p></div>`
 }
 function topicsView(){
-  const grp=(g,t,h)=>`<div class="sec">${t} <span class="tag">${pct(g)}%</span></div><div class="grid">`+TOPICS.filter(x=>x.g===g).map(x=>`<div class="tile ${S.done[x.id]?"done":""}" style="background:linear-gradient(135deg,${x.c||COL[g][0]},${COL[g][1]})" onclick="go('#/t/${x.id}')"><span class="ic">${x.ic}</span><b>${esc(x.t)}</b><small>${esc(x.w||"")}</small><span class="st ${isReady(x.id)?"ok":"no"}">${isReady(x.id)?"Ready":"Weak"}</span></div>`).join("")+`</div>`;
+  const grp=(g,t,h)=>`<div class="sec">${t} <span class="tag">${pct(g)}%</span></div><div class="grid">`+TOPICS.filter(x=>x.g===g).map(x=>`<div class="tile ${S.done[x.id]?"done":""}" style="background:linear-gradient(135deg,${x.c||COL[g][0]},${COL[g][1]})" onclick="go('#/t/${x.id}')"><span class="ic">${x.ic}</span><b>${esc(x.t)}</b><small>${esc(x.w||"")}</small><span class="st st-${statusOf(x.id)}">${STN[statusOf(x.id)]}</span></div>`).join("")+`</div>`;
   return `<h2>📚 Kitabxana</h2><p class="small">Pick a topic. Each one has the idea, every formula with every symbol explained, worked examples, traps, your homework (medium/hard) and a quick check.</p>`+grp("pre","Before midterm (topics 1–15)")+grp("post","After midterm (topics 17–25 + trig)")
 }
 function sec(ic,t,body,open,id){return `<details ${id?`id="${id}"`:""} ${open?"open":""}><summary><span style="font-size:20px">${ic}</span>${t}</summary><div class="in">${body}</div></details>`}
@@ -300,14 +304,14 @@ function listenTopic(id){
   L.push("End of topic. Great job.");Sp.say(L)
 }
 </script>
-<script src="bank.js?v=11"></script>
-<script src="explain.js?v=11"></script>
-<script src="review.js?v=11"></script>
-<script src="practice.js?v=11"></script>
-<script src="check.js?v=11"></script>
-<script src="labs.js?v=11"></script>
+<script src="bank.js?v=12"></script>
+<script src="explain.js?v=12"></script>
+<script src="review.js?v=12"></script>
+<script src="practice.js?v=12"></script>
+<script src="check.js?v=12"></script>
+<script src="labs.js?v=12"></script>
 <script>
-render();
+dropBlanks();render();
 if(!S.user)obOpen(false);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>

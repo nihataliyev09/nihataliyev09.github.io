@@ -61,3 +61,5 @@ details{scroll-margin-top:60px}
 .uns{margin-top:10px}.mini.uns{min-height:42px;color:var(--dim)}.mini.uns[aria-pressed=true]{background:#6b5315;color:#fff}
 .qnav .ru{background:#16684a;box-shadow:inset 0 -5px 0 var(--a)}.card.rv.uok{border-left-color:var(--a)}.rvn .uns{background:#6b5315;margin:0}
 .own{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;margin:10px 0}.own button{min-height:46px;font-weight:700}.own .g{background:#12774c;color:#fff}.own span{flex:1 1 180px}.own.on b{color:var(--g)}
+.bdg.st-weak,.tile .st.st-weak{background:#d63f57;color:#fff}.bdg.st-ready,.tile .st.st-ready{background:#12774c;color:#fff}.bdg.st-ok,.tile .st.st-ok{background:#1f6f9c;color:#fff}.bdg.st-new{background:#4a4578;color:#fff}.tile .st.st-new{background:#0007}
+.mist{border-left-color:var(--r)}.rvn .blk{background:#4a4578}
