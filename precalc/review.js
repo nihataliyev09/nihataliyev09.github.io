@@ -4,9 +4,9 @@ const same=(()=>{
   const FN={sqrt:Math.sqrt,ln:Math.log,log:Math.log10,sin:Math.sin,cos:Math.cos,tan:Math.tan,sec:x=>1/Math.cos(x),csc:x=>1/Math.sin(x),cot:x=>1/Math.tan(x)};
   const UNIT=/([\d)])\s*(years?|days?|hours?|minutes?|mins?|seconds?|sec|s|m|cm|km|mg|g|feet|ft|acres?|dollars?|seats?|terms?|ways?|degrees?|db)$/;
   /* one spelling for everything */
-  function tidy(s){s=String(s).toLowerCase();
+  function tidy(s){s=String(s).toLowerCase().replace(/х/g,"x").replace(/у/g,"y").replace(/ˆ|\*\*/g,"^");
     for(let i=0;i<6;i++)s=s.replace(/\{\{([^{}|]*)\|([^{}]*)\}\}/g,"(($1)/($2))").replace(/√\{([^{}]*)\}/g,"sqrt($1)").replace(/\^\{([^{}]*)\}/g,"^($1)").replace(/_\{([^{}]*)\}/g,"_$1");
-    return s.replace(/√\s*\(/g,"sqrt(").replace(/√\s*(\d+|[a-z])/g,"sqrt($1)").replace(/⁻¹/g,"").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[−–]/g,"-").replace(/\+\s*-\s*(?=\d*i\b)/g,"±").replace(/\+\/-/g,"±").replace(/[·×]/g,"*").replace(/÷/g,"/").replace(/π/g," pi ").replace(/∞|\binfinity\b|\binfty\b/g," inf ")
+    return s.replace(/√\s*\(/g,"sqrt(").replace(/√\s*(\d+|[a-z])/g,"sqrt($1)").replace(/⁻¹/g,"").replace(/⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>"^("+[...m].map(c=>c==="⁻"?"-":"⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).join("")+")").replace(/[−–]/g,"-").replace(/\+\s*-\s*(?=\d*i\b)/g,"±").replace(/\+\/-/g,"±").replace(/[·×]/g,"*").replace(/÷/g,"/").replace(/π/g," pi ").replace(/∞|\binfinity\b|\binfty\b/g," inf ")
       .replace(/≤|=</g,"<=").replace(/≥|=>/g,">=").replace(/[$°✓]/g,"").replace(/(\d),(?=\d{3}(?!\d))/g,"$1").replace(/([)\]])\s*(?:∪|u|or)\s*([(\[])/g,"$1;$2").replace(/\s+(or|and)\s+/g,";").replace(/\s+/g," ").trim().replace(/\.$/,"")}
   function split(s){const out=[];let d=0,c="";for(const ch of s){if("([{".includes(ch))d++;if(")]}".includes(ch))d--;if((ch===","||ch===";")&&d<=0){out.push(c.trim());c=""}else c+=ch}out.push(c.trim());return out.filter(Boolean)}
   /* small calculator: text -> function of the letters in it, or null */

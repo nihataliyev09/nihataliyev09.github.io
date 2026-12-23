@@ -68,3 +68,4 @@ details{scroll-margin-top:60px}
 .ld .top th{border-right:2px solid var(--b);font-weight:700}.ld .top td{border-top:2px solid var(--b)}.ld .q td{color:var(--g);font-weight:700}.ld .u{border-bottom:1.5px solid #8d89c9}.ld .rem td,.sd .sum .last{color:#ffb703;font-weight:700}.ld .rem small{color:#ffb703}
 .sd td{min-width:34px}.sd .hd td{font-size:12px;opacity:.6}.sd tr:nth-child(2) th{border:2px solid var(--b);border-radius:4px;font-weight:700}.sd .sum td{border-top:2px solid var(--b);color:var(--g);font-weight:700}.sd .sum .last{border-left:2px solid #ffb703}
 @media(max-width:520px){.dvc{padding:8px 5px}.dv{font-size:13.5px;letter-spacing:-.2px}.dv td,.dv th{padding:3px 2px}.ld .rem small{font-size:10.5px}.sol .dvc{margin:8px -8px}}
+.pwh{margin:2px 0 8px 4px;font-size:13px}
