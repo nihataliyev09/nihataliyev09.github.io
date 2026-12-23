@@ -20,7 +20,7 @@ const live=st=>st.m==="x"&&!st.end; /* the clock is running */
 const begun=st=>!st.end&&(live(st)||["a","w"].some(k=>Object.values(st[k]).some(v=>v!==""&&v!==undefined)));
 const EXMS=80*60e3;
 /* i = number of the final, or -1 for the question set */
-const exItems=i=>EX()[i].q.map((q,k)=>({t:q.tag,id:`e:${i}:${k}`,k:q.t,q:q.q,o:q.o,ai:q.a,a:q.t==="MC"?null:q.a,w:q.w,steps:q.s,max:MAXP(q)}));
+const exItems=i=>EX()[i].q.map((q,k)=>({t:q.tag,id:`e:${i}:${k}`,k:q.t,q:q.q,o:q.o,ai:q.a,a:q.t==="MC"?null:q.a,w:q.w,steps:q.s,n:q.n,max:MAXP(q)}));
 let SETC=null;
 function setItems(){if(!S.set)return [];if(SETC&&SETC.s===S.set)return SETC.x;const m={};buildPool(TOPICS.map(t=>t.id),1).forEach(x=>m[x.id]=x);
   const x=S.set.q.map(([id,ord,again])=>{const y=m[id];if(!y)return null;const z=Object.assign({},y,{max:1,again});if(ord&&y.src){z.o=ord.map(i=>y.src.o[i]);z.n=ord.map(i=>y.src.n[i]);z.ai=ord.indexOf(0)}return z}).filter(Boolean);SETC={s:S.set,x};return x}
@@ -38,7 +38,7 @@ const hasAns=(x,k,st)=>x.k==="MC"?st.a[k]!==undefined:!!(st.w[k]||"").trim()||st
 function examsView(){
   return `<h2>📝 Practice finals</h2><p class="small">Same structure as the real final: 9 multiple choice (1 pt), 8 solution-required (2 pts), 3 applications (3 pts). 34 points, no calculator.</p>
   <div class="card"><b>How it works</b><p class="small" style="margin:.4em 0 0">Answer everything, then press <b>Submit</b> at the end. Only then you see your score, every mistake and how to solve it step by step.<br><b>Exam mode</b> has the 80-minute clock. It keeps running if you close the page.<br><b>No clock</b> is the same paper in your own time.</p></div>`+
-  EX().map((e,i)=>{const r=exSt(i),used=begun(r),lv=live(r);return `<div class="card"><div class="row"><b style="font-size:18px">${e.name}</b><span class="small" style="margin-left:auto">${r.best!==undefined?"best "+r.best+"/34":"not tried"}</span></div>${lv?`<p class="small" style="color:var(--a)">Exam in progress</p>`:""}<div class="row" style="margin-top:8px">${lv?`<button class="pri" onclick="go('#/e/${i}')">Continue the exam</button>`:`<button class="pri" onclick="startExam(${i},this)">⏱ Exam mode</button><button onclick="go('#/e/${i}')">${r.end?"See results":used?"Continue, no clock":"No clock"}</button>`}</div></div>`}).join("")}
+  EX().map((e,i)=>[e,i]).sort((a,b)=>(a[0].lv||9)-(b[0].lv||9)).map(([e,i],j,all)=>{const r=exSt(i),used=begun(r),lv=live(r);return `${!e.lv&&(j===0||all[j-1][0].lv)?`<div class="sec">More practice</div><p class="small" style="margin:0 4px">About level 2. Your old results are still here.</p>`:""}<div class="card ${e.lv?"lvc l"+e.lv:""}">${e.lv?`<div class="lvs" role="img" aria-label="Level ${e.lv} of 5">${[1,2,3,4,5].map(n=>`<i class="${n<=e.lv?"on":""}" style="height:${4+n*4}px"></i>`).join("")}<b>Level ${e.lv}</b></div>`:""}<div class="row"><b style="font-size:18px">${e.name}</b><span class="small" style="margin-left:auto">${r.best!==undefined?"best "+r.best+"/34":"not tried"}</span></div>${e.sub?`<div class="small">${e.sub}</div>`:""}${lv?`<p class="small" style="color:var(--a)">Exam in progress</p>`:""}<div class="row" style="margin-top:8px">${lv?`<button class="pri" onclick="go('#/e/${i}')">Continue the exam</button>`:`<button class="pri" onclick="startExam(${i},this)">⏱ Exam mode</button><button onclick="go('#/e/${i}')">${r.end?"See results":used?"Continue, no clock":"No clock"}</button>`}</div></div>`}).join("")}
 function startExam(i,b){const st=exSt(i);if((st.end||begun(st))&&!arm(b,"Clears your old answers. Start?"))return;S.exam[i]={best:st.best,m:"x",t0:Date.now()};save();if(location.hash==="#/e/"+i)render();else go("#/e/"+i)}
 let XIV=0;
 function examTick(i){clearInterval(XIV);const st=exSt(i);if(!live(st))return;const f=()=>{const el=document.getElementById("tm");if(!el){clearInterval(XIV);return}const l=Math.max(0,Math.ceil((st.t0+EXMS-Date.now())/1000));el.textContent=`${String(Math.floor(l/60)).padStart(2,"0")}:${String(l%60).padStart(2,"0")}`;el.classList.toggle("late5",l<300);if(!l){clearInterval(XIV);pSubmit(i)}};f();if(live(st))XIV=setInterval(f,500)}
@@ -129,7 +129,7 @@ function weakView(){
 
 /* ---------- question sets (drill, quick check, homework) ---------- */
 function buildPool(tids,every){const p=[];tids.forEach(t=>{const T=T$(t);(T.check||[]).forEach((c,j)=>p.push({t,id:`c:${t}:${j}`,k:"check",q:c.q,a:c.a,steps:c.s?[c.s]:[]}));(T.hw||[]).forEach((e,j)=>p.push({t,id:`h:${t}:${j}`,k:"hw",q:e.q,a:e.a,steps:e.s}))});
-  EX().forEach((E,ei)=>{if(!every&&begun(exSt(ei)))return;exItems(ei).forEach(x=>{if(tids.includes(x.t))p.push(x)})});
+  EX().forEach((E,ei)=>{if(!every&&(begun(exSt(ei))||(E.lv>2&&!exSt(ei).end)))return; /* the hard finals stay a surprise until you submit them */exItems(ei).forEach(x=>{if(tids.includes(x.t))p.push(x)})});
   BANK.forEach(q=>{if(!tids.includes(q.tag))return;const o=shuf([0,1,2,3]);p.push({t:q.tag,id:"p:"+q.id,k:"MC",q:q.q,o:o.map(i=>q.o[i]),n:o.map(i=>q.n[i]),ai:o.indexOf(0),w:q.w,ord:o,src:q})});return p}
 /* missed before first, then new questions, then ones already answered right; topics take turns */
 function drillPick15(pool,n){const st={};TOPICS.forEach(t=>((S.stat[t.id]||{}).r||[]).forEach(x=>st[x.id]=x.ok&&!x.slow?1:-1));

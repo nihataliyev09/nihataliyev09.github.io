@@ -71,17 +71,17 @@ svg{max-width:100%;height:auto;display:block;margin:8px auto;background:#0e0c24;
 table.t{border-collapse:collapse;width:100%;font-size:14px}table.t td,table.t th{border:1px solid var(--line);padding:5px 6px;text-align:center}table.t th{background:var(--card2)}
 .small{font-size:13px;color:var(--dim)}
 </style>
-<link rel="stylesheet" href="check.css?v=14">
-<link rel="stylesheet" href="extra.css?v=14">
+<link rel="stylesheet" href="check.css?v=15">
+<link rel="stylesheet" href="extra.css?v=15">
 </head>
 <body>
 <div id="app"></div>
 <div class="play" id="play"><button onclick="Sp.toggle()" id="ppb">⏸ Pause</button><button onclick="Sp.stop()">⏹ Stop</button></div>
 <nav id="nav"></nav>
-<script src="data1.js?v=14"></script>
-<script src="data2.js?v=14"></script>
-<script src="data3.js?v=14"></script><script src="data4.js?v=14"></script><script src="data5.js?v=14"></script><script src="data6.js?v=14"></script>
-<script src="exams.js?v=14"></script>
+<script src="data1.js?v=15"></script>
+<script src="data2.js?v=15"></script>
+<script src="data3.js?v=15"></script><script src="data4.js?v=15"></script><script src="data5.js?v=15"></script><script src="data6.js?v=15"></script>
+<script src="exams.js?v=15"></script><script src="exams2.js?v=15"></script>
 <script>
 "use strict";
 /* ---------- helpers ---------- */
@@ -252,7 +252,7 @@ function homeView(){
   ${whatsNew()}${whoCard()}${nextCard()}${progressCard()}
   <div class="sec">Start here</div>
   <div class="grid"><div class="tile" style="background:linear-gradient(135deg,#5b2be0,#8e5cff)" onclick="go('#/topics')"><span class="ic">📚</span><b>Kitabxana</b><small>${TOPICS.length} topics, one by one</small></div>
-  <div class="tile" style="background:linear-gradient(135deg,#e0409a,#ff7a59)" onclick="go('#/exams')"><span class="ic">📝</span><b>4 practice finals</b><small>exam mode with a real clock</small></div>
+  <div class="tile" style="background:linear-gradient(135deg,#e0409a,#ff7a59)" onclick="go('#/exams')"><span class="ic">📝</span><b>Practice finals</b><small>Level 1 to 5, exam mode with a clock</small></div>
   <div class="tile" style="background:linear-gradient(135deg,#0ea5a5,#4cc9f0)" onclick="go('#/f')"><span class="ic">🧮</span><b>Formulas</b><small>sheet + memory test</small></div>
   <div class="tile" style="background:linear-gradient(135deg,#d63f57,#ff7a59)" onclick="go('#/weak')"><span class="ic">🎯</span><b>My mistakes (${mistakes().size})</b><small>Zəif · find and learn them</small></div>
   <div class="tile" style="background:linear-gradient(135deg,#d98200,#ffb703)" onclick="go('#/plan')"><span class="ic">🗓️</span><b>Final plan</b><small>your order, biggest points first</small></div></div>
@@ -304,13 +304,13 @@ function listenTopic(id){
   L.push("End of topic. Great job.");Sp.say(L)
 }
 </script>
-<script src="bank.js?v=14"></script>
-<script src="explain.js?v=14"></script>
-<script src="review.js?v=14"></script>
-<script src="division.js?v=14"></script>
-<script src="practice.js?v=14"></script>
-<script src="check.js?v=14"></script>
-<script src="labs.js?v=14"></script>
+<script src="bank.js?v=15"></script>
+<script src="explain.js?v=15"></script>
+<script src="review.js?v=15"></script>
+<script src="division.js?v=15"></script>
+<script src="practice.js?v=15"></script>
+<script src="check.js?v=15"></script>
+<script src="labs.js?v=15"></script>
 <script>
 dropBlanks();render();
 if(!S.user)obOpen(false);

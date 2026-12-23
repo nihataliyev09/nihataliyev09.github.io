@@ -1,5 +1,5 @@
 window.EXAMS=[
-{name:"Final – Variant 1",blurb:"20 questions · 80 min · no calculator. 9 multiple choice (1 pt), 8 solution-required (2 pts), 3 applications (3 pts).",q:[
+{name:"Final – Variant 1",lv:1,sub:"Warm-up: every topic once",blurb:"20 questions · 80 min · no calculator. 9 multiple choice (1 pt), 8 solution-required (2 pts), 3 applications (3 pts).",q:[
 {t:"MC",q:"Domain of f(x) = {{√{x − 2}|x − 5}}",o:["[2, 5) ∪ (5, ∞)","(2, ∞)","[2, ∞)","(−∞, 5) ∪ (5, ∞)"],a:0,w:"Root needs x ≥ 2, denominator needs x ≠ 5.",tag:"func"},
 {t:"MC",q:"Vertex of y = 2(x − 3)^2 + 1",o:["(3, 1)","(−3, 1)","(3, −1)","(2, 1)"],a:0,w:"Vertex form a(x − h)^2 + k gives (h, k) = (3, 1).",tag:"types"},
 {t:"MC",q:"Slope of a line perpendicular to 3x − 2y = 12",o:["3/2","−3/2","2/3","−2/3"],a:3,w:"3x − 2y = 12 → y = (3/2)x − 6, slope 3/2. Perpendicular: flip and change the sign → −2/3.",tag:"lin"},
@@ -22,7 +22,7 @@ window.EXAMS=[
 {t:"AM",q:"A ball is dropped from 10 m. After each bounce it rises to 60% of its previous height. Find the total distance travelled until it stops.",a:"40 m",s:["Down 10. Then each bounce goes up and down: heights 6, 3.6, … a geometric series with a_1 = 6, r = 0.6.","Sum of heights = 6/(1 − 0.6) = 15, travelled twice = 30.","Total 10 + 30 = 40 m."],tag:"geom"}
 ]},
 
-{name:"Final – Variant 2",blurb:"20 questions · 80 min · no calculator. Another mix of the same topics.",q:[
+{name:"Final – Variant 2",lv:2,sub:"Another mix of the same topics",blurb:"20 questions · 80 min · no calculator. Another mix of the same topics.",q:[
 {t:"MC",q:"Domain of f(x) = ln(x^2 − 9)",o:["(−3, 3)","x < −3 or x > 3","[−3, 3]","all real numbers"],a:1,w:"Need x^2 − 9 > 0 → x < −3 or x > 3.",tag:"log"},
 {t:"MC",q:"Range of f(x) = 2^x − 3",o:["(0, ∞)","(−3, ∞)","(3, ∞)","(−∞, −3)"],a:1,w:"2^x > 0, so f > −3.",tag:"exp"},
 {t:"MC",q:"Horizontal asymptote of f(x) = {{6x^2 + 1|2x^2 − x}}",o:["y = 0","y = 6","y = 3","none"],a:2,w:"Equal degrees: 6/2 = 3.",tag:"rat"},
@@ -45,7 +45,7 @@ window.EXAMS=[
 {t:"AM",q:"A sample of 80 g decays with half-life 6 days. Write the amount A(t) and find when 5 g remain.",a:"A(t) = 80(1/2)^{t/6}; 24 days",s:["A(t) = 80(1/2)^{t/6}.","5/80 = 1/16 = (1/2)^4 → t/6 = 4 → t = 24."],tag:"expeq"}
 ]},
 
-{name:"Final – Variant 3",blurb:"20 questions · 80 min · no calculator. Third mix.",q:[
+{name:"Extra final A",sub:"The earlier Variant 3",blurb:"20 questions · 80 min · no calculator. Third mix.",q:[
 {t:"MC",q:"f(x) = x^2 − 3x. Find f(−2).",o:["−2","2","10","−10"],a:2,w:"(−2)^2 − 3(−2) = 4 + 6 = 10.",tag:"func"},
 {t:"MC",q:"The inverse of f(x) = 3x − 6 is",o:["{{x − 6|3}}","{{x + 6|3}}","{{1|3x − 6}}","3x + 6"],a:1,w:"y = 3x − 6; swap: x = 3y − 6 → y = (x + 6)/3.",tag:"comp"},
 {t:"MC",q:"Slope of the line through (1, 2) and (3, 8)",o:["2","3","6","1/3"],a:1,w:"(8 − 2)/(3 − 1) = 3.",tag:"lin"},
@@ -68,7 +68,7 @@ window.EXAMS=[
 {t:"AM",q:"A job pays $30,000 in year 1 and rises by $2,000 every year. How much is earned in total over 10 years?",a:"$390,000",s:["Arithmetic: a_1 = 30000, d = 2000.","S_10 = 10/2 (2·30000 + 9·2000) = 5 · 78000 = 390000."],tag:"arith"}
 ]},
 
-{name:"Final – Variant 4",blurb:"20 questions · 80 min · no calculator. Fourth mix.",q:[
+{name:"Extra final B",sub:"The earlier Variant 4",blurb:"20 questions · 80 min · no calculator. Fourth mix.",q:[
 {t:"MC",q:"Domain of f(x) = {{3|√{x − 4}}}",o:["[4, ∞)","(4, ∞)","(−∞, 4)","x ≠ 4"],a:1,w:"Root in the denominator: x − 4 > 0.",tag:"func"},
 {t:"MC",q:"Expand (x − 5)^2",o:["x^2 − 25","x^2 − 10x + 25","x^2 + 10x + 25","x^2 − 5x + 25"],a:1,w:"a^2 − 2ab + b^2 with a = x, b = 5.",tag:"alg"},
 {t:"MC",q:"Maximum value of y = −x^2 + 4x + 1",o:["1","4","5","−5"],a:2,w:"Vertex x = 2, y = −4 + 8 + 1 = 5.",tag:"types"},

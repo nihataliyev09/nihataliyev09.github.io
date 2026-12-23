@@ -64,13 +64,15 @@ const same=(()=>{
   eq.known=known;
   /* ---- short answers of the finals ---- */
   /* the maths in a sentence: "6 cakes and 4 pies: 46" -> 6;4;46 */
-  const plain=s=>tidy(s).replace(/\b[xy]-?\s*intercepts?\b/g,";").replace(/\bv\s*(?=\()/g,";").replace(/\b(pies?|costs?|at|is|so|va|ha|ft|km|are|for|to|the|of|in)\b/g,";").replace(/[a-z]{2,}/g,w=>words(w)?";":w).replace(/:/g,";").replace(/(\d)\s+(?=[\d.]|[a-z]\s*=)/g,"$1;").replace(/\b([ab])\)\s*/g,";").replace(/\(([ab])\)\s*/g,";");
+  const plain=s=>tidy(s).replace(/(\d)\s*(?:cm|km|ft|m)\^\(?2\)?/g,"$1").replace(/ by /g,";").replace(/\b[xy]-?\s*intercepts?\b/g,";").replace(/\bv\s*(?=\()/g,";").replace(/\b(pies?|costs?|at|is|so|va|ha|ft|km|are|for|to|the|of|in)\b/g,";").replace(/[a-z]{2,}/g,w=>words(w)?";":w).replace(/:/g,";").replace(/(\d)\s+(?=[\d.]|[a-z]\s*=)/g,"$1;").replace(/\b([ab])\)\s*/g,";").replace(/\(([ab])\)\s*/g,";");
   const nums=p=>parts(p).flatMap(q=>{const u=/[<>]/.test(q.e)?null:tup(q.e);return u&&u.b==="()"?u.q:[q.e]}).map(e=>comp(e.replace(UNIT,"$1"))(none));
   const near=(u,v)=>Math.abs(u-v)<=1e-9*Math.max(1,Math.abs(v));
   /* 1 right, 0 wrong, null = a person has to compare */
   /* only a dash = "I don't know". -5 is still a number. */
   eq.idk=t=>/^\s*[-−–—](\s*[-−–—])*\s*$/.test(t||"");
-  eq.judge=(typed,x)=>{if(eq.idk(typed))return 0;const A=(window.ACC||{})[x.id];if(A&&A.div)typed=String(typed).replace(/(^|[^a-z])(?:remainder|rem|r)\.?(?:\s*\(x\))?\s*(?:is|[:=])?\s*(?=[-−–+\d(x{.])/gi,"$1, ").replace(/^\s*(?:quotient|q)(?:\s*\(x\))?\s*(?:is|[:=])?\s*/i,"").replace(/[,;]\s*,/g,",");if(!A)return eq(typed,x.a)?1:known(typed,x.a)?0:null;
+  eq.judge=(typed,x)=>{if(eq.idk(typed))return 0;const A=(window.ACC||{})[x.id];
+    /* "6,8,820" is three numbers here, not 8,820 */
+    if(A&&A.list&&!x.cm&&/\d,\d{3}(?!\d)/.test(typed)&&eq.judge(String(typed).replace(/,/g," ; "),Object.assign({},x,{cm:1}))===1)return 1;if(A&&A.div)typed=String(typed).replace(/(^|[^a-z])(?:remainder|rem|r)\.?(?:\s*\(x\))?\s*(?:is|[:=])?\s*(?=[-−–+\d(x{.])/gi,"$1, ").replace(/^\s*(?:quotient|q)(?:\s*\(x\))?\s*(?:is|[:=])?\s*/i,"").replace(/[,;]\s*,/g,",");if(!A)return eq(typed,x.a)?1:known(typed,x.a)?0:null;
     if(A.has&&A.has.test(typed))return 1;
     try{const p=plain(typed),alts=[x.a].concat(A.any||[]);
       if(alts.some(a=>eq(typed,a)||(p.trim()&&eq(p,a))))return A.form&&!A.form.test(flat(tidy(typed)).replace(/^[^=]*=/,""))?null:1;
@@ -95,7 +97,7 @@ function rvBody(x,r,ok,extra){const D=DET[x.id]||{},mc=x.k==="MC",why=mc&&!ok&&r
 
 /* other right ways to write the answers of the finals.
    any = texts, list = numbers in this order, form = how it has to look, soft = never called wrong by the page */
-window.ACC=(()=>{const A={};EXAMS.forEach((e,i)=>e.q.forEach((q,k)=>{if(q.t!=="MC")A[`e:${i}:${k}`]={}}));const X=(id,o)=>Object.assign(A["e:"+id],o);
+window.ACC=(()=>{const A={};EXAMS.forEach((e,i)=>e.q.forEach((q,k)=>{if(q.t!=="MC")A[`e:${i}:${k}`]=Object.assign({},q.acc)}));const X=(id,o)=>Object.assign(A["e:"+id],o);
 X("0:13",{form:/\/.*\//});X("0:14",{strict:1,any:["y = 2, x = 3"],list:[[3,2]]});X("0:16",{any:["sin x/cos x"],form:/^[^^]{1,16}$/});X("0:17",{list:[[6,4,46],[46,6,4]]});
 X("1:10",{any:["2x^2 + x + 3, 1","2x^2 + x + 3 + 1/(x − 2)"]});X("1:13",{any:["y = −(x + 2)^2 + 5, (−∞, 5]","−(x + 2)^2 + 5, y ≤ 5"]});X("1:14",{any:["135, 225"]});X("1:15",{list:[[1,1,2]]});
 X("1:17",{list:[[40,20,16000],[16000,40,20]]});X("1:18",{list:[[100,25],[25,100]]});X("1:19",{any:["80(1/2)^{t/6}, 24","24, 80(1/2)^{t/6}"]});

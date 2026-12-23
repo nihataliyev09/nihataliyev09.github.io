@@ -1,6 +1,6 @@
 "use strict";
 /* Welcome screen + adaptive level check. Uses the helpers from index.html (S, save, rec, M, esc, TOPICS, EX, go, render, drillStart). */
-const VERS=13,OBMIN=8,OBMAX=10;
+const VERS=15,OBMIN=8,OBMAX=10;
 const LV=[null,
   {n:"Warm-up",name:"Starter",c:"#ff6b81",msg:"Start with the basics. They are the fastest points to win."},
   {n:"Basic",name:"Building",c:"#ff9e5e",msg:"The basics are coming together. Close the gaps below first."},
@@ -11,7 +11,7 @@ let OB=null;
 const topic=T$;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const slowQ=r=>r.ok&&r.ms>LIM.MC;
-/* average points a topic is worth in the 4 practice finals (out of 34) */
+/* average points a topic is worth in the practice finals (out of 34) */
 const WT=(()=>{const w={},E=EX();E.forEach(e=>e.q.forEach(q=>{w[q.tag]=(w[q.tag]||0)+({MC:1,SR:2}[q.t]||3)/E.length}));return w})();
 
 /* ---------- adaptive engine ---------- */
@@ -120,6 +120,6 @@ document.addEventListener("keydown",ev=>{
 let obHid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)obHid=Date.now();else if(obHid){const d=Date.now()-obHid;Q0+=d;if(OB)OB.t0+=d;obHid=0}});
 
 /* ---------- home cards ---------- */
-function whatsNew(){if(S.seenVer===VERS||!S.user)return "";return `<div class="card" style="border-left:5px solid var(--g)"><div class="row"><b>✨ What changed (v${VERS})</b><button style="margin-left:auto" onclick="S.seenVer=${VERS};save();render()">Got it</button></div><ul style="margin:6px 0 0;padding-left:18px" class="small"><li><b>Polynomial division</b>: the question now says synthetic or long, and the solution is written out in that method. 8 new questions</li><li><b>Weak now means only your real mistakes</b>, listed one by one with the solution. What you never tried is "Not tried"</li><li><b>One Submit at the end.</b> Finals, drills, quick checks and the level check no longer show right or wrong after each question</li><li><b>Answered, but not sure</b>: a new button on every question. You keep the points, you see the full solution, and the question goes to Weak</li><li><b>Word problems are only words now</b>: you build the variables, the inequalities and the profit yourself</li><li><b>Every mistake explained</b>: your answer, the correct one, why yours is wrong and all the steps</li><li><b>Short written answers in the finals are checked for you</b>, in any right form: 3/4 or 0.75, roots in any order, with or without x =</li><li>Your saved progress is kept</li></ul></div>`}
+function whatsNew(){if(S.seenVer===VERS||!S.user)return "";return `<div class="card" style="border-left:5px solid var(--g)"><div class="row"><b>✨ What changed (v${VERS})</b><button style="margin-left:auto" onclick="S.seenVer=${VERS};save();render()">Got it</button></div><ul style="margin:6px 0 0;padding-left:18px" class="small"><li><b>Finals are a staircase now</b>: three new ones, Level 3, 4 and 5, each harder than the one before. Variants 1 and 2 are the same as before</li><li><b>Polynomial division</b>: the question now says synthetic or long, and the solution is written out in that method. 8 new questions</li><li><b>Weak now means only your real mistakes</b>, listed one by one with the solution. What you never tried is "Not tried"</li><li><b>One Submit at the end.</b> Finals, drills, quick checks and the level check no longer show right or wrong after each question</li><li><b>Answered, but not sure</b>: a new button on every question. You keep the points, you see the full solution, and the question goes to Weak</li><li><b>Word problems are only words now</b>: you build the variables, the inequalities and the profit yourself</li><li><b>Every mistake explained</b>: your answer, the correct one, why yours is wrong and all the steps</li><li><b>Short written answers in the finals are checked for you</b>, in any right form: 3/4 or 0.75, roots in any order, with or without x =</li><li>Your saved progress is kept</li></ul></div>`}
 function whoCard(){if(!S.user)return "";const c=S.check&&S.check.lv?S.check:null,w=c?(c.weak.length?c.weak:c.next).filter(t=>!isReady(t)):[];
   return `<div class="card"><div class="row"><b>Hi, ${esc(S.user)} 👋</b><span class="small" style="margin-left:auto">${c?`Level: <b style="color:${LV[c.lv].c}">${c.lvl}</b>`:"No level check yet"}</span></div>${w.length?`<div class="small" style="margin-top:8px">Your points to work on:</div><div class="obchips">${w.map(t=>`<button onclick="go('#/t/${t}')">${topic(t).ic} ${esc(topic(t).t)}</button>`).join("")}</div>`:""}<div class="row" style="margin-top:8px">${w.length?`<button class="pri" onclick="drillStart(${esc(JSON.stringify(w))})">▶ Drill them</button>`:""}<button class="${w.length?"":"pri"}" onclick="obOpen(true)">${c?"Retake level check":"Take the level check"}</button></div></div>`}
