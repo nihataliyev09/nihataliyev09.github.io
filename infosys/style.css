@@ -100,3 +100,9 @@ details{background:var(--card);border:1px solid var(--line);border-left:5px soli
 .sym{margin:10px 0 0;font-weight:600}
 .sym.ok{color:var(--g)}
 .sym.no{color:var(--r)}
+/* weeks */
+.wks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.wkc{display:grid;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--tx);text-decoration:none}.wkc:hover{border-color:var(--a)}.wkc b{font-size:17px}.wkc span{color:var(--dim);font-size:15px}
+.lo h2{font-size:18px;line-height:1.35;margin:0 0 8px}.lo h2 span{color:var(--a);margin-right:4px}.lo li{margin:7px 0}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid var(--line);color:var(--tx);text-decoration:none;cursor:pointer}.ck>span{flex:1;min-width:0}.ck input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--a)}.ck em{flex:none;font-style:normal;display:flex;gap:4px}.ck em i{font-style:normal;font-weight:700;width:22px;text-align:center}.q0{color:var(--dim)}.q1{color:var(--g)}.q2{color:var(--r)}
+.wkl{color:var(--tx);text-decoration:none;padding:6px 0;min-height:40px}.lkb{margin:10px 0}.lkb .fsw{margin:6px 0}
+@media (max-width:420px){nav a{font-size:10.5px}nav a b{font-size:18px}}
