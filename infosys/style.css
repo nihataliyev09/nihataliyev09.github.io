@@ -94,3 +94,9 @@ details{background:var(--card);border:1px solid var(--line);border-left:5px soli
 .grid>*{min-width:0}.tile b{overflow-wrap:anywhere;hyphens:auto}
 .lt button:not(.pri){background:#3a4f7d}
 .ev{flex-direction:column;align-items:stretch;gap:3px;min-width:92px}
+/* sync card */
+.syt{display:block;width:100%;height:110px;margin-top:10px;padding:10px 12px;font:16px/1.4 Consolas,Menlo,monospace;color:var(--tx);background:#0a1020;border:2px solid var(--line);border-radius:12px;resize:vertical;word-break:break-all;-webkit-user-select:text;user-select:text}
+.syt:focus{border-color:var(--a);outline:0}
+.sym{margin:10px 0 0;font-weight:600}
+.sym.ok{color:var(--g)}
+.sym.no{color:var(--r)}
