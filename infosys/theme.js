@@ -6,11 +6,11 @@ const CN={1:["Limbo","They stopped studying after the midterm. They wait here fo
 /* ---------- fire: full, low or off. Everyone chooses on the home page; saved in this browser only, not in S, so the sync code does not carry it ---------- */
 const FKEY="infosysFire",FN={full:"Full",low:"Low",off:"Off"};let FL="full";
 try{const f=localStorage.getItem(FKEY);if(Object.hasOwn(FN,f))FL=f}catch(e){}
-/* the look: "fire" as always, or "calm" = plain and light. FX = the fire that really burns now */
-const LKEY="infosysLook",LN={calm:"Calm",fire:"Fire"};let LOOK="fire",FX="full";
+/* the look: "fire" as always, "calm" = plain and light, "dark" = the calm look in dark colours. FX = the fire that really burns now */
+const LKEY="infosysLook",LN={calm:"Calm",dark:"Calm Dark",fire:"Fire"};let LOOK="fire",FX="full";
 try{const l=localStorage.getItem(LKEY);if(Object.hasOwn(LN,l))LOOK=l}catch(e){}
-const calm=()=>LOOK==="calm";
-function dress(){FX=calm()?"off":FL;const d=document.documentElement.dataset;d.look=LOOK;d.fire=FX;const m=document.querySelector&&document.querySelector("meta[name=theme-color]");if(m)m.content=calm()?"#f4f5f7":"#0b0504"}
+const calm=()=>LOOK!=="fire";
+function dress(){FX=calm()?"off":FL;const d=document.documentElement.dataset;d.look=calm()?"calm":"fire";if(LOOK==="dark")d.dark="1";else delete d.dark;d.fire=FX;const m=document.querySelector&&document.querySelector("meta[name=theme-color]");if(m)m.content={calm:"#f4f5f7",dark:"#14171c",fire:"#0b0504"}[LOOK]}
 dress();
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 /* repaint the page, and the welcome card if it is open. The switch is never shown while a question is open */
