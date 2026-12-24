@@ -64,3 +64,8 @@ nav{background:#0d0605f5}nav a.on{background:#ff8a3c1f}
 .vtag{display:inline-block;font-weight:700;font-size:13px;color:#d9f1ff;background:#123a55;border-radius:99px;padding:3px 12px;margin:0 0 6px 6px}.qc>.vtag:first-child{margin-left:0}
 .clips a{display:block;padding:11px 2px;color:inherit;text-decoration:none;border-bottom:1px solid #ffffff14}.clips a:last-child{border:0}.clips b{display:block;color:var(--ice)}.clips a:hover b{text-decoration:underline}.clips span{font-size:15px}
 .mc.solo>b:first-child{border-radius:50%}
+/* fire effects: full, low, off */
+.fsw{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:10px 0}.fsw>span{font-size:15px;color:var(--dim)}.fsw>div{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}.fsw button{border:0;border-radius:0;background:#190d0a;color:var(--dim);min-height:44px;min-width:58px;padding:6px 14px;font-size:15px}.fsw button+button{border-left:1px solid var(--line)}.fsw button[aria-pressed=true]{background:#512610;color:#fff;font-weight:700}.fsw button:focus-visible{outline:3px solid var(--y);outline-offset:-3px}.fsw small{flex-basis:100%}
+[data-fire=low] :is(#hc,#pc,#cc,#oc){opacity:.5}[data-fire=low] .lava{opacity:.5;animation-duration:16s}
+[data-fire=off] :is(#hc,#pc,#cc,#oc,#emb){display:none}[data-fire=off] :is(.lava,.crack,.cr.me .rim){animation:none}[data-fire=off] .lava{opacity:.35;filter:none}
+[data-fire=off] body{background:var(--bg)}[data-fire=off] :is(.hero,.heat,.obcard){box-shadow:none}[data-fire=off] .qc.hot .mc:not(.ok):not(.bad):not(.miss){box-shadow:none}
