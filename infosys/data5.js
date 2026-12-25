@@ -156,7 +156,7 @@ H("soc",[
 ["A system learned from unfair decisions and repeats them. This is called algorithmic ___.","=bias|algorithmic bias","The machine looks neutral, but its data was not."]]);
 H("info",[
 ["Which of these are information and not only data?",["37.9","*The patient's temperature rose to 37.9 °C since morning","*Sales fell by 10% in May","4, 8, 15, 16"],"Information has context and meaning."],
-["The thermostat is removed from a heating system. What is lost?",["*Feedback","*The ability to correct itself","The input","The output"],"The furnace can still burn and warm the air. Nobody checks the result any more."]]);
+["A pump fills a water tank and stops when a float shows that it is full. Now the float is removed. What is lost?",["*Feedback","*The ability to correct itself","The input","The output"],"The pump can still fill the tank. Nobody checks the result any more, so it overflows."]]);
 H("bin",[
 ["What is 1011 0110₂ in hexadecimal?","=B6","1011 = 11 = B and 0110 = 6."],
 ["What decimal number is 1111 1011 in 8-bit two's complement?","=-5|−5","Invert: 0000 0100, add 1: 0000 0101 = 5. So it is −5."],

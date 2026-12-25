@@ -215,7 +215,7 @@ E("soc",[
 /* ===== weeks 1-7 ===== */
 E("info",[
 [6,"Which examples demonstrate information and not only data?",["*The room became three degrees colder since noon","*The sales were higher than last year","17, 14, 12","A list of numbers without a title"],"Information has context. Numbers alone are data."],
-[5,"~Which statements describe feedback in a system?",["*It uses the result in order to correct the process","It is the material that enters the system","It can only come from people","It ends the system"],"What enters is input. A thermostat gives feedback without any person."],
+[5,"~Which statements describe feedback in a system?",["*It uses the result in order to correct the process","It is the material that enters the system","It can only come from people","It ends the system"],"What enters is input. A float in a water tank gives feedback without any person."],
 [6,"Two methods are compared. Method 1 is better **in each age class**, but method 2 is better in total."+CC,["*Both facts can be true at the same time.","*The age classes can have very different sizes.","One of the calculations must be wrong.","The total is more reliable in any case."],"Simpson's paradox: the total hides how the groups are mixed."],
 [4,"Data that has received context and meaning is called ___.","=information","!knowledge|wisdom","Knowledge goes one step further: knowing how to use it."]]);
 E("bin",[
