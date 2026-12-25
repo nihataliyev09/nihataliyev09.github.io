@@ -1,4 +1,4 @@
-const V="infosys-v19";
+const V="infosys-v20";
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(["./","index.html","style.css","data1.js","data2.js","data3.js","data4.js","data5.js","data6.js","data7.js","data8.js","data9.js","data10.js","data11.js","data12.js","data13.js","data14.js","data15.js","data16.js","data17.js","data18.js","topo.js","theme.js","inferno.css","calm.css","app.js","quiz.js","labs.js","sync.js","again.js","weeks.js","manifest.webmanifest"].map(u=>new Request(u,{cache:"reload"}))).catch(()=>{})))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("infosys-")&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||!e.request.url.startsWith(self.registration.scope))return;e.respondWith(fetch(e.request,{cache:"no-cache"}).then(r=>{if(r.ok){const c=r.clone();caches.open(V).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
