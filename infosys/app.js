@@ -1,6 +1,6 @@
 "use strict";
 /* State, helpers, pages */
-const KEY="infosysGuideV1",VERS=21,EXAM=new Date(2026,11,26,10,0),SLOW=75e3,NOTES="https://ada-site.github.io/SITE-1101/notes/";
+const KEY="infosysGuideV1",VERS=22,EXAM=new Date(2026,11,26,10,0),SLOW=75e3,NOTES="https://ada-site.github.io/SITE-1101/notes/";
 const RM=matchMedia("(prefers-reduced-motion:reduce)").matches,$=i=>document.getElementById(i);
 let S={user:"",seenVer:0,stat:{},check:null,ex:{},run:null,lo:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}

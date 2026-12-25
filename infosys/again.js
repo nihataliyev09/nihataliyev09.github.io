@@ -16,7 +16,7 @@ function entry(it){const id=bid(it),r=lastOf(id);if(!r||!VF[id])return{it};retur
 function drCheck(x,r){const it=x.it,id=bid(it),V=VF[id],f=it.ver||0,first=!x.again&&!x.conf,more=o=>DR.L.splice(o.conf?DR.i+1:DR.L.length,0,Object.assign({it:V?nextV(id,f):it},o));
   if(first){DR.st=r.ok?DR.st+1:0;if(r.ok)DR.ok++;else DR.bad.push(it)}
   if(!V){if(first){rec(id,r.ok,r.ms);if(!r.ok)more({again:1})}return""}
-  if(!r.ok){rec(id,0,r.ms,f);if(first){more({again:1});return"The same idea comes back at the end of this round as a different question."}return(x.conf?"So this idea is not fixed yet. It":"This idea")+" stays in your mistakes. Next time you get a different question about it."}
+  if(!r.ok){rec(id,0,r.ms,f);if(first){more({again:1});return""}return(x.conf?"So this idea is not fixed yet. It":"This idea")+" stays in your mistakes. Next time you get a different question about it."}
   if(x.miss||x.again){const o=lastOf(id);if(o){o.f=f;save()}more({conf:1});return"Now one more question about the same idea, but a different one. If it is right too, this mistake is fixed."}
   rec(id,1,r.ms,f);if(x.conf){DR.fix=(DR.fix||0)+1;return"✓ Fixed: two different questions about this idea were right."}return""}
 const drTag=x=>{const V=VF[bid(x.it)];return x.conf?" · same idea, second check":x.again?V?" · same idea, new question":" · once more":x.miss?" · missed before, new question":""};
