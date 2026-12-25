@@ -1,6 +1,6 @@
 "use strict";
 /* State, helpers, pages */
-const KEY="infosysGuideV1",VERS=15,EXAM=new Date(2026,11,26,10,0),SLOW=75e3,NOTES="https://ada-site.github.io/SITE-1101/notes/";
+const KEY="infosysGuideV1",VERS=16,EXAM=new Date(2026,11,26,10,0),SLOW=75e3,NOTES="https://ada-site.github.io/SITE-1101/notes/";
 const RM=matchMedia("(prefers-reduced-motion:reduce)").matches,$=i=>document.getElementById(i);
 let S={user:"",seenVer:0,stat:{},check:null,ex:{},run:null,lo:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
@@ -9,7 +9,7 @@ const stamp=r=>{r.forEach((x,i)=>{if(!Number.isFinite(x.d))x.d=i&&r[i-1].d>0?r[i
 Object.values(S.stat).forEach(s=>stamp(s.r));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const md=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\^\{([^}]*)\}/g,"<sup>$1</sup>").replace(/_\{([^}]*)\}/g,"<sub>$1</sub>");
+const md=s=>esc(s).replace(/\n/g,"<br>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\^\{([^}]*)\}/g,"<sup>$1</sup>").replace(/_\{([^}]*)\}/g,"<sub>$1</sub>");
 const shuf=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const TP=Object.fromEntries(TOPICS.map(t=>[t.id,t])),post=t=>t.w>7;
 const WK={8:"Telecom and networks",9:"The Internet",10:"Web and cloud",11:"Databases",12:"SQL and transactions",13:"AI and machine learning",14:"System development",15:"Ethics and security",1:"Before the midterm (weeks 1–7)"};
