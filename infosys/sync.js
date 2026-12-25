@@ -13,15 +13,15 @@ function unzip(t){if(!t||t.length%8)return null;const c=[];for(let i=0;i<t.lengt
   const b=Uint8Array.from(o.join(""),x=>x.charCodeAt(0));return fnv(b)===h?new TextDecoder().decode(b):null}
 
 /* ---------- S <-> short form. A final that is still running stays on its device ---------- */
-function pack(){const s={},x={};for(const t in S.stat){let p=0;s[t]=S.stat[t].r.map(r=>{const k=r.id.split(":"),z=[(k[0]==="t"?"t":"")+k.pop(),(r.ok?1:0)+(r.s?2:0),r.t||0,(r.d-p).toString(36)].join();p=r.d;return z}).join(";")}
+function pack(){const s={},x={};for(const t in S.stat){let p=0;s[t]=S.stat[t].r.map(r=>{const k=r.id.split(":"),z=[(k[0]==="t"?"t":"")+k.pop(),(r.ok?1:0)+(r.s?2:0)+(r.f||0)*4,r.t||0,(r.d-p).toString(36)].join();p=r.d;return z}).join(";")}
   for(const v in S.ex){const e=S.ex[v];x[v]=[e.best,e.n||1,e.min||0,e.d||0,e.ids.map((id,i)=>[id,(e.ord[i]||[]).join(""),Array.isArray(e.a[i])?e.a[i].join(""):e.a[i]===undefined?null:e.a[i],e.p[i]?1:0])]}
   return JSON.stringify({u:S.user,c:S.check,s,x,l:S.lo})}
-function unpack(o){const stat={},ex={};for(const t in o.s||{}){let p=0;stat[t]={r:String(o.s[t]).split(";").filter(Boolean).map(z=>{const[k,f,m,d]=z.split(",");p+=parseInt(d,36);return{id:k[0]==="t"?"t:"+t+":"+k.slice(1):t+":"+k,ok:f&1,s:f>>1&1,t:+m,d:p}})}}
+function unpack(o){const stat={},ex={};for(const t in o.s||{}){let p=0;stat[t]={r:String(o.s[t]).split(";").filter(Boolean).map(z=>{const[k,f,m,d]=z.split(",");p+=parseInt(d,36);return{id:k[0]==="t"?"t:"+t+":"+k.slice(1):t+":"+k,ok:f&1,s:f>>1&1,t:+m,d:p,f:f>>2}})}}
   for(const v in o.x||{}){const[best,n,min,d,Q]=o.x[v];ex[v]={best,n,min,d,ids:Q.map(q=>q[0]),ord:Q.map(q=>[...q[1]].map(Number)),a:Q.map(q=>q[2]===null?null:IT[q[0]]&&IT[q[0]].k==="mc"?[...q[2]].map(Number):q[2]),p:Q.map(q=>q[3])}}
   return{user:o.u,check:o.c,stat,ex,lo:o.l}}
 /* keep only what this guide knows, so a strange code can never break the saved progress */
 function clean(o){const now=Math.floor(Date.now()/1e3),int=(n,a,b)=>Math.max(a,Math.min(b,Math.round(+n)||0)),R={user:typeof o.user==="string"?o.user.trim().slice(0,20):"",check:null,stat:{},ex:{},lo:{}};for(const k in o.lo||{}){const l=o.lo[k];if(Object.hasOwn(LOI,k)&&Array.isArray(l))R.lo[k]=[l[0]?1:0,int(l[1],0,now+300)]}
-  for(const t in o.stat||{}){if(!Object.hasOwn(TP,t))continue;const m={},r=((o.stat[t]||{}).r||[]).filter(r=>r&&Object.hasOwn(IT,r.id)&&IT[r.id].t===t).map(r=>({id:r.id,ok:r.ok?1:0,s:r.ok&&r.s?1:0,t:int(r.t,0,1e6),d:Number.isFinite(r.d)?int(r.d,-99,now+300):undefined}));if(r.length)R.stat[t]={r:stamp(r)}}
+  for(const t in o.stat||{}){if(!Object.hasOwn(TP,t))continue;const m={},r=((o.stat[t]||{}).r||[]).filter(r=>r&&Object.hasOwn(IT,r.id)&&IT[r.id].t===t).map(r=>({id:r.id,ok:r.ok?1:0,s:r.ok&&r.s?1:0,t:int(r.t,0,1e6),d:Number.isFinite(r.d)?int(r.d,-99,now+300):undefined,...(int(r.f,0,9)?{f:int(r.f,0,9)}:{})}));if(r.length)R.stat[t]={r:stamp(r)}}
   for(const v in o.ex||{}){const e=o.ex[v]||{},I=e.ids,c=v[0]==="c",N=c?10:25;if(!(c?CIR.includes(+v.slice(1))&&v==="c"+ +v.slice(1):v==="m"||v==="h"||/^\d$/.test(v)&&FIN[v]))continue;
     if(!Array.isArray(I)||I.length!==N||new Set(I).size!==N||!I.every(i=>Object.hasOwn(IT,i))||![e.ord,e.a,e.p].every(Array.isArray))continue;const perm=(x,n)=>Array.isArray(x)&&x.length===n&&new Set(x).size===n&&x.every(j=>j>=0&&j<n&&j%1===0);
     if(!I.every((id,i)=>IT[id].k!=="mc"||perm(e.ord[i],IT[id].o.length)))continue;const p=I.map((_,i)=>e.p[i]?1:0);
@@ -29,7 +29,7 @@ function clean(o){const now=Math.floor(Date.now()/1e3),int=(n,a,b)=>Math.max(a,M
   const c=o.check;if(c&&LV[c.lvl]&&Array.isArray(c.weak))R.check={lvl:+c.lvl,weak:c.weak.filter(t=>Object.hasOwn(TP,t)),q:(c.q||[]).filter(i=>Object.hasOwn(IT,i)).slice(0,30),at:+c.at||0};return R}
 
 /* ---------- merge: every step picks a winner by a fixed order, so both devices end up the same and a second import changes nothing ---------- */
-const qual=r=>r.ok?(r.s?1:2):0,winR=(a,b)=>a.d<=0&&b.d<=0?qual(a)-qual(b)||a.d-b.d||b.t-a.t:a.d-b.d||qual(a)-qual(b)||b.t-a.t;
+const qual=r=>r.ok?(r.s?1:2):0,winR=(a,b)=>(a.d<=0&&b.d<=0?qual(a)-qual(b)||a.d-b.d||b.t-a.t:a.d-b.d||qual(a)-qual(b)||b.t-a.t)||(a.f||0)-(b.f||0);
 const sum=e=>e.p.reduce((a,b)=>a+b,0),core=e=>JSON.stringify(e.ids.map((id,i)=>[id,(e.ord[i]||[]).join(""),String(e.a[i]===undefined||e.a[i]===null?"":e.a[i]),e.p[i]?1:0])),winE=(a,b)=>(a.d||0)-(b.d||0)||sum(a)-sum(b)||(core(a)>core(b)?1:-1);
 function merge(o){const n={add:0,upd:0,kept:0,ex:0,lvl:0,lo:0};for(const k in o.lo){const a=o.lo[k],l=S.lo[k];if(!l||a[1]>l[1]||a[1]===l[1]&&a[0]>l[0]){if(!l&&a[0]||l&&l[0]!==a[0])n.lo++;S.lo[k]=a}}
   for(const t in o.stat){const M=new Map(((S.stat[t]||{}).r||[]).map(r=>[r.id,r]));o.stat[t].r.forEach(r=>{const l=M.get(r.id);if(!l){M.set(r.id,r);n.add++}else{const w=winR(r,l);if(w>0){M.set(r.id,r);n.upd++}else if(w<0)n.kept++}});S.stat[t]={r:[...M.values()].sort((a,b)=>a.d-b.d||(a.id<b.id?-1:1))}}
