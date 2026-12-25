@@ -8,12 +8,11 @@ const marks=o=>loRes(o).map(x=>x===undefined?'<i class="q0" title="not tried">�
 const post2=w=>w>7;
 /* explanations in Russian or Azerbaijani (data14.js), remembered in this browser. The questions stay in English, like the exam */
 const TKEY="infosysLang",TN={en:"English",ru:"Русский",az:"Azərbaycanca"};let LG="en";try{const l=localStorage.getItem(TKEY);if(Object.hasOwn(TN,l))LG=l}catch(e){}
-function setLang(l,k){const at=()=>{const e=$(k?"lo-"+k.replace(".","-"):"g-"+l);return e?e.getBoundingClientRect().top:0},y=at();LG=l;put(TKEY,l);render();scrollBy(0,at()-y);const b=$(k?"x-"+k.replace(".","-"):"g-"+l);if(b)b.focus({preventScroll:true})}
+function setLang(l){const at=()=>{const e=$("g-"+l);return e?e.getBoundingClientRect().top:0},y=at();LG=l;put(TKEY,l);render();scrollBy(0,at()-y);const b=$("g-"+l);if(b)b.focus({preventScroll:true})}
 const tlHas=W=>W.L.some(o=>TL[o.key]);
 const tlBar=W=>tlHas(W)?`<div class="lkb">${segBar("🌐 Explain in",TN,LG,"setLang","g")}</div>`:"";
 const tlText=L=>L.map(x=>x.startsWith("- ")?`<li>${md(x.slice(2))}</li>`:`<p>${md(x)}</p>`).join("").replace(/(<li>.*?<\/li>)(?!<li>)/g,m=>`<ul>${m}</ul>`);
-function tlBox(o){const t=TL[o.key];if(!t)return"";const id="x-"+o.key.replace(".","-");
-  return LG==="en"?`<p class="tlb"><button id="${id}" class="mini" lang="ru" onclick="setLang('ru','${o.key}')">Объяснить по-русски</button><button class="mini" lang="az" onclick="setLang('az','${o.key}')">Azərbaycanca izah et</button></p>`:`<div class="tl" lang="${LG}" id="${id}" tabindex="-1">${tlText(t[LG])}</div>`}
+const tlBox=o=>{const t=TL[o.key];return t&&LG!=="en"?`<div class="tl" lang="${LG}" id="x-${o.key.replace(".","-")}">${tlText(t[LG])}</div>`:""};
 function weeksV(){const all=LOW.map(wSum),T=k=>all.reduce((a,x)=>a+x[k],0),card=W=>{const s=wSum(W);return`<a class="wkc" href="#/w/${W.w}"><b>${wName(W.w)}</b><span>${esc(W.t)}</span><div class="bar thin"><i style="width:${100*s.on/s.n}%"></i></div><small>${s.on} of ${s.n} learned · test: ${s.did?`${s.ok} of ${s.q} right`:"not tried"}</small></a>`};
   return`<h1>✅ Week by week</h1>${lookBar()}<div class="card"><b>${T("on")} of ${T("n")} learning outcomes learned</b><div class="bar"><i style="width:${100*T("on")/T("n")}%"></i></div><p class="small">The instructor's formula for the exam: lecture notes + study materials + learning outcomes. Read the notes of a week, take its small test (2 questions for each outcome), then tick what you know.</p></div>
 <h2 class="sec">After the midterm · 20 of the 25 questions</h2><div class="wks">${LOW.filter(W=>post2(W.w)).map(card).join("")}</div><h2 class="sec">Before the midterm · 5 of the 25 questions</h2><div class="wks">${LOW.filter(W=>!post2(W.w)).map(card).join("")}</div>
