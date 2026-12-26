@@ -21,3 +21,14 @@ function drCheck(x,r){const it=x.it,id=bid(it),V=VF[id],f=it.ver||0,first=!x.aga
   rec(id,1,r.ms,f);if(x.conf){DR.fix=(DR.fix||0)+1;return"✓ Fixed: two different questions about this idea were right."}return""}
 const drTag=x=>{const V=VF[bid(x.it)];return x.conf?" · same idea, second check":x.again?V?" · same idea, new question":" · once more":x.miss?" · missed before, new question":""};
 const drFix=()=>DR.fix?`<p>🔁 ${DR.fix} mistake${DR.fix>1?"s":""} fixed with two different questions${DR.fix>1?" each":""}.</p>`:"";
+
+/* "Right, but not sure": the answer counts as a wrong one. Everything that the right answer changed is put back first, so a second tap takes the mark away again */
+const DBT=on=>on?"🤔 Not sure ✓ counts as a mistake":"🤔 Right, but not sure";
+function drAns(x,r){const t=x.it.t,s=AQ.snap;if(!s)AQ.snap={st:JSON.stringify(S.stat[t]||null),D:{L:DR.L.slice(),bad:DR.bad.slice(),ok:DR.ok,st:DR.st,fix:DR.fix}};
+  else{const o=JSON.parse(s.st);if(o)S.stat[t]=o;else delete S.stat[t];Object.assign(DR,s.D,{L:s.D.L.slice(),bad:s.D.bad.slice()})}return drCheck(x,r)}
+function qDoubt(){if(!AQ||!AQ.done||!AQ.doubt||!AQ.res.ok)return;const on=AQ.dbt=!AQ.dbt,note=AQ.doubt(on),b=$("ds"),n=document.querySelector("#fb .nt");if(n)n.remove();if(note)b.insertAdjacentHTML("beforebegin",`<p class="nt">${note}</p>`);b.setAttribute("aria-pressed",on);b.textContent=DBT(on);const g=$("go");g.textContent=AQ.last&&AQ.last()?"Finish":"Next →";g.focus({preventScroll:true})}
+/* the same mark in the report of a final or trial. x.u[i] = when the mark was saved, so taking it away never hides a newer mistake */
+function exDoubt(v,i,b){const x=S.ex[v],[id,f]=x.ids[i].split("~"),r=lastOf(id),on=!(x.u&&x.u[i]);x.u=x.u||x.ids.map(()=>0);if(on){rec(id,0,r?r.t*1e3:0,+f||0);x.u[i]=lastOf(id).d}else{if(r&&r.d===x.u[i])rec(id,1,r.t*1e3,+f||0);x.u[i]=0}save();b.setAttribute("aria-pressed",on);b.textContent=DBT(on);$("su"+i).textContent=on?"🤔 ":"";$("mb").innerHTML=exMine(v)}
+const exBad=v=>mxOf(v)?mxBad(mxOf(v)):S.ex[v].ids.filter(id=>{const r=lastOf(id);return r&&!r.ok});
+function exRedo(v){if(mxOf(v))return mxRedo(mxOf(v));const L=shuf(exBad(v)).map(i=>IT[i]);if(L.length)startDr(L,[...new Set(L.map(x=>x.t))])}
+const exMine=v=>{const n=exBad(v).length;return n?`<button class="pri w" onclick="exRedo('${v}')">🔁 Only my mistakes (${n})</button><p class="small">${mxOf(v)?`All open mistakes from ${mxN(mxOf(v))}, also the ones you were not sure about. You get a different question for each one.`:"What you missed here, and what you were not sure about."}</p>`:""};

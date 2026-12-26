@@ -14,10 +14,10 @@ function unzip(t){if(!t||t.length%8)return null;const c=[];for(let i=0;i<t.lengt
 
 /* ---------- S <-> short form. A final that is still running stays on its device ---------- */
 function pack(){const s={},x={};for(const t in S.stat){let p=0;s[t]=S.stat[t].r.map(r=>{const k=r.id.split(":"),z=[(k[0]==="t"?"t":"")+k.pop(),(r.ok?1:0)+(r.s?2:0)+(r.f||0)*4,r.t||0,(r.d-p).toString(36)].join();p=r.d;return z}).join(";")}
-  for(const v in S.ex){const e=S.ex[v];x[v]=[e.best,e.n||1,e.min||0,e.d||0,e.ids.map((id,i)=>[id,(e.ord[i]||[]).join(""),Array.isArray(e.a[i])?e.a[i].join(""):e.a[i]===undefined?null:e.a[i],e.p[i]?1:0])]}
+  for(const v in S.ex){const e=S.ex[v];x[v]=[e.best,e.n||1,e.min||0,e.d||0,e.ids.map((id,i)=>[id,(e.ord[i]||[]).join(""),Array.isArray(e.a[i])?e.a[i].join(""):e.a[i]===undefined?null:e.a[i],e.p[i]?1:0,...(e.u&&e.u[i]?[e.u[i]]:[])])]}
   return JSON.stringify({u:S.user,c:S.check,s,x,l:S.lo})}
 function unpack(o){const stat={},ex={};for(const t in o.s||{}){let p=0;stat[t]={r:String(o.s[t]).split(";").filter(Boolean).map(z=>{const[k,f,m,d]=z.split(",");p+=parseInt(d,36);return{id:k[0]==="t"?"t:"+t+":"+k.slice(1):t+":"+k,ok:f&1,s:f>>1&1,t:+m,d:p,f:f>>2}})}}
-  for(const v in o.x||{}){const[best,n,min,d,Q]=o.x[v];ex[v]={best,n,min,d,ids:Q.map(q=>q[0]),ord:Q.map(q=>[...q[1]].map(Number)),a:Q.map(q=>q[2]===null?null:(itOf(q[0])||{}).k==="mc"?[...q[2]].map(Number):q[2]),p:Q.map(q=>q[3])}}
+  for(const v in o.x||{}){const[best,n,min,d,Q]=o.x[v];ex[v]={best,n,min,d,ids:Q.map(q=>q[0]),ord:Q.map(q=>[...q[1]].map(Number)),a:Q.map(q=>q[2]===null?null:(itOf(q[0])||{}).k==="mc"?[...q[2]].map(Number):q[2]),p:Q.map(q=>q[3]),u:Q.map(q=>q[4]||0)}}
   return{user:o.u,check:o.c,stat,ex,lo:o.l}}
 /* keep only what this guide knows, so a strange code can never break the saved progress */
 function clean(o){const now=Math.floor(Date.now()/1e3),int=(n,a,b)=>Math.max(a,Math.min(b,Math.round(+n)||0)),R={user:typeof o.user==="string"?o.user.trim().slice(0,20):"",check:null,stat:{},ex:{},lo:{}};for(const k in o.lo||{}){const l=o.lo[k];if(Object.hasOwn(LOI,k)&&Array.isArray(l))R.lo[k]=[l[0]?1:0,int(l[1],0,now+300)]}
@@ -25,7 +25,7 @@ function clean(o){const now=Math.floor(Date.now()/1e3),int=(n,a,b)=>Math.max(a,M
   for(const v in o.ex||{}){const e=o.ex[v]||{},I=e.ids,c=v[0]==="c",N=c?10:25;if(!(c?CIR.includes(+v.slice(1))&&v==="c"+ +v.slice(1):v==="m"||v==="h"||/^\d$/.test(v)&&FIN[v]||MXW.includes(mxOf(v))&&v==="w"+mxOf(v)))continue;
     if(!Array.isArray(I)||I.length!==N||new Set(I.map(i=>String(i).split("~")[0])).size!==N||!I.every(i=>mxOf(v)?itOf(i):Object.hasOwn(IT,i))||![e.ord,e.a,e.p].every(Array.isArray))continue;const perm=(x,n)=>Array.isArray(x)&&x.length===n&&new Set(x).size===n&&x.every(j=>j>=0&&j<n&&j%1===0);
     const IQ=I.map(itOf);if(!IQ.every((q,i)=>q.k!=="mc"||perm(e.ord[i],q.o.length)))continue;const p=I.map((_,i)=>e.p[i]?1:0);
-    R.ex[v]={best:Math.max(int(e.best,0,N),p.reduce((a,b)=>a+b,0)),n:int(e.n,1,999),ids:I.slice(),ord:IQ.map((q,i)=>q.k==="mc"?e.ord[i]:[]),a:IQ.map((q,i)=>{const a=e.a[i];return q.k==="mc"?(Array.isArray(a)?a.filter(j=>q.o[j]!==undefined):[]):a===null||a===undefined?"":String(a).slice(0,80)}),p,min:int(e.min,1,50),d:int(e.d,0,now+300)}}
+    R.ex[v]={best:Math.max(int(e.best,0,N),p.reduce((a,b)=>a+b,0)),n:int(e.n,1,999),ids:I.slice(),ord:IQ.map((q,i)=>q.k==="mc"?e.ord[i]:[]),a:IQ.map((q,i)=>{const a=e.a[i];return q.k==="mc"?(Array.isArray(a)?a.filter(j=>q.o[j]!==undefined):[]):a===null||a===undefined?"":String(a).slice(0,80)}),p,min:int(e.min,1,50),d:int(e.d,0,now+300)};const u=I.map((_,i)=>p[i]&&Array.isArray(e.u)?int(e.u[i],0,now+300):0);if(u.some(x=>x))R.ex[v].u=u}
   const c=o.check;if(c&&LV[c.lvl]&&Array.isArray(c.weak))R.check={lvl:+c.lvl,weak:c.weak.filter(t=>Object.hasOwn(TP,t)),q:(c.q||[]).filter(i=>Object.hasOwn(IT,i)).slice(0,30),at:+c.at||0};return R}
 
 /* ---------- merge: every step picks a winner by a fixed order, so both devices end up the same and a second import changes nothing ---------- */
