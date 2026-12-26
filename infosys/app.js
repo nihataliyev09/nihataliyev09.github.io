@@ -1,6 +1,6 @@
 "use strict";
 /* State, helpers, pages */
-const KEY="infosysGuideV1",VERS=24,EXAM=new Date(2026,11,26,10,0),SLOW=75e3,NOTES="https://ada-site.github.io/SITE-1101/notes/";
+const KEY="infosysGuideV1",VERS=25,EXAM=new Date(2026,11,26,10,0),SLOW=75e3,NOTES="https://ada-site.github.io/SITE-1101/notes/";
 const RM=matchMedia("(prefers-reduced-motion:reduce)").matches,$=i=>document.getElementById(i);
 let S={user:"",seenVer:0,stat:{},check:null,ex:{},run:null,lo:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
@@ -101,7 +101,7 @@ ${coneCard(rd)}
 ${fmtCard()}${syncCard()}`}
 const fmtCard=()=>`<div class="card"><b>What the exam looks like</b><table class="t"><tr><th></th><th>Multiple answer</th><th>Fill in</th><th>Total</th></tr><tr><td>After the midterm (weeks 8–15)</td><td>15</td><td>5</td><td><b>20</b></td></tr><tr><td>Before it (weeks 1–7)</td><td>3</td><td>2</td><td><b>5</b></td></tr><tr><td>Total</td><td>18</td><td>7</td><td><b>25</b></td></tr></table><ul class="small"><li>50 minutes, 1 point for each question.</li><li>Multiple answer: one or <b>more</b> right answers. Miss one and you get 0 points.</li><li>Fill in: partial points are possible, so never leave it empty.</li><li>One question at a time, random order, no going back. A calculator is on the screen. No paper.</li></ul><p class="small">From the instructor's announcement on Dec 23.</p></div>`;
 const topicsV=()=>`<h1>📚 Topics</h1><p class="small">About 80% of the final comes from weeks 8–15, so they come first.</p><button class="pri w" onclick="drillSty()">🎓 12 questions in exam wording</button><button class="w" onclick="drillVid()">🎬 12 questions from the course videos</button>`+[8,9,10,11,12,13,14,15,1].map(k=>`<h2 class="sec">${calm()?"":`<a href="#/c/${k}">Circle ${RN[CIR.indexOf(k)]}</a> · `}${k===1?"":"Week "+k+" · "}${WK[k]}</h2><div class="grid">${TOPICS.filter(t=>wk(t)===k).map(tile).join("")}</div>`).join("");
-const termRow=m=>{const n=m[0].split("|");return`<div class="tm"><b>${esc(n[0])}${n[1]&&n[1].length<8?` <em>${esc(n[1])}</em>`:""}</b><span>${md(m[1])}</span><small>${md(m[2])}</small></div>`};
+const termRow=m=>{const n=m[0].split("|");return`<div class="tm"><b>${esc(n[0])}${n[1]&&n[1].length<8?` <em>${esc(n[1])}</em>`:""}</b><span>${md(m[1])}</span><small>${md(m[2])}</small>${n[0] in VT?visBox("11.5",VT[n[0]]):""}</div>`};
 function topicV(id){const t=TP[id];if(!t)return topicsV();const i=TOPICS.indexOf(t),p=TOPICS[i-1],n=TOPICS[i+1];
   return`<a class="back" href="#/topics">← all topics</a><div class="th" style="--c:${WC[wk(t)]}"><span class="ic">${t.e}</span><h1>${esc(t.t)}</h1><div>${bdg(id)}${calm()?`<a class="pill" href="#/w/${LOW.some(W=>W.w===t.w)?t.w:1}">Week ${t.w}</a>`:`<a class="pill" href="#/c/${wk(t)}">Circle ${RN[CIR.indexOf(wk(t))]} · Week ${t.w}</a>`}<span class="pill">${need(id)}</span></div><div class="row"><button class="pri" onclick="drill(['${id}'])">▶ Practice</button><button onclick="speak('${id}',this)">🎧 Listen</button></div></div>
 <div class="card idea"><b>🎯 Big idea</b><p>${md(t.big)}</p>${t.x?'<p class="small">The learning outcomes ask for this, but the lecture notes cover it only partly. The missing parts use standard textbook definitions, so check the course videos below too.</p>':""}</div>
