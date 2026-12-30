@@ -28,7 +28,7 @@ body{font:17px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:#111;colo
 <body>
 <div id="gate"><form autocomplete="off"><h1 id="q">Hello, how should we call you?</h1><input id="who" aria-labelledby="q" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="go"><button id="go">Continue</button><p id="msg" role="status"></p></form><div id="dot"><svg viewBox="0 0 100 92"><path fill="#8E1B30" d="M50 88C20 66 5 49 5 29 5 14 16 4 29 4c9 0 17 5 21 13C54 9 62 4 71 4c13 0 24 10 24 25 0 20-15 37-45 59Z"/></svg></div></div>
 <script>
-{const K={"salt":"LroSwazqppAZaLMfc7skKg==","it":400000,"wraps":[["8uE5DkDpd9+uAUMB","8aVPwW3y1yOrSa8jhdgyAObYSlL2HokdYhX6/SGx259epx09RTHMBgf3C/9UZydw"],["GkIcJI7CJKJ5gcNf","dNIZsThpX4ZB+eVaXuBnqz1tCP9imsEYZK32Fl2KBTbx6j7nXyl24qiUzMpo8u3e"],["zJ6rau49ZMJ1ciJM","VhtlyFCMW1/Mf5jx/hAK6titlErChPH+HnpSvLHkrV7svAer8idqoXj1XVhcaCu7"]],"app":"b411cf75af4ff3a6.bin","media":{}};
+{const K={"salt":"LroSwazqppAZaLMfc7skKg==","it":400000,"wraps":[["BOZy/yOS5Xb3ggRB","gG3uYVozVEHoJUWD+i6Y8Yfs+2O8Womm6/3ezHh2ds9a4T9wWkE+tcreXs40TMvP"],["zriTkUkQthl1aGqN","rMm9QDPWKWucY48q1/WQUM2UJj2UjYUBU/DLX4vVH72hWwHEli+Yb0hy0Q3FPhKT"],["295YklB+N1XAUfsY","Cbl07mmBDAS/WjQYdeK8HUz/dig9uLIrKJaiYKYfGf10kLtEcvzqiHnljiyPGFpg"]],"app":"ee643a0546d93e9a.bin","media":{}};
 const $=i=>document.getElementById(i),gate=$('gate'),inp=$('who'),msg=$('msg'),go=$('go'),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const norm=s=>s.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
 const S=crypto.subtle;let key=null;
