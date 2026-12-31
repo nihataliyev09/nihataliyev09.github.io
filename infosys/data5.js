@@ -152,7 +152,7 @@ H("sec",[
 H("soc",[
 ["A fitness app has strong encryption and secretly sells health data to an insurer. What is true?",["*Its security can be good while privacy is violated","*Informed consent is missing","All is fine, because the data is encrypted","This is the digital divide"],"Encryption keeps strangers out. It does not limit the company itself."],
 ["In which crimes is the computer the TOOL and not the target?",["*Selling fake goods in an online shop","*Taking a loan with a stolen identity","Flooding a server until it stops","Erasing a company's database"],"In the last two, the system itself is attacked."],
-["A delivery app asks for four permissions. Which one is justified by data minimization?",["*Location during the delivery","All contacts","Your microphone","Your birthday"],"Collect only what the service really needs."],
+["A delivery app asks for four permissions. What is justified by data minimization?",["*Location during the delivery","All contacts","Your microphone","Your birthday"],"Collect only what the service really needs."],
 ["A system learned from unfair decisions and repeats them. This is called algorithmic ___.","=bias|algorithmic bias","The machine looks neutral, but its data was not."]]);
 H("info",[
 ["Which of these are information and not only data?",["37.9","*The patient's temperature rose to 37.9 °C since morning","*Sales fell by 10% in May","4, 8, 15, 16"],"Information has context and meaning."],

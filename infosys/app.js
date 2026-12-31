@@ -1,6 +1,6 @@
 "use strict";
 /* State, helpers, pages */
-const KEY="infosysGuideV1",VERS=29,EXAM=new Date(2027,0,5),SLOW=75e3,NOTES="https://ada-site.github.io/SITE-1101/notes/";
+const KEY="infosysGuideV1",VERS=30,EXAM=new Date(2027,0,5),SLOW=75e3,NOTES="https://ada-site.github.io/SITE-1101/notes/";
 const RM=matchMedia("(prefers-reduced-motion:reduce)").matches,$=i=>document.getElementById(i);
 let S={user:"",seenVer:0,stat:{},check:null,ex:{},run:null,lo:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
@@ -20,7 +20,7 @@ const wk=t=>post(t)?t.w:1;
 /* ---------- items ---------- */
 const IT={};
 TOPICS.forEach(t=>{
-  t.q.forEach((q,i)=>{const id=t.id+":"+i,x={id,t:t.id,l:q[0],q:q[1]};if(q.h)x.h=1;if(q.v)x.v=1;if(q.n)x.n=1;if(q.s)x.s=1;if(q.xw)x.xw=1;if(q.r)x.r=1;if(q.lo)x.lo=q.lo;
+  t.q.forEach((q,i)=>{const id=t.id+":"+i,x={id,t:t.id,l:q[0],q:q[1]};if(q.h)x.h=1;if(q.v)x.v=1;if(q.n)x.n=1;if(q.s)x.s=1;if(q.xw)x.xw=1;if(q.lo)x.lo=q.lo;
     if(Array.isArray(q[2])){x.k="mc";x.o=q[2].map(o=>o.replace(/^\*/,""));x.a=q[2].map((o,j)=>o[0]==="*"?j:-1).filter(j=>j>=0);x.e=q[3]}
     else{x.k="fill";x.f=q[2].slice(1).split("|");if(q[3][0]==="!"){x.no=q[3].slice(1).split("|");x.e=q[4]}else x.e=q[3]}
     IT[id]=x});
